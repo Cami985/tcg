@@ -311,8 +311,8 @@ html:has(#viewDlg[open]),html:has(#viewDlg[open]) body{overflow:hidden}
 .grid.small .tile .acts{display:flex;flex-wrap:nowrap;justify-content:space-between;gap:0;margin-top:2px}
 .grid.small .tile .acts :is(.lnk.ico,.shops>summary){min-width:0;width:26px;min-height:32px;padding:0;justify-content:center}
 .grid.small .tile .acts svg{width:18px;height:18px}.grid.small .shops>summary::after{display:none}
-/* Touch screens: 2x2 buttons so each one has at least 40px of tap area (desktop keeps the compact row) */
-@media(pointer:coarse){.grid.small .tile .acts{flex-wrap:wrap}.grid.small .tile .acts :is(.lnk.ico,.shops>summary){flex:1 1 44%;width:auto;min-width:40px;min-height:40px}}
+/* Touch: the 4 buttons stay in one row, each taking a quarter of the tile so they are still easy to hit */
+@media(pointer:coarse){.grid.small .tile .acts{flex-wrap:nowrap;margin-top:4px}.grid.small .tile .acts>*{flex:1 1 0;min-width:0}.grid.small .tile .acts :is(.lnk.ico,.shops>summary){width:100%;min-width:0;min-height:38px;display:grid;place-items:center}}
 /* Theme switch (header and landing): knob on the left = light, on the right = dark */
 button.themeBtn,.acct button.themeBtn{position:relative;width:60px;min-height:0;height:32px;padding:0;border-radius:999px;flex:none;background:rgb(255 255 255/.08);border:1px solid rgb(255 255 255/.18)}
 .themeBtn .sw-ico{position:absolute;top:50%;display:grid;place-items:center;width:24px;height:24px;margin-top:-12px;color:var(--mute);transition:color .2s}
