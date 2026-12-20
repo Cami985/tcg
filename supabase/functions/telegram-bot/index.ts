@@ -258,6 +258,15 @@ async function avisoRegistro(userId: string) {
   const u = await r.json();
   const creado = new Date(u.created_at ?? 0);
   if (Date.now() - creado.getTime() > 10 * 60 * 1000) return;
+  // Only one notice per account: anyone can call this endpoint, so a repeated call must not spam the chat.
+  // The mark lives in app_metadata, which only the secret key can change (users cannot edit it).
+  if (u.app_metadata?.aviso_registro) return;
+  const marca = await fetch(`${SB_URL}/auth/v1/admin/users/${userId}`, {
+    method: "PUT",
+    headers: { apikey: clave, Authorization: `Bearer ${clave}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ app_metadata: { aviso_registro: true } }),
+  });
+  if (!marca.ok) return;
   let total = "";
   try { total = `\nUsuarios registrados en total: ${(await estadisticas()).usuarios}`; } catch { /* sin total */ }
   const fecha = creado.toLocaleString("es-ES", { timeZone: "Europe/Madrid", dateStyle: "short", timeStyle: "short" });
