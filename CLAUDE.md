@@ -16,3 +16,4 @@ En las sesiones de Claude Code, el trabajo se reparte entre tres modelos:
 
 Flujo: explorar con `lector` → planificar → implementar con `programador` → revisar (Opus) → rama y pull request.
 Para cambios muy pequeños (una línea, un texto) no hace falta delegar.
+Si la tarea es muy compleja o delicada (seguridad, base de datos), o si `programador` falla dos veces en lo mismo, la hace Opus directamente.
