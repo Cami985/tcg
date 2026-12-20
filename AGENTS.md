@@ -128,7 +128,7 @@ Si se lanza desde una rama que no es `main`, no publica nada: sirve para probar 
 Edge Function de Supabase (Deno), sin IA. Órdenes: `/auditoria` (lanza el workflow de auditoría), `/estado` (último informe),
 `/usuarios` (cuentas y actividad, separando cartas y juegos), `/almacenamiento` (base de datos por web, imágenes y tamaño de los
 repositorios `tcg` y `juegos`), `/copia` (última copia de seguridad, tamaño y cuántas hay guardadas; con botón si falló) y `/ayuda`. Cada lunes llega solo el informe de la auditoría, y cualquier otro día si encuentra errores.
-También avisa de cada registro nuevo (con el email enmascarado, por ejemplo `c***@g***.com`).
+También avisa de cada registro nuevo (con el email enmascarado, por ejemplo `c***@g***.com`), una sola vez por cuenta: la marca `aviso_registro` va en el `app_metadata` de la cuenta, que solo cambia la clave secreta.
 
 - **Botones:** `callback_data` = `fix:precios`, `fix:catalogo`, `fix:copia` o `fix:publicar:<id de la ejecución>`; cualquier otra
   forma se rechaza. El webhook debe incluir `callback_query` en `allowed_updates` (lo pone «Configurar bot de Telegram»).
@@ -166,6 +166,5 @@ También avisa de cada registro nuevo (con el email enmascarado, por ejemplo `c*
 ## Pendiente
 
 - **Contraseña mínima de 8 caracteres** en Supabase → Authentication → Providers → Email (si no está hecho).
-- **Token `GITHUB_TOKEN` del bot:** se pegó una vez en un chat; conviene regenerarlo y actualizarlo en Supabase.
 - **Supabase → URL Configuration:** si no está hecho, poner Site URL `https://tcgtracker.es/` y añadir `https://tcgtracker.es/**`.
 - **Ideas aprobadas:** ver `PENDIENTE.md` (avisos por email de subidas de precio con Brevo; pasar el código a privado con Cloudflare Pages).
