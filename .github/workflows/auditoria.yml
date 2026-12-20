@@ -1,13 +1,14 @@
 name: Auditoría semanal
 
-# Revisa cada lunes que la web funciona (sin IA): sintaxis del código, datos del catálogo,
+# Revisa cada día que la web funciona (sin IA): sintaxis del código, datos del catálogo,
 # carga de las páginas en ordenador y móvil, que los procesos de precios y publicación no fallen,
 # seguridad de la base de datos, y lo mismo para la web de juegos (Cami985/juegos).
-# Cada lunes deja el informe como comentario en el issue «Informes de auditoría», y GitHub te lo envía por email.
-# Si existen los secretos TELEGRAM_TOKEN y TELEGRAM_CHAT_ID, también lo envía por Telegram.
+# Los lunes (y al lanzarla a mano o con /auditoria) deja el informe como comentario en el issue «Informes de auditoría»,
+# que GitHub envía por email, y lo manda por Telegram si existen los secretos TELEGRAM_TOKEN y TELEGRAM_CHAT_ID.
+# Los demás días solo avisa por Telegram si hay errores (por ejemplo, si falla una comprobación de seguridad 🔒).
 on:
   schedule:
-    - cron: "23 7 * * 1"     # cada lunes ~08:23 (Madrid, invierno)
+    - cron: "23 7 * * *"     # cada día ~08:23 (Madrid, invierno); el informe completo, solo los lunes
   workflow_dispatch:
 
 permissions:
@@ -40,9 +41,16 @@ jobs:
           node scripts/auditoria.mjs "https://tcgtracker.es/"
           echo "codigo=$?" >> "$GITHUB_OUTPUT"
           cat auditoria.md >> "$GITHUB_STEP_SUMMARY"
+      - name: ¿Informe completo (lunes o a mano) o solo aviso si hay errores?
+        id: tipo
+        run: |
+          # The cron runs at 07:23 UTC, so the UTC weekday is the same as in Madrid.
+          if [ "${{ github.event_name }}" != "schedule" ] || [ "$(date -u +%u)" = "1" ]; then
+            echo "completo=1" >> "$GITHUB_OUTPUT"
+          fi
       - name: Enviar el informe (comentario en el issue «Informes de auditoría»)
         id: informe
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && steps.tipo.outputs.completo == '1'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -57,7 +65,7 @@ jobs:
           url=$(gh api "repos/$repo/issues/$num/comments" -F body=@auditoria.md --jq .html_url)
           echo "url=$url" >> "$GITHUB_OUTPUT"
       - name: Enviar el informe por Telegram
-        if: ${{ !cancelled() && github.ref == 'refs/heads/main' && env.TELEGRAM_TOKEN != '' && env.TELEGRAM_CHAT_ID != '' }}
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' && env.TELEGRAM_TOKEN != '' && env.TELEGRAM_CHAT_ID != '' && (steps.tipo.outputs.completo == '1' || steps.auditar.outputs.codigo != '0') }}
         env:
           URL_INFORME: ${{ steps.informe.outputs.url }}
           URL_RUN: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
