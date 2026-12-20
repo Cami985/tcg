@@ -82,7 +82,7 @@ Web **estática, sin paso de compilación**, publicada con **GitHub Pages** desd
 |---|---|---|
 | `precios.yml` («Precios») | Cada día ~06:17 (completa) y cada hora (solo cartas nuevas) | `scripts/sync.py` + `scripts/refresh_prices.py`: precios de Cardmarket (guía oficial; Dragon Ball usa la guía 13 y la imagen de CardTrader), TCGdex, TCGplayer (en euros con el cambio del BCE) y CardTrader. Una vez al mes hace un commit pequeño (`.ultima-actualizacion`) para que GitHub no pause las tareas programadas. Lee las cartas por páginas de 1.000 (límite de Supabase); si una fuente falla, la carta conserva su precio anterior. Si falla en `main`, avisa por Telegram con botón para repetir. |
 | `catalogo.yml` («Catálogo») | Lunes ~04:23 | `scripts/catalogo.py`: añade sets y cartas nuevos (Pokémon de TCGdex, Riftbound de dotgg, Dragon Ball de CardTrader con `CARDTRADER_TOKEN`). Solo añade, nunca cambia ni borra. Si falla una parte, guarda las demás, sale en rojo y avisa por Telegram (en `main`). |
-| `auditoria.yml` («Auditoría semanal») | Lunes ~08:23 y a mano | Ver «Auditoría». |
+| `auditoria.yml` («Auditoría semanal») | Cada día ~08:23 y a mano | Ver «Auditoría». El informe completo (issue y Telegram) sale los lunes, a mano y con `/auditoria`; los demás días solo avisa por Telegram si hay errores. |
 | `copia.yml` («Copia de seguridad») | Cada día ~03:41 y a mano | `scripts/copia.py`: copia de `profiles`, `docs`, `games`, las cuentas (sin contraseñas) y las imágenes del bucket `img`, **cifrada** con `BACKUP_PASSWORD` (el repositorio es público). Se guarda 30 días como «artifact» de la ejecución. Para abrirla: `openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in copia-FECHA.tar.gz.enc \| tar xz`. Supabase gratis no hace copias propias. Para restaurarla: `scripts/restaurar.py` (por defecto solo simula; escribe con `--aplicar`; ver `--help`). Si falla en `main`, avisa al momento por Telegram con un botón para repetirla. |
 | `bot-telegram.yml` («Configurar bot de Telegram») | Solo a mano | Conecta el bot con la función de Supabase y pone el menú de órdenes. Con «Solo comprobar» no cambia nada: muestra el estado de la conexión y hace una prueba. |
 
@@ -127,7 +127,7 @@ Si se lanza desde una rama que no es `main`, no publica nada: sirve para probar 
 
 Edge Function de Supabase (Deno), sin IA. Órdenes: `/auditoria` (lanza el workflow de auditoría), `/estado` (último informe),
 `/usuarios` (cuentas y actividad, separando cartas y juegos), `/almacenamiento` (base de datos por web, imágenes y tamaño de los
-repositorios `tcg` y `juegos`), `/copia` (última copia de seguridad, tamaño y cuántas hay guardadas; con botón si falló) y `/ayuda`. Cada lunes llega solo el informe de la auditoría.
+repositorios `tcg` y `juegos`), `/copia` (última copia de seguridad, tamaño y cuántas hay guardadas; con botón si falló) y `/ayuda`. Cada lunes llega solo el informe de la auditoría, y cualquier otro día si encuentra errores.
 También avisa de cada registro nuevo (con el email enmascarado, por ejemplo `c***@g***.com`).
 
 - **Botones:** `callback_data` = `fix:precios`, `fix:catalogo`, `fix:copia` o `fix:publicar:<id de la ejecución>`; cualquier otra
