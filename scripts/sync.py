@@ -14,6 +14,8 @@ import refresh_prices as rp
 
 URL = os.environ["SUPABASE_URL"].rstrip("/")
 KEY = os.environ["SUPABASE_SECRET_KEY"]
+# Card ids become file names and upload paths: only plain ids are processed (same rule as supabase/limites.sql).
+ID_OK = re.compile(r"[A-Za-z0-9_-]{1,100}")
 
 def api(method, path, body=None, headers=None, raw=None, ctype="application/json"):
     h = {"apikey": KEY, "Content-Type": ctype}
@@ -51,6 +53,14 @@ def paged(path):
 def docs(user, coll):
     q = urllib.parse.urlencode({"select": "id,data", "user_id": "eq." + user, "coll": "eq." + coll, "order": "id"})
     return {r["id"]: r["data"] for r in paged("/rest/v1/docs?" + q)}
+
+def valid_cards(user):
+    """The user's cards, without those whose id is not a plain one (the log only says how many)."""
+    cards = docs(user, "cards")
+    good = {k: v for k, v in cards.items() if ID_OK.fullmatch(k)}
+    if len(good) < len(cards):
+        print(f"aviso: {user[:8]}: {len(cards) - len(good)} carta(s) descartada(s) por identificador no válido")
+    return good
 
 def users_with_cards():
     rows = paged("/rest/v1/docs?select=user_id,id&coll=eq.cards&order=user_id,id")
@@ -120,7 +130,7 @@ def price(user, cards, old):
     with tempfile.TemporaryDirectory() as tmp:
         src, dst, ex, imgdir = (os.path.join(tmp, n) for n in ("cards.json", "out.json", "old.json", "imgs"))
         os.mkdir(imgdir)
-        json.dump([{"id": k, **v} for k, v in cards.items()], open(src, "w", encoding="utf8"), ensure_ascii=False)
+        json.dump([{**v, "id": k} for k, v in cards.items()], open(src, "w", encoding="utf8"), ensure_ascii=False)
         json.dump(old, open(ex, "w", encoding="utf8"), ensure_ascii=False)
         rp.FAILED.clear()
         for k in ("rb", "db"):  # a Riftbound / Dragon Ball guide that failed to download must be retried for the next user
@@ -139,11 +149,12 @@ def price(user, cards, old):
 def verify_specials(user, cards, prices):
     """Special cards (added with a Cardmarket ID because they are not in the page's list): when that product exists in
     Cardmarket's official catalogue, give the card its official name and mark it checked (ver), so visitors can see it.
-    A made-up ID has no product, so the card stays unchecked, without price, and only its owner sees it."""
+    A made-up ID has no product, so the card stays unchecked, without price, and only its owner sees it.
+    With a manual estimate (est) cmName is the estimate's own text, not Cardmarket's, so it does not count."""
     fixed = {}
     for cid, c in cards.items():
         p = prices.get(cid) or {}
-        if c.get("special") and not c.get("ver") and p.get("cmName"):
+        if c.get("special") and not c.get("ver") and p.get("cmName") and not p.get("est"):
             name = re.sub(r"\s*\[[^\]]*\]\s*$", "", p["cmName"]).strip() or c.get("name")
             fixed[cid] = {**c, "name": name, "ver": True}
             p["sig"] = sig(fixed[cid])
@@ -160,7 +171,7 @@ def today():
         return datetime.now().date().isoformat()
 
 def full(user):
-    cards, old = docs(user, "cards"), docs(user, "prices")
+    cards, old = valid_cards(user), docs(user, "prices")
     out = price(user, cards, old)
     verify_specials(user, cards, out["prices"])
     put(user, "prices", out["prices"])
@@ -173,7 +184,7 @@ def full(user):
     print(f"{user[:8]}: {out['ok']} con precio, {out['fail']} sin precio, total {out['total_trend']}")
 
 def new_only(user):
-    cards, old = docs(user, "cards"), docs(user, "prices")
+    cards, old = valid_cards(user), docs(user, "prices")
     todo = {k: v for k, v in cards.items() if k not in old or old[k].get("sig") != sig(v)}
     if not todo:
         return False
