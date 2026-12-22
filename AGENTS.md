@@ -59,7 +59,8 @@ Web **estática, sin paso de compilación**, publicada con **GitHub Pages** desd
   - `docs` (`user_id`, `coll`, `id`, `data` jsonb): `coll` es `cards` (cartas, las escribe el usuario), `prices` y `meta`
     (precios e histórico, los escribe la tarea de precios con la clave secreta). Cada carta lleva `reverse` y `holo`
     (acabado Holo reverse / Holo, casillas del formulario, solo Pokémon): cambian el precio que se busca.
-  - `games`: es de la **web de juegos**, no de esta. No la toques desde aquí.
+  - `games`: es de la **web de juegos**, no de esta. No la toques desde aquí. Sus límites (2.000 juegos y unos 40 MB de fotos por
+    usuario, porque las dos webs comparten los 500 MB) están en `supabase/limites.sql` del repositorio `juegos`.
   - Bucket de Storage `img` (público, solo lectura): imágenes de las cartas; solo la tarea automática sube archivos.
 - **Seguridad (RLS):** cada usuario solo lee y escribe lo suyo. Nadie puede listar perfiles. Una colección pública solo se lee
   pidiéndola por su nombre exacto: la web manda la cabecera `x-tcg-user` y la función `requested_owner()` la valida;
@@ -72,6 +73,7 @@ Web **estática, sin paso de compilación**, publicada con **GitHub Pages** desd
   4. `supabase/estadisticas.sql`: función `bot_estadisticas()` (solo números, solo para la clave secreta) para el bot.
   5. `supabase/aviso-registro.sql`: trigger en `auth.users` que avisa al bot cuando alguien se registra.
   6. `supabase/limites.sql` (después de `validacion.sql`): máximo 20.000 cartas por usuario, id de carta de hasta 100 caracteres
+     (solo letras sin acento, números, `-` y `_`; `scripts/sync.py` aplica la misma regla con `ID_OK` y descarta las demás)
      y nombre de usuario con las mismas reglas que la web (restricciones `NOT VALID`: no se revisan las filas que ya existen).
 - **Si cambias la estructura de la base de datos,** añade o modifica un `.sql` en `supabase/` y dile a la persona dueña que lo ejecute.
   No puedes ejecutar SQL desde fuera: no hay clave de administración de la cuenta de Supabase.
@@ -156,6 +158,11 @@ También avisa de cada registro nuevo (con el email enmascarado, por ejemplo `c*
 - **Decidido:** nada de archivos falsos ni trampas en el repositorio para despistar a quien lo copie: confundirían a los agentes
   que lo mantienen. La protección es `LICENSE` (todos los derechos reservados) y, más adelante, el repositorio privado (`PENDIENTE.md`).
 
+- **Reglas que hay que mantener:**
+  - Las imágenes de las cartas solo se muestran si vienen de `https://assets.tcgdex.net/` o del bucket `img` de Supabase (`IMG_OK` en
+    `index.html`). Si se añade otra fuente de imágenes, hay que añadirla ahí.
+  - El `id` de una carta es siempre el de la fila, nunca uno que venga dentro de sus datos (`sync.py` e `index.html`).
+  - Una carta especial solo se da por comprobada (`ver`) con un producto real de Cardmarket, nunca con una estimación manual (`est`).
 - **Hecho:** HTTPS vigilado por la auditoría; ninguna clave secreta en el repositorio ni en su historial; copia de seguridad diaria
   cifrada; Dependabot y aviso de versión de supabase-js; los errores de la web solo muestran mensajes amables (el detalle va a la
   consola del navegador); las contraseñas nuevas piden al menos 8 caracteres en la web.
@@ -165,6 +172,8 @@ También avisa de cada registro nuevo (con el email enmascarado, por ejemplo `c*
 
 ## Pendiente
 
+- **SQL de diciembre de 2026:** ejecutar `supabase/limites.sql` de `tcg` (formato del id de las cartas) y `supabase/limites.sql` de
+  `juegos` (límites de la tabla `games`), si no está hecho.
 - **Contraseña mínima de 8 caracteres** en Supabase → Authentication → Providers → Email (si no está hecho).
 - **Supabase → URL Configuration:** si no está hecho, poner Site URL `https://tcgtracker.es/` y añadir `https://tcgtracker.es/**`.
 - **Ideas aprobadas:** ver `PENDIENTE.md` (avisos por email de subidas de precio con Brevo; pasar el código a privado con Cloudflare Pages).

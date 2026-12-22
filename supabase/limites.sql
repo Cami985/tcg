@@ -4,6 +4,7 @@
 -- El plan gratuito de Supabase tiene 500 MB: esto evita que un solo usuario (o alguien que se salte la web) llene la base de datos.
 --   * Máximo 20.000 cartas por usuario (no afecta a la tarea automática ni a editar cartas que ya existen).
 --   * El id de cada carta no puede pasar de 100 caracteres.
+--   * El id de cada carta solo puede llevar letras sin acento, números, guion y guion bajo.
 --   * El nombre de usuario (slug) debe cumplir las mismas reglas que la web y no ser un nombre reservado.
 -- Las restricciones se añaden como NOT VALID: se aplican a lo que se guarde a partir de ahora, pero las filas que ya
 -- existen NO se vuelven a comprobar (así no bloquean nada).
@@ -49,3 +50,8 @@ begin
   end if;
 end
 $$;
+
+-- Formato del id de las cartas (la misma regla que ID_OK en scripts/sync.py)
+alter table public.docs drop constraint if exists docs_card_id_format;
+alter table public.docs add constraint docs_card_id_format
+  check (coll <> 'cards' or id ~ '^[A-Za-z0-9_-]{1,100}$') not valid;

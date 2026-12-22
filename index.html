@@ -721,7 +721,9 @@ $('metric').value=ls.metric||'avg7';if(ls.langF)$('langF').innerHTML+='<option s
 // Price of a card: the one the automatic task wrote, or the provisional one the page fetched from TCGdex when the
 // card was saved (card.quick), whichever is newer. The task later adds CardTrader, TCGplayer and the picture in its language.
 const priceOf=c=>{const p=c?prices.get(c.id):undefined,q=c&&c.quick;if(q&&(!p||String(q.at||'')>String(p.at||'')))return {...q,ok:!!(q.trend||q.avg7||q.avg30||q.avg),quick:true};return p};
-const imgOf=p=>p&&typeof p.img==='string'&&(p.img.startsWith('/_blob/')||p.img.startsWith('https://'))?p.img:null;
+// Pictures only from the two places the page uses: TCGdex and our own Supabase storage
+const IMG_OK=['https://assets.tcgdex.net/',CFG.url+'/storage/v1/object/public/img/'];
+const imgOf=p=>p&&typeof p.img==='string'&&IMG_OK.some(b=>p.img.startsWith(b))?p.img:null;
 // Default view: the grid of card pictures (moves everyone to it once; a later choice is remembered).
 if(!ls.vg){ls.view='grid';ls.vg=1;saveLs()}
 // Small pictures (3 per row on phones) is the default once; a later choice is remembered.
@@ -1080,7 +1082,7 @@ render();renderStatus();
   if(db==='landing'){clearTimeout(timer);db=null;return}
   if(!db){clearTimeout(timer);loaded=true;notFound=true;$('listWrap').innerHTML='<div class="state">No hay ninguna colección pública con ese nombre de usuario. <a href="'+esc(BASE)+'">Volver al inicio</a></div>';renderStatus();return}
   const fail=e=>{console.error(e);clearTimeout(timer);if(loaded)return;loaded=true;$('listWrap').innerHTML='<div class="state">No se pudo leer la colección ('+esc(e&&e.code||'error')+').</div>';renderStatus()};
-  db.collection('cards').onSnapshot(s=>{cards=new Map(s.docs.map(d=>[d.id,{id:d.id,...d.data()}]));if(!s.metadata.fromCache){clearTimeout(timer);loaded=true}if(loaded||s.size){loaded=true;render();renderStatus()}},fail);
+  db.collection('cards').onSnapshot(s=>{cards=new Map(s.docs.map(d=>[d.id,{...d.data(),id:d.id}]));if(!s.metadata.fromCache){clearTimeout(timer);loaded=true}if(loaded||s.size){loaded=true;render();renderStatus()}},fail);
   db.collection('prices').onSnapshot(s=>{prices=new Map(s.docs.map(d=>[d.id,d.data()]));render();if(GAME()!=='all')draw()},()=>{});
   db.doc('meta/status').onSnapshot(s=>{status=s.exists?s.data():null;renderStatus()},()=>{});
   db.doc('meta/history').onSnapshot(s=>{hist=s.exists&&Array.isArray(s.data().points)?s.data().points:[];draw()},()=>{});
