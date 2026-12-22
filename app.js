@@ -230,6 +230,74 @@ $('catSealed').addEventListener('click',e=>{if(onQty(e))return;
   const c=e.target.closest('[data-chip]');if(c){sealed.chip=c.dataset.chip;sealedChips();sealedList();return}
   if(e.target.closest('[data-mine]')){sealed.mine=!sealed.mine;sealedChips();sealedList()}});
 
+/* ---- home: top story, release dates and more news (noticias.json) ---- */
+const GNAME={pk:'Pokémon',rb:'Riftbound',db:'Dragon Ball'};
+const isDay=d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d)&&!isNaN(Date.parse(d));
+const okNews=n=>n&&GNAME[n.g]&&isDay(n.f)&&n.t&&typeof n.u==='string'&&n.u.startsWith('https://');
+let news=null,newsBad=false,newsP=null;
+function loadNews(){return newsP||(newsP=fetch('noticias.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})
+  .then(j=>{news={at:isDay(j.at)?j.at:'',items:(j.noticias||[]).filter(okNews),dates:(j.salidas||[]).filter(okNews)}}).catch(()=>{newsBad=true}).then(schedule))}
+const dayTxt=(d,o)=>new Date(d+'T12:00:00').toLocaleDateString('es-ES',o);
+const longDay=d=>dayTxt(d,{day:'numeric',month:'short',year:'numeric'});
+const out=u=>' href="'+esc(u)+'" target="_blank" rel="noopener"';
+const gTag=g=>'<span class="ntag">'+emblem(g)+esc(GNAME[g])+'</span>';
+// Own illustration for each game (no official logos or characters). The id of the story seeds it, so each one differs.
+function newsArt(n,kind){let seed=hash(n.id||n.t)||1;const rnd=(a=0,b=1)=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return a+(b-a)*seed/4294967296};
+  const u='na'+kind+hash(n.id||n.t).toString(36),f=v=>v.toFixed(1),url=k=>'url(#'+u+k+')';
+  const grad=(k,stops,x2=1,y2=1)=>'<linearGradient id="'+u+k+'" x1="0" y1="0" x2="'+x2+'" y2="'+y2+'">'+stops.map(([o,c,a=1])=>'<stop offset="'+o+'" stop-color="'+c+'" stop-opacity="'+a+'"/>').join('')+'</linearGradient>';
+  const glow=(k,c,c2)=>'<radialGradient id="'+u+k+'"><stop offset="0" stop-color="'+c+'"/><stop offset=".45" stop-color="'+c2+'" stop-opacity=".55"/><stop offset="1" stop-color="'+c2+'" stop-opacity="0"/></radialGradient>';
+  const P=(pts,fill,x='')=>'<polygon points="'+pts.map(p=>f(p[0])+','+f(p[1])).join(' ')+'" fill="'+fill+'"'+x+'/>';
+  const circle=(x,y,r,fill,extra='')=>'<circle cx="'+f(x)+'" cy="'+f(y)+'" r="'+f(r)+'" fill="'+fill+'"'+extra+'/>';
+  const cx=rnd(410,590),cy=rnd(190,260);let defs='<filter id="'+u+'b" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7"/></filter>',g='';
+  if(n.g==='pk'){defs+=grad('bg',[[0,'#050d33'],[.55,'#1b3ea8'],[1,'#07175a']])+grad('y',[[0,'#fff6a8'],[.45,'#ffd21f'],[1,'#f08a00']],.4,1)+grad('s',[[0,'#5b8bff',.55],[1,'#5b8bff',0]])+glow('gl','#ffe45c','#ffb400')
+      +'<pattern id="'+u+'d" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="2" fill="#9fc0ff"/></pattern>'+grad('m',[[0,'#fff',1],[.7,'#fff',0]],1,-.3)+'<mask id="'+u+'mk"><rect width="800" height="450" fill="'+url('m')+'"/></mask>';
+    g='<rect width="800" height="450" fill="'+url('bg')+'"/><rect width="800" height="450" fill="'+url('d')+'" opacity=".3" mask="'+url('mk')+'"/>';
+    for(let i=0;i<7;i++){const a=rnd(0,6.28),w=rnd(.07,.2),R=900;g+=P([[cx,cy],[cx+Math.cos(a)*R,cy+Math.sin(a)*R],[cx+Math.cos(a+w)*R,cy+Math.sin(a+w)*R]],url('s'),' opacity="'+f(rnd(.3,.8))+'"')}
+    g+=P([[0,450],[0,rnd(280,340)],[rnd(150,240),rnd(330,390)],[rnd(260,330),450]],'#0a1d6e')+P([[800,0],[rnd(520,600),0],[rnd(660,720),rnd(70,130)],[800,rnd(150,230)]],'#2f5fe0',' opacity=".55"')+circle(cx,cy,rnd(220,270),url('gl'),' opacity=".7"');
+    const bolt=(x,y,k,rot,fill,extra='')=>'<g transform="translate('+f(x)+' '+f(y)+') rotate('+f(rot)+') scale('+f(k)+')"'+extra+'>'+P([[28,-190],[-82,22],[-14,22],[-46,190],[92,-44],[18,-44],[74,-190]],fill)+'</g>';
+    g+=bolt(cx-rnd(190,250),cy+rnd(-60,60),rnd(.4,.6),rnd(-20,35),'#6f9bff',' opacity=".75" filter="'+url('b')+'"')+bolt(cx+rnd(150,200),cy+rnd(-70,70),rnd(.45,.62),rnd(-30,20),url('y'),' opacity=".85"');
+    const rot=rnd(-28,34);g+=bolt(cx+14,cy+14,1.06,rot,'#030a2c',' opacity=".55"')+bolt(cx,cy,1.06,rot,url('y'))+bolt(cx-3,cy-5,.62,rot,'#fff',' opacity=".3"');
+    for(let i=0;i<9;i++){const x=rnd(40,760),y=rnd(40,410),k=rnd(9,22);g+='<path d="M'+f(x)+' '+f(y)+'l'+f(k)+' '+f(-k*.7)+'l'+f(-k*.1)+' '+f(k*.6)+'l'+f(k)+' '+f(-k*.6)+'" fill="none" stroke="#fff3a0" stroke-width="'+f(rnd(1,2.6))+'" opacity="'+f(rnd(.35,.9))+'"/>'}}
+  else if(n.g==='rb'){defs+=grad('bg',[[0,'#031316'],[.6,'#0a4a4c'],[1,'#04201f']])+grad('a',[[0,'#b9fff4'],[1,'#35c9bd']])+grad('c',[[0,'#2cb3a8'],[1,'#0d6c68']])+grad('e',[[0,'#0f6965'],[1,'#063230']])+grad('au',[[0,'#fff1bd'],[.5,'#d8ab48'],[1,'#8a641c']])+glow('gl','#7ff6e6','#14897f');
+    g='<rect width="800" height="450" fill="'+url('bg')+'"/>'+circle(cx,cy,rnd(240,290),url('gl'),' opacity=".8"');
+    const hex=(r,a)=>[0,1,2,3,4,5].map(i=>[cx+Math.cos(a+i*1.0472)*r,cy+Math.sin(a+i*1.0472)*r]),a0=rnd(0,1);
+    [150,196,262,340].forEach((r,i)=>{g+=P(hex(r,a0+i*.13),'none',' stroke="'+url('au')+'" stroke-width="'+(i===1?2.4:1)+'" opacity="'+[.75,.55,.28,.16][i]+'"')});
+    const gem=(x,y,w,h,rot,extra='')=>{const t=[0,-h/2],l=[-w/2,-h*.16],ri=[w/2,-h*.22],b=[w*.05,h/2],m=[w*.08,-h*.06];
+      return '<g transform="translate('+f(x)+' '+f(y)+') rotate('+f(rot)+')"'+extra+'>'+P([t,l,m],url('a'))+P([t,m,ri],url('c'))+P([l,b,m],url('c'))+P([m,b,ri],url('e'))+P([t,ri,b,l],'none',' stroke="'+url('au')+'" stroke-width="2.2" stroke-linejoin="round"')+'<path d="M'+t+'L'+m+'L'+b+'M'+l+'L'+m+'L'+ri+'" fill="none" stroke="#eafffb" stroke-width=".9" opacity=".5"/></g>'};
+    g+=gem(cx-rnd(250,310),cy+rnd(40,100),74,176,rnd(-34,-18),' opacity=".55" filter="'+url('b')+'"')+gem(cx+rnd(230,280),cy-rnd(40,100),60,140,rnd(18,40),' opacity=".6" filter="'+url('b')+'"')
+      +gem(cx-rnd(105,135),cy+rnd(50,80),82,200,rnd(-30,-18))+gem(cx+rnd(105,140),cy+rnd(40,85),70,170,rnd(18,34))+gem(cx,cy,rnd(130,165),rnd(310,360),rnd(-9,9));
+    for(let i=0;i<16;i++){const x=rnd(30,770),y=rnd(30,420),k=rnd(4,13),gold=i%3===0;g+=P([[x,y-k*1.7],[x+k*.7,y],[x,y+k],[x-k*.7,y]],gold?url('au'):url('a'),' opacity="'+f(rnd(.35,.9))+'"')}}
+  else{defs+=grad('bg',[[0,'#14052b'],[.5,'#5c1408'],[1,'#c4470a']])+glow('gl','#fff3c2','#ff8a00')+'<radialGradient id="'+u+'o" cx=".38" cy=".34" r=".7"><stop offset="0" stop-color="#fffef0"/><stop offset=".4" stop-color="#ffd23f"/><stop offset=".8" stop-color="#ff7a00"/><stop offset="1" stop-color="#b92c00"/></radialGradient>';
+    g='<rect width="800" height="450" fill="'+url('bg')+'"/>'+circle(cx,cy,rnd(270,330),url('gl'),' opacity=".75"');
+    const base=rnd(0,6.28);// trails come from one side, like something flying
+    for(let i=0;i<34;i++){const a=base+rnd(-.75,.75),len=rnd(230,640),w=rnd(5,24),bend=rnd(-70,70),x0=cx+Math.cos(a+1.57)*rnd(-55,55),y0=cy+Math.sin(a+1.57)*rnd(-55,55),x1=x0+Math.cos(a)*len,y1=y0+Math.sin(a)*len,mx=(x0+x1)/2+Math.cos(a+1.57)*bend,my=(y0+y1)/2+Math.sin(a+1.57)*bend,px=Math.cos(a+1.57)*w/2,py=Math.sin(a+1.57)*w/2;
+      g+='<path d="M'+f(x0+px)+' '+f(y0+py)+'Q'+f(mx+px*.6)+' '+f(my+py*.6)+' '+f(x1)+' '+f(y1)+'Q'+f(mx-px*.6)+' '+f(my-py*.6)+' '+f(x0-px)+' '+f(y0-py)+'z" fill="'+['#ffd23f','#ff9a1f','#ff5a14','#fff1b0'][i%4]+'" opacity="'+f(rnd(.25,.75))+'"/>'}
+    for(const [r,o] of [[112,.7],[158,.35],[225,.18]])g+='<ellipse cx="'+f(cx)+'" cy="'+f(cy)+'" rx="'+r+'" ry="'+f(r*rnd(.3,.5))+'" transform="rotate('+f(rnd(-35,35))+' '+f(cx)+' '+f(cy)+')" fill="none" stroke="#ffe7a3" stroke-width="2" opacity="'+o+'"/>';
+    g+=circle(cx,cy,104,url('gl'))+circle(cx,cy,rnd(64,76),url('o'))+'<ellipse cx="'+f(cx-24)+'" cy="'+f(cy-28)+'" rx="22" ry="12" transform="rotate(-35 '+f(cx-24)+' '+f(cy-28)+')" fill="#fff" opacity=".6"/>';
+    for(let i=0;i<28;i++)g+=circle(rnd(20,780),rnd(20,430),rnd(1,4.5),'#ffdf80',' opacity="'+f(rnd(.3,.95))+'"')}
+  // thumbnails are cropped near the focal point, each with its own zoom and framing
+  const size=rnd(250,430),within=(v,max)=>Math.max(0,Math.min(max,v)),box=kind==='t'?[within(cx-size*rnd(.25,.75),800-size),within(cy-size*rnd(.35,.65),450-size),size,size].map(f).join(' '):'0 0 800 450';
+  return '<svg viewBox="'+box+'" preserveAspectRatio="xMidYMid slice" aria-hidden="true"'+(rnd()<.5?' style="transform:scaleX(-1)"':'')+'><defs>'+defs+'</defs>'+g+'</svg>'}
+const leadHtml=n=>'<div class="in"><article class="lead"><a class="lead-art"'+out(n.u)+' tabindex="-1" aria-hidden="true">'+newsArt(n,'l')+(n.set?'<span class="lead-logo" data-logo="'+esc(n.set)+'"></span>':'')+'</a>'
+  +'<div class="lead-txt"><p class="nkick">'+gTag(n.g)+'<time datetime="'+n.f+'">'+esc(longDay(n.f))+'</time></p><h2><a'+out(n.u)+'>'+esc(n.t)+'</a></h2><p class="deck">'+esc(n.x||'')+'</p>'
+  +'<a class="readmore"'+out(n.u)+'>Leer en '+esc(n.s||'la fuente')+' <span aria-hidden="true">↗</span></a></div></article></div>';
+const newsItem=n=>'<article class="nitem"><a'+out(n.u)+'><span class="nthumb">'+newsArt(n,'t')+'</span><span class="nkick">'+gTag(n.g)+'<time datetime="'+n.f+'">'+esc(longDay(n.f))+'</time></span><h3>'+esc(n.t)+'</h3><span class="ntext">'+esc(n.x||'')+'</span><span class="nsrc">'+esc(n.s||'')+' <span aria-hidden="true">↗</span></span></a></article>';
+function relItem([s,k]){const when=k<0?'Ya a la venta':k===0?'hoy':k===1?'mañana':'faltan '+k+' días';
+  return '<li'+(k<=0?' class="now"':'')+'><a'+out(s.u)+'><time datetime="'+s.f+'"><b>'+Number(s.f.slice(8))+'</b><span>'+esc(dayTxt(s.f,{month:'short'}).replace('.',''))+(s.f.slice(0,4)!==String(new Date().getFullYear())?' '+s.f.slice(0,4):'')+'</span></time>'
+    +gTag(s.g)+'<strong>'+esc(s.t)+'</strong><small>'+esc(s.k||'')+'</small><em>'+when+'</em></a></li>'}
+function drawNews(){const top=$('newsTop'),rest=$('newsRest');
+  if(newsBad){top.hidden=rest.hidden=true;return}
+  if(!news){loadNews();return}
+  const g=T.GAME(),mine=l=>l.filter(n=>g==='all'||n.g===g),of=g==='all'?'':' de '+GNAME[g];
+  const L=mine(news.items).sort((a,b)=>b.f.localeCompare(a.f)),lead=L.find(n=>n.top)||L[0];
+  top.hidden=!lead;if(lead&&setH(top,leadHtml(lead)))watch(top);
+  const now=new Date(),today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
+  const S=mine(news.dates).map(s=>[s,Math.round((Date.parse(s.f)-today)/864e5)]).filter(x=>x[1]>=-14).sort((a,b)=>a[0].f.localeCompare(b[0].f)),more=L.filter(n=>n!==lead);
+  setH(rest,'<div class="in"><section aria-labelledby="relH"><h2 class="sech" id="relH">Próximas salidas</h2>'
+    +(S.length?'<ol class="rel" tabindex="0" aria-label="Calendario de salidas">'+S.map(relItem).join('')+'</ol><p class="note">Fechas oficiales; pueden variar según el país.</p>':'<p class="note">No hay salidas anunciadas'+esc(of)+' por ahora.</p>')+'</section>'
+    +'<section aria-labelledby="moreH"><h2 class="sech" id="moreH">Más noticias</h2>'+(more.length?'<div class="nlist">'+more.map(newsItem).join('')+'</div>':'<p class="note">No hay '+(lead?'más ':'')+'noticias'+esc(of)+' por ahora.</p>')
+    +(news.at?'<p class="note nfoot">Noticias revisadas el '+esc(longDay(news.at))+'</p>':'')+'</section></div>')}
+
 /* ---- home: the sets closest to being complete ---- */
 function drawHome(){const L=sets().filter(s=>own.get(s[0])?.size).map(s=>[s,progress([s])]).sort((a,b)=>b[1].pct-a[1].pct||b[1].have-a[1].have).slice(0,4);
   $('homeSets').hidden=!L.length;const box=$('homeSetsIn');
@@ -284,7 +352,7 @@ function parse(){const h=location.hash.slice(1);let m;
   if(m=h.match(/^(serie|set)-([a-z0-9-]+)$/))return{view:'catalogo',sub:m[1],id:m[2]};
   return{view:h==='coleccion'||h==='perfil'?h:'inicio',sub:'',id:''}}
 function draw(){if(!T.booted)return;computeOwn();const v=route.view;
-  if(v==='inicio'){loadMeta();drawHome()}
+  if(v==='inicio'){loadMeta();drawNews();drawHome()}
   else if(v==='perfil')drawProfile();
   else if(v==='catalogo'){loadMeta();if(needsDb()&&!dbLoaded())T.loadDb();const sealedOn=route.sub==='sealed',inner=route.sub==='serie'||route.sub==='set';
     $('catHead').hidden=inner;$('catCards').hidden=sealedOn;$('catSealed').hidden=!sealedOn;

@@ -126,18 +126,6 @@ def ct_blueprint_by_cm(token, pid, set_id):
                 return b["id"]
     return None
 
-COND_KEY = {v: k for k, v in COND.items()}
-
-def by_cond(rows):
-    """Real offers per condition, for the card page: {"NM": [cheapest, offers], ...}, only conditions with offers.
-    rows: (euros, condition number)."""
-    out = {}
-    for eur, cd in sorted(rows):
-        k = COND_KEY.get(cd)
-        if k:
-            out.setdefault(k, [eur, 0])[1] += 1
-    return out
-
 def median(prices):
     """Middle price of the offers (average of the two middle ones if even): an odd listing does not move it."""
     v = sorted(prices)
@@ -179,7 +167,7 @@ def ct_price(token, bp, c):
             "low": same[0] if same else None, "med": same[min(len(same) - 1, 2)] if same else None,
             "lowAny": anyc[0] if anyc else None, "cur": "EUR" if ok else None,
             "lowEx": exact[0] if exact else None, "medEx": median(exact), "nEx": len(exact), "cond": c.get("cond"),
-            "by": by_cond((p, cd) for p, cd, _ in ok), "orig": [c for c in curs if c != "EUR"] or None}
+            "orig": [c for c in curs if c != "EUR"] or None}
 
 def ecb_rates():
     """Euro reference rates of the ECB: {currency: units per 1 EUR}, EUR = 1. Empty dict if unreachable."""
@@ -480,19 +468,17 @@ def rb_ct_price(token, bp, c):
         return {"err": "CardTrader no respondió"}
     want = (LANG.get(c.get("lang")) or "").lower()
     mine = COND.get(c.get("cond"), 1)
-    rows, exact, every = [], [], []
+    rows, exact = [], []
     for o in offers:
         ph = o.get("properties_hash") or {}
         if o.get("graded") or (o.get("bundle_size") or 1) != 1 or ph.get("signed") or ph.get("altered"):
             continue
         cd = CT_COND.get(ph.get("condition"), 9)
         ol = str(ph.get("riftbound_language") or "").lower()
-        if want and ol.startswith(want[:2]):
+        if cd == mine and want and ol.startswith(want[:2]):
             ex = to_eur(o["price"]["cents"] / 100, o["price"].get("currency") or "EUR")
             if ex is not None:
-                every.append((ex, cd))  # this language, any condition (prices per condition)
-                if cd == mine:
-                    exact.append(ex)  # this language and exactly this condition (for the shops menu)
+                exact.append(ex)  # this language and exactly this condition (for the shops menu)
         if cd > mine:
             continue
         cur = o["price"].get("currency") or "EUR"
@@ -502,7 +488,7 @@ def rb_ct_price(token, bp, c):
         rows.append((eur, str(ph.get("riftbound_language") or "").lower(), cur))
     same = sorted(x for x in rows if want and x[1].startswith(want[:2]))
     use = same or sorted(rows)
-    ex = {"lowEx": min(exact) if exact else None, "medEx": median(exact), "nEx": len(exact), "cond": c.get("cond"), "by": by_cond(every)}
+    ex = {"lowEx": min(exact) if exact else None, "medEx": median(exact), "nEx": len(exact), "cond": c.get("cond")}
     if not use:
         return {"lang": want, "n": 0, "nAll": len(offers), "low": None, "cur": None, **ex}
     return {"lang": want, "n": len(use), "nAll": len(offers), "low": use[0][0], "med": use[min(len(use) - 1, 2)][0],
