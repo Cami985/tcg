@@ -172,8 +172,6 @@ También avisa de cada registro nuevo (con el email enmascarado, por ejemplo `c*
 
 ## Pendiente
 
-- **SQL de diciembre de 2026:** ejecutar `supabase/limites.sql` de `tcg` (formato del id de las cartas) y `supabase/limites.sql` de
-  `juegos` (límites de la tabla `games`), si no está hecho.
 - **Contraseña mínima de 8 caracteres** en Supabase → Authentication → Providers → Email (si no está hecho).
 - **Supabase → URL Configuration:** si no está hecho, poner Site URL `https://tcgtracker.es/` y añadir `https://tcgtracker.es/**`.
 - **Ideas aprobadas:** ver `PENDIENTE.md` (avisos por email de subidas de precio con Brevo; pasar el código a privado con Cloudflare Pages).
