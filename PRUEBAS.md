@@ -1,0 +1,52 @@
+# 7. Pruebas
+
+## Lo que no puede fallar nunca
+
+1. **No se pierde ninguna carta** de ningún usuario.
+2. **Nadie ve ni cambia lo que no es suyo.** Lo que se pagó no sale nunca en una colección pública.
+3. **Los precios son honestos.** No se inventan, y lo estimado se dice.
+4. **Se puede entrar** y ver la colección propia.
+5. **Se puede añadir, editar y quitar una carta**, y queda guardado.
+6. **Hay una copia de seguridad reciente** que se puede abrir.
+7. **Ninguna clave secreta** está a la vista.
+
+Si un cambio rompe uno de estos puntos, no se publica. Si ya está publicado, se vuelve a la versión anterior y después se investiga.
+
+## Lo que se comprueba solo
+
+La **auditoría** (`scripts/auditoria.mjs`) se ejecuta cada día sobre la web publicada. Mira que:
+
+- el código y el catálogo no tienen errores de forma;
+- la portada y una colección pública (con todas sus pestañas) cargan bien en ordenador y en móvil, y la entrada en ordenador;
+- las tareas automáticas han funcionado;
+- sin cuenta no se puede leer ni cambiar nada privado;
+- la web de juegos también carga y está protegida.
+
+El informe completo llega los lunes por Telegram. Otros días solo avisa si hay errores.
+
+**No cubre** lo que pasa al entrar con una cuenta: hay que probarlo a mano. La revisión de las pestañas y tablas nuevas llegará con Cartuka.
+
+## Antes de publicar un cambio
+
+Con una cuenta de prueba, en móvil y en ordenador:
+
+- [ ] Entrar, salir y volver a entrar.
+- [ ] Añadir una carta de cada juego, cambiar su cantidad, deshacer y borrarla.
+- [ ] Ver que el número de cartas y el valor total cuadran.
+- [ ] Abrir una ficha con precio y otra sin precio.
+- [ ] Guardar lo pagado, un producto sellado y la foto; recargar y comprobar que siguen ahí.
+- [ ] Abrir una colección pública sin cuenta: se ve, no se puede editar y no aparece lo pagado.
+- [ ] Probar que una colección privada no se abre.
+- [ ] Recorrer Inicio, Catálogo, Colección y Perfil en claro y en oscuro.
+
+Prueba solo lo que toque el cambio. En un cambio grande, como el lanzamiento de Cartuka, prueba toda la lista.
+
+## Si se toca la base de datos
+
+- [ ] Hay una copia de seguridad de hoy.
+- [ ] Se cuentan usuarios y cartas antes y después: no puede haber menos.
+- [ ] Se prueban los permisos sin cuenta, con otra cuenta y con la cuenta dueña.
+
+## Después de publicar
+
+Lanzar la auditoría con `/auditoria` en el bot. Debe salir «✅ Todo correcto».

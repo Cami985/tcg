@@ -1,0 +1,52 @@
+# 2. Diseño
+
+Idea general: una app sobria donde destacan las cartas y los precios. Primero se diseña para el móvil.
+Los valores exactos están en `index.html` y `app.css`. Si cambian allí, se cambian aquí.
+
+## Colores
+
+Cada color tiene un nombre (una «variable»: se cambia en un sitio y cambia en toda la web). Estos son los del estilo Grafito, el normal:
+
+| Nombre | Uso | Oscuro | Claro |
+|---|---|---|---|
+| `--bg` | Fondo | `#09090b` | `#f5f5f7` |
+| `--card` | Tarjetas | `#111114` | `#ffffff` |
+| `--ink` | Texto | `#f2f2f4` | `#131316` |
+| `--mute` | Texto secundario | `#8b8b94` | `#5d5e66` |
+| `--line` | Bordes | `#222227` | `#dfdfe4` |
+| `--acc` | Botón principal | `#f2f2f4` | `#131316` |
+| `--up` | Sube de precio | `#5ee39a` | `#11804a` |
+| `--down` | Baja de precio | `#ff6b61` | `#c9372c` |
+
+Hay tres estilos más: **Pokémon** (rojo), **TCG** (dorado o verde) y **Dragon Ball** (naranja). No se añaden más sin pedirlo Carles.
+El tema claro u oscuro sigue al del móvil hasta que el usuario elige uno.
+
+## Letras
+
+- **Space Grotesk:** títulos y cifras grandes.
+- **Inter:** el resto del texto.
+- **JetBrains Mono:** precios y números pequeños.
+
+Los campos para escribir usan 16 px como mínimo: con menos, el iPhone amplía la pantalla solo.
+
+## Piezas
+
+- **Barra de arriba:** emblema para cambiar de juego, logo y foto de perfil.
+- **Barra de abajo:** Inicio, Catálogo, +, Colección y Perfil. El + no aparece en colecciones ajenas.
+- **Tarjetas:** bordes finos y esquinas muy redondeadas.
+- **Botones:** forma de píldora, con 44 px de alto como mínimo para el dedo.
+- **Panel inferior:** sube desde abajo para un producto o una carta que te falta. Se cierra con la X o tocando fuera.
+- **Aviso breve:** mensaje corto abajo, con «Deshacer» cuando se puede.
+- **Carta que no tienes:** apagada y con borde discontinuo.
+
+## Logo
+
+El elegido es **Tridente**: `img/logo-claro.svg`, `img/logo-oscuro.svg` e `img/icono.svg`. Sin elementos de Pokémon ni de otras marcas.
+
+## Reglas
+
+- Textos en español, cortos y de tú. Los errores dicen qué hacer, sin mensajes técnicos.
+- Subidas y bajadas llevan signo o flecha, no solo color.
+- Usar siempre los colores con nombre y probar en claro, oscuro y los cuatro estilos.
+- Nada debe obligar a mover la página hacia los lados.
+- Respetar a quien pide menos animaciones en su móvil y a quien navega con teclado.
