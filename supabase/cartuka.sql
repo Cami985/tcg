@@ -19,14 +19,37 @@ create table if not exists public.compras (
 );
 
 create table if not exists public.sellados (
-  user_id uuid primary key default auth.uid() references auth.users on delete cascade,
-  data jsonb not null check (jsonb_typeof(data) = 'object' and length(data::text) <= 100000)
+  user_id uuid not null default auth.uid() references auth.users on delete cascade,
+  producto integer not null check (producto > 0),           -- Cardmarket product id
+  qty smallint not null check (qty between 1 and 999),
+  primary key (user_id, producto)
 );
 
 create table if not exists public.avatares (
   user_id uuid primary key default auth.uid() references auth.users on delete cascade,
   foto text not null check (length(foto) <= 90000 and foto ~ '^data:image/jpeg;base64,[A-Za-z0-9+/]+=*$')
 );
+
+-- Máximo 5.000 productos sellados distintos por usuario (la base de datos gratuita es pequeña)
+create or replace function public.check_sellados_limit()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if current_user in ('service_role', 'postgres')
+     or exists (select 1 from public.sellados s where s.user_id = new.user_id and s.producto = new.producto) then
+    return new;
+  end if;
+  if (select count(*) from public.sellados s where s.user_id = new.user_id) >= 5000 then
+    raise exception 'Has llegado al límite de 5.000 productos sellados';
+  end if;
+  return new;
+end
+$$;
+drop trigger if exists check_sellados_limit on public.sellados;
+create trigger check_sellados_limit before insert on public.sellados
+  for each row execute function public.check_sellados_limit();
 
 alter table public.compras enable row level security;
 alter table public.sellados enable row level security;

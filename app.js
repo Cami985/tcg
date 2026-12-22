@@ -147,15 +147,39 @@ catIn.addEventListener('click',e=>{
   const b=e.target.closest('.ccard');if(!b)return;const s=T.setById.get(b.dataset.s),r=listOf(b.dataset.s).find(r=>String(r[0])===b.dataset.n);if(!s||!r)return;
   const o=own.get(s[0])?.get(String(r[0]));if(o){const c=T.cards.get(o.cards[0].id);if(c)T.openView(c)}else openMissing(s,r)});
 
+/* ---- what each account keeps in the tables of supabase/cartuka.sql ---- */
+// If that SQL has not been run yet, it is kept in this device (one entry per account)
+const noTable=e=>!!e&&(e.code==='PGRST205'||e.code==='42P01');
+function localGet(k){try{return JSON.parse(localStorage.getItem(k+':'+T.me.id)||'null')}catch(e){return null}}
+function localSet(k,v){try{if(v==null)localStorage.removeItem(k+':'+T.me.id);else localStorage.setItem(k+':'+T.me.id,JSON.stringify(v));return true}catch(e){return false}}
+
 /* ---- sealed products ---- */
 const TYPES={display:'Cajas de sobres',etb:'Cajas de entrenador',box:'Cajas y colecciones',booster:'Sobres',tin:'Latas',blister:'Blísters',deck:'Mazos',kit:'Kits'};
 const TYPE1={display:'Caja de sobres',etb:'Caja de entrenador',box:'Caja o colección',booster:'Sobre',tin:'Lata',blister:'Blíster',deck:'Mazo',kit:'Kit'};
 const sealed={data:null,at:'',mode:'type',chip:'',q:'',sort:'new',mine:false};
-const KEY='tcg-sellados';
-const sLoad=()=>{try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');return o&&typeof o==='object'?o:{}}catch(e){return{}}};
-let have=sLoad();
+// Private table "sellados" (supabase/cartuka.sql), one row per product. have: what is shown; saved: what the database has.
+// store: wait (reading), db, bad (could not be read: nothing can be changed) or local (the table does not exist yet).
+let have={},saved={},store='wait',opening=null,chain=Promise.resolve();
+const sealedDb=()=>T.sb.from('sellados'),rowOf=(id,q)=>({user_id:T.me.id,producto:+id,qty:q});
+function sealedOpen(){if(!T.me||ro())return;return opening||(opening=(async()=>{try{
+    const D={};for(let f=0;;f+=1000){const {data,error}=await sealedDb().select('producto,qty').eq('user_id',T.me.id).order('producto').range(f,f+999);if(error)throw error;const r=data||[];for(const x of r)D[x.producto]=x.qty;if(r.length<1000)break}
+    // Marked in this device before the table existed: uploaded once
+    const L=localGet('tcg-sellados')||{},add=Object.keys(L).filter(id=>/^\d+$/.test(id)&&L[id]>0&&!D[id]);
+    if(add.length){const {error}=await sealedDb().upsert(add.map(id=>rowOf(id,Math.min(999,Math.floor(L[id])))));if(error)throw error;for(const id of add)D[id]=Math.min(999,Math.floor(L[id]))}
+    localSet('tcg-sellados',null);saved={...D};have=D;store='db'}
+  catch(e){if(noTable(e)){store='local';have=localGet('tcg-sellados')||{}}else{store='bad';console.warn('sellados',e)}}
+  opening=null;if($('sealGrid'))sealedList()})())}
 const qtyOf=id=>have[id]>0?Math.floor(have[id]):0;
-function setQty(id,n){if(n>0)have[id]=Math.min(999,n);else delete have[id];try{localStorage.setItem(KEY,JSON.stringify(have))}catch(e){T.toast('No se pudo guardar en este dispositivo.')}}
+// True if the change is accepted; the database is written in order, and a change it refuses is undone
+function setQty(id,n){
+  if(store==='wait'||store==='bad'){T.toast('Todavía no se ha podido leer lo que tienes. Prueba en un momento.');sealedOpen();return false}
+  if(n>0)have[id]=Math.min(999,n);else delete have[id];
+  if(store==='local'){if(!localSet('tcg-sellados',have))T.toast('No se pudo guardar en este dispositivo.');return true}
+  chain=chain.then(async()=>{const q=qtyOf(id);if(q===(saved[id]||0))return;
+    const {error}=await(q?sealedDb().upsert(rowOf(id,q)):sealedDb().delete().eq('user_id',T.me.id).eq('producto',+id));if(error)throw error;
+    if(q)saved[id]=q;else delete saved[id]}).catch(e=>{console.warn('sellados',e);if(saved[id])have[id]=saved[id];else delete have[id];
+    T.toast('No se pudo guardar. Revisa la conexión.');if($('sealGrid'))sealedList();if(prod.open&&prod._p&&String(prod._p[0])===String(id)){prod.querySelector('.shbody').innerHTML=prodBody(prod._p);watch(prod)}});
+  return true}
 const worth=p=>p[4]!=null?+p[4]:p[5]!=null?+p[5]:null;
 const byIdS=new Map();
 let sealedP=null;
@@ -185,7 +209,7 @@ const stepper=(id,name)=>{const n=qtyOf(id);return n?'<span class="step own on">
   :'<span class="step own"><button type="button" data-q="1" data-id="'+id+'" aria-label="Tengo: '+esc(name)+'">+</button></span>'};
 const sCard=p=>'<article class="pcard" data-p="'+(+p[0])+'"><button type="button" class="popen" data-open="'+(+p[0])+'">'+art(p)+'<span class="pname">'+esc(p[1])+'</span><span class="pmeta">'+esc([TYPE1[p[2]],setName(p)].filter(Boolean).join(' · '))+'</span>'
   +(p[4]!=null||p[5]!=null?'<span class="pprice">'+esc(price1(p[4])||'—')+'</span><span class="pfrom">'+(p[5]!=null?'desde '+esc(price1(p[5])):'&nbsp;')+'</span>':'<span class="pprice none">Sin precio</span><span class="pfrom">&nbsp;</span>')+'</button>'+stepper(+p[0],p[1])+'</article>';
-function sealedSum(){const el=$('sealSum');if(!el)return;let n=0,v=0;for(const id in have){const p=byIdS.get(id);if(!p)continue;const q=qtyOf(id);n+=q;v+=(worth(p)||0)*q}
+function sealedSum(){const el=$('sealSum');if(!el)return;$('sealNote').hidden=store!=='local';let n=0,v=0;for(const id in have){const p=byIdS.get(id);if(!p)continue;const q=qtyOf(id);n+=q;v+=(worth(p)||0)*q}
   el.hidden=!n||ro();el.innerHTML='Tienes <b>'+N(n)+(n===1?' producto':' productos')+'</b>'+(v?' · <b>'+esc(fmt(v))+'</b>':'')}
 function sealedChips(){let L;if(sealed.mode==='type')L=Object.entries(TYPES);else{const order=series().map(x=>x.k),S=new Set(sealed.data.map(serieOf));L=[...order.filter(k=>S.has(k)),...[...S].filter(k=>!order.includes(k))].map(k=>[k,sName(k)])}
   setH($('sealChips'),[['','Todos'],...L].map(([k,t])=>'<button type="button" data-chip="'+esc(k)+'" aria-pressed="'+(sealed.chip===k)+'">'+esc(t)+'</button>').join('')+'<button type="button" class="minec own" data-mine aria-pressed="'+sealed.mine+'">Los que tengo</button>');
@@ -205,7 +229,7 @@ function drawSealed(){const box=$('catSealed'),g=T.GAME(),mode=g==='rb'||g==='db
   box.innerHTML='<p class="sealsum" id="sealSum" hidden></p><div class="seg3" id="sealMode" role="group" aria-label="Agrupar"><button type="button" data-m="type">Por tipo</button><button type="button" data-m="serie">Por serie</button></div>'
     +'<label class="search">'+ico('search')+'<input type="search" id="sealQ" placeholder="Buscar un producto" aria-label="Buscar un producto" autocomplete="off"></label><div class="chips" id="sealChips"></div>'
     +'<div class="sealbar"><span id="sealCount" role="status"></span><select id="sealSort" aria-label="Ordenar"><option value="new">Más nuevos</option><option value="high">Más caros</option><option value="low">Más baratos</option><option value="name">Nombre</option></select></div>'
-    +'<div id="sealGrid" class="pgridS"></div><p class="note">Precios de Cardmarket. Las ilustraciones son dibujos, no fotos del producto. Lo que marques se guarda solo en este dispositivo.</p>';
+    +'<div id="sealGrid" class="pgridS"></div><p class="note">Precios de Cardmarket. Las ilustraciones son dibujos, no fotos del producto.<span id="sealNote" hidden> Lo que marques se guarda solo en este dispositivo.</span></p>';
   $('sealQ').value=sealed.q;$('sealSort').value=sealed.sort;
   let t;$('sealQ').addEventListener('input',()=>{clearTimeout(t);t=setTimeout(()=>{sealed.q=$('sealQ').value;sealedList()},150)});
   $('sealSort').onchange=()=>{sealed.sort=$('sealSort').value;sealedList()};
@@ -216,8 +240,8 @@ function prodBody(p){const id=+p[0],n=qtyOf(id),v=worth(p);
     +'<div class="figs"><div><span>Tendencia</span><b>'+esc(price1(p[4])||'Sin precio')+'</b></div><div><span>Desde</span><b>'+esc(price1(p[5])||'Sin precio')+'</b></div></div>'
     +(ro()?'':'<div class="mineRow"><span>Unidades que tienes'+(n&&v!=null?'<small>Valen '+esc(fmt(v*n))+'</small>':'')+'</span>'+stepper(id,p[1])+'</div>')
     +'<a class="pri wide" href="https://www.cardmarket.com/es/Pokemon/Products?idProduct='+id+'" target="_blank" rel="noopener">Ver en Cardmarket</a>'}
-function openProd(p){prod.innerHTML=closeX+'<div class="shbody prod">'+prodBody(p)+'</div>';prod.showModal();prod.scrollTop=0;watch(prod)}
-function onQty(e){const b=e.target.closest('[data-q]');if(!b)return false;const id=b.dataset.id,p=byIdS.get(id);if(!p)return true;const dir=+b.dataset.q;setQty(id,qtyOf(id)+dir);
+function openProd(p){prod._p=p;prod.innerHTML=closeX+'<div class="shbody prod">'+prodBody(p)+'</div>';prod.showModal();prod.scrollTop=0;watch(prod)}
+function onQty(e){const b=e.target.closest('[data-q]');if(!b)return false;const id=b.dataset.id,p=byIdS.get(id);if(!p)return true;const dir=+b.dataset.q;if(!setQty(id,qtyOf(id)+dir))return true;
   const inside=!!b.closest('#prodDlg'),swap=el=>{if(!el)return;const t=document.createElement('template');t.innerHTML=stepper(+id,p[1]);const n=t.content.firstChild;el.replaceWith(n);return n};
   const card=$('sealGrid')?.querySelector('[data-p="'+id+'"]');const n=card&&swap(card.querySelector('.step'));
   if(inside){prod.querySelector('.shbody').innerHTML=prodBody(p);watch(prod)}
@@ -304,13 +328,24 @@ function drawHome(){const L=sets().filter(s=>own.get(s[0])?.size).map(s=>[s,prog
   setH(box,'<h2>'+(ro()?'Sets más completos':'Tus sets')+'</h2><div class="hsets">'+L.map(([s,p])=>'<a class="hset" href="#set-'+slug(s[0])+'">'+logoBox('data-logo="'+esc(s[0])+'"',T.setGameOf(s))+'<b>'+esc(s[1])+'</b>'+bar(p)+'</a>').join('')+'</div>')&&watch(box)}
 
 /* ---- profile and photo ---- */
-// The photo lives in this device for now (one per account). Only these two functions know where.
-function avatarLoad(){const me=T.me;if(!me)return null;try{const d=JSON.parse(localStorage.getItem('tcg-avatar')||'{}')[me.id];return typeof d==='string'&&d.startsWith('data:image/jpeg;base64,')?d:null}catch(e){return null}}
-function avatarSave(data){const me=T.me;if(!me)return false;try{let o={};try{o=JSON.parse(localStorage.getItem('tcg-avatar')||'{}')}catch(e){}if(data)o[me.id]=data;else delete o[me.id];localStorage.setItem('tcg-avatar',JSON.stringify(o));return true}catch(e){return false}}
+// Table "avatares" (supabase/cartuka.sql): one small JPEG per account, also readable by whoever opens that public collection
+const okPhoto=d=>typeof d==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(d)?d:null;
+let photo=null,photoLocal=false;
+const photoOf=async id=>{const {data,error}=await T.sb.from('avatares').select('foto').eq('user_id',id).maybeSingle();if(error)throw error;return okPhoto(data?.foto)};
+async function photoOpen(){
+  if(T.me)try{photo=await photoOf(T.me.id);const l=okPhoto(localGet('tcg-avatar'));if(l&&!photo)await photoSave(l);else if(l)localSet('tcg-avatar',null)}
+    catch(e){if(noTable(e)){photoLocal=true;photo=okPhoto(localGet('tcg-avatar'))}else console.warn('avatares',e)}
+  drawAvatar();
+  if(ro()&&T.owner)try{const d=await photoOf(T.owner);if(d&&!$('whoLine').querySelector('.av'))$('whoLine').insertAdjacentHTML('afterbegin','<span class="av" aria-hidden="true"><img src="'+d+'" alt=""></span>')}catch(e){if(!noTable(e))console.warn('avatares',e)}}
+async function photoSave(d){
+  if(!photoLocal){const t=T.sb.from('avatares'),{error}=await(d?t.upsert({user_id:T.me.id,foto:d}):t.delete().eq('user_id',T.me.id));
+    if(!error){photo=d;localSet('tcg-avatar',null);return true}
+    if(!noTable(error)){console.warn('avatares',error);return false}photoLocal=true}
+  if(!localSet('tcg-avatar',d))return false;photo=d;return true}
 const PERSON='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="4"/><path d="M4.500 20c1-4 4-5.500 7.500-5.500s6.500 1.500 7.500 5.500"/></svg>';
-function drawAvatar(){const me=T.me,name=me?(T.prof?.slug||me.email||'?'):'',im=avatarLoad();
+function drawAvatar(){const me=T.me,name=me?(T.prof?.slug||me.email||'?'):'',im=photo;
   const h=im?'<img src="'+esc(im)+'" alt="">':me?'<span class="ini" style="--h:'+hash(me.id+name)%360+'">'+esc(name.charAt(0).toUpperCase())+'</span>':PERSON;
-  setH($('avTop'),h);setH($('avBig'),h);$('avDel').hidden=!im;$('pvPhoto').hidden=!me;$('pvNote').hidden=!me}
+  setH($('avTop'),h);setH($('avBig'),h);$('avDel').hidden=!im;$('pvPhoto').hidden=!me;$('pvNote').hidden=!me;$('pvNote').textContent=photoLocal?'La foto se guarda solo en este dispositivo y solo la ves tú.':'Si tu colección es visible para otros, quien la abra verá tu foto.'}
 function drawProfile(){const me=T.me,viewing=ro()?($('whoLine').textContent||''):'';
   $('pvName').textContent=me?(T.prof?.slug?'@'+T.prof.slug:'Tu perfil'):'Visitante';
   $('pvSub').textContent=me?(viewing?'Estás viendo la '+viewing.charAt(0).toLowerCase()+viewing.slice(1)+'.':(T.prof?.slug?'':'Todavía no tienes nombre de usuario.')):(viewing?viewing+'.':'Entra para tener tu colección.');
@@ -339,11 +374,11 @@ function openCrop(img,url){
   box.onpointerup=box.onpointercancel=()=>drag=null;
   box.onkeydown=e=>{const d={ArrowLeft:[-10,0],ArrowRight:[10,0],ArrowUp:[0,-10],ArrowDown:[0,10]}[e.key];if(d){e.preventDefault();cr.x+=d[0];cr.y+=d[1];paint()}};
   $('cropZ').oninput=()=>{const z=+$('cropZ').value,r=z/cr.z;cr.x*=r;cr.y*=r;cr.z=z;paint()};
-  $('cropOk').onclick=()=>{const k=base*cr.z,side=S/k,sx=(img.naturalWidth-side)/2-cr.x/k,sy=(img.naturalHeight-side)/2-cr.y/k,cv=document.createElement('canvas');cv.width=cv.height=256;
+  $('cropOk').onclick=async()=>{const b=$('cropOk');if(b.disabled)return;b.disabled=true;const k=base*cr.z,side=S/k,sx=(img.naturalWidth-side)/2-cr.x/k,sy=(img.naturalHeight-side)/2-cr.y/k,cv=document.createElement('canvas');cv.width=cv.height=256;
     const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,256,256);g.drawImage(img,sx,sy,side,side,0,0,256,256);
-    const ok=avatarSave(cv.toDataURL('image/jpeg',.85));crop.close();if(ok){drawAvatar();T.toast('Foto guardada.')}else avErr('No se pudo guardar la foto en este dispositivo.')};
+    let d=cv.toDataURL('image/jpeg',.85);if(d.length>90000)d=cv.toDataURL('image/jpeg',.6);const ok=await photoSave(d);crop.close();if(ok){drawAvatar();T.toast('Foto guardada.')}else avErr('No se pudo guardar la foto. Revisa la conexión y prueba otra vez.')};
   crop.addEventListener('close',()=>URL.revokeObjectURL(url),{once:true})}
-$('avDel').onclick=()=>{avatarSave(null);drawAvatar()};
+$('avDel').onclick=async()=>{avErr('');if(await photoSave(null))drawAvatar();else avErr('No se pudo quitar la foto. Prueba otra vez.')};
 
 /* ---- views and navigation ---- */
 function parse(){const h=location.hash.slice(1);let m;
@@ -378,7 +413,7 @@ $('tabbar').addEventListener('click',e=>{const a=e.target.closest('a[data-tab]')
   else if(a.dataset.tab!==route.view)pos.delete(a.getAttribute('href').slice(1))});
 $('tabAdd').onclick=()=>$('addBtn').click();
 let game=T.GAME();
-window.TCGapp={serieEs:k=>SERIES_ES[k]||k,start(){root.classList.add('app-on');history.replaceState({d:0},'');cur=null;apply()},
+window.TCGapp={serieEs:k=>SERIES_ES[k]||k,start(){root.classList.add('app-on');history.replaceState({d:0},'');cur=null;apply();sealedOpen();photoOpen()},
   refresh(){const g=T.GAME();if(g!==game){game=g;setSig='';sealGame='';
       // a set or series of another game: back to the list
       if((route.sub==='set'&&!sets().some(s=>slug(s[0])===route.id))||(route.sub==='serie'&&!series().some(x=>slug(x.k)===route.id)))location.hash='catalogo'}

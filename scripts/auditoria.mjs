@@ -18,7 +18,7 @@ const acciones = [];
 const accion = (id, texto) => { if (!acciones.some(a => a.id === id)) acciones.push({ id, texto }); };
 
 // 1. Code: every JS file must parse, the Python scripts must compile.
-for (const f of ["config.js", "sets.js", "cards.js", "rb.js", "db.js", "pka.js"]) {
+for (const f of ["config.js", "app.js", "sets.js", "cards.js", "rb.js", "db.js", "pka.js"]) {
   try { execFileSync("node", ["--check", f], { stdio: "pipe" }); }
   catch (e) { errores.push(`\`${f}\` tiene un error de sintaxis: ${String(e.stderr).split("\n").slice(0, 3).join(" ")}`); }
 }
@@ -56,9 +56,23 @@ try {
   if (errores.length === antes) ok.push(`Catálogo correcto: ${SETS.length} expansiones Pokémon y ${RB_SETS.length} de Riftbound.`);
 } catch (e) { errores.push(`No se pudo leer el catálogo (sets.js / cards.js / rb.js): ${e.message}`); }
 
+// Data of the app views: news (written by hand), years and logos, and sealed products (renewed by «Catálogo»).
+try {
+  const lee = f => JSON.parse(fs.readFileSync(f, "utf8"));
+  const dias = d => Math.floor((Date.now() - Date.parse(d)) / 864e5);
+  const antes = errores.length;
+  const n = lee("noticias.json"), c = lee("catalogo.json"), s = lee("sellados.json");
+  if (!n.noticias?.length || !n.noticias.every(x => x.t && x.f && /^https:\/\//.test(x.u))) errores.push("`noticias.json`: no hay noticias o alguna está mal formada.");
+  if (!Object.keys(c.sets || {}).length) errores.push("`catalogo.json`: está vacío.");
+  if (!(s.p?.length > 1000) || !s.p.every(p => Array.isArray(p) && p[0] && p[1])) errores.push("`sellados.json`: faltan productos o alguno está mal formado.");
+  if (errores.length === antes) ok.push(`Datos de la web correctos: ${n.noticias.length} noticias, ${s.p.length} productos sellados.`);
+  if (!(dias(n.at) <= 45)) avisos.push(`Las noticias del inicio no se revisan desde el ${n.at}. Pide a tu agente que actualice \`noticias.json\`.`);
+  if (!(dias(s.at) <= 21)) { avisos.push(`Los precios de los productos sellados son del ${s.at}.`); accion("catalogo", "📚 Actualizar catálogo"); }
+} catch (e) { errores.push(`No se pudieron leer los datos de la web (noticias, catalogo, sellados): ${e.message}`); }
+
 // 3. Browser: load the live pages on desktop and mobile.
 const browser = await chromium.launch();
-async function revisar(ruta, { movil = false, esperaUrl, nombre: titulo } = {}) {
+async function revisar(ruta, { movil = false, esperaUrl, nombre: titulo, vistas = {} } = {}) {
   const ctx = await browser.newContext(movil
     ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }
     : { viewport: { width: 1366, height: 900 } });
@@ -77,8 +91,18 @@ async function revisar(ruta, { movil = false, esperaUrl, nombre: titulo } = {}) 
     const texto = await page.evaluate(() => document.body.innerText);
     if (/Esta página no existe/.test(texto)) errores.push(`${nombre}: muestra «Esta página no existe».`);
     if (!esperaUrl && resp && resp.status() >= 400) errores.push(`${nombre}: la página responde HTTP ${resp.status()}`);
+    // The tabs of the app: each address (#...) must show its part of the page, with its data
+    const malas = [];
+    let masAncha = 0;
+    for (const [hash, selector] of Object.entries(vistas)) {
+      await page.evaluate(h => { location.hash = h; }, hash);
+      try { await page.waitForSelector(selector, { state: "visible", timeout: 15000 }); await page.waitForTimeout(1000); }
+      catch { malas.push(hash); }
+      masAncha = Math.max(masAncha, await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth));
+    }
+    if (malas.length) errores.push(`${nombre}: no se ven estas pestañas: ${malas.map(h => `#${h}`).join(", ")}`);
     const rotas = await page.$$eval("img", imgs => imgs.filter(i => i.complete && i.naturalWidth === 0 && i.src).map(i => i.src));
-    const ancho = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    const ancho = Math.max(masAncha, await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth));
     // 404 responses are expected for the 404 page and for the /<user> redirect.
     const reales = fallidas.filter(u => !(u.toLowerCase().startsWith(BASE + ruta) && /HTTP 404/.test(u) && ruta));
     const unicos = a => [...new Set(a)];
@@ -88,7 +112,7 @@ async function revisar(ruta, { movil = false, esperaUrl, nombre: titulo } = {}) 
     if (reales.length) errores.push(`${nombre}: peticiones fallidas:\n${unicos(reales).slice(0, 8).map(x => `  - ${x}`).join("\n")}`);
     if (rotas.length) avisos.push(`${nombre}: ${rotas.length} imágenes que no cargan (p. ej. ${rotas[0]}).`);
     if (ancho > 4) avisos.push(`${nombre}: la página es ${ancho}px más ancha que la pantalla (scroll horizontal).`);
-    if (!fallos.length && !reales.length && !rotas.length && ancho <= 4) ok.push(`${nombre} carga sin errores.`);
+    if (!malas.length && !fallos.length && !reales.length && !rotas.length && ancho <= 4) ok.push(`${nombre} carga sin errores.`);
   } catch (e) {
     errores.push(`${nombre}: no carga (${e.message.split("\n")[0]})`);
   }
@@ -98,7 +122,9 @@ await revisar("");
 await revisar("", { movil: true });
 await revisar("entrar.html");
 // A public collection: /<user> (change USUARIO if the username changes).
-await revisar(process.env.USUARIO || "carles", { esperaUrl: true });
+const VISTAS = { inicio: "#newsTop .lead", catalogo: "#serList *", sellados: "#sealGrid .pcard", perfil: "#pvStats b", coleccion: "#listWrap .pic" };
+await revisar(process.env.USUARIO || "carles", { esperaUrl: true, vistas: VISTAS });
+await revisar(process.env.USUARIO || "carles", { esperaUrl: true, vistas: VISTAS, movil: true });
 // The «juegos» site (it only shows its login without a session, but it must load cleanly too).
 await revisar(JUEGOS.web, { nombre: "Web de juegos" });
 await revisar(JUEGOS.web, { nombre: "Web de juegos (móvil)", movil: true });
@@ -233,6 +259,25 @@ if (process.env.GITHUB_ACTIONS) {
     const subir = await fetch(`${SB}/storage/v1/object/img/auditoria-prueba.txt`, { method: "POST",
       headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, "Content-Type": "text/plain" }, body: "prueba" });
     if (subir.status < 300) errores.push(seg("¡Sin iniciar sesión se pueden subir archivos a la carpeta de imágenes! Borra «auditoria-prueba.txt» del bucket img."));
+
+    // What each user paid, their sealed products and their photo (supabase/cartuka.sql). Only the photo of a
+    // public collection asked for by its exact name can be read without a session.
+    const faltan = [];
+    for (const t of ["compras", "sellados", "avatares"]) {
+      const r = await pedir(`/rest/v1/${t}?select=user_id&limit=50`, { cab: t === "avatares" ? {} : { "x-tcg-user": USUARIO } });
+      if (r.status === 404) { faltan.push(t); continue; }
+      if (filas(r).length) errores.push(seg(`Sin iniciar sesión se puede leer la tabla \`${t}\` (${filas(r).length}+ filas).`));
+      else if (t !== "avatares" && r.status < 300) avisos.push(seg(`La tabla \`${t}\` deja intentar leer sin sesión (no se ve nada, pero no debería). Vuelve a ejecutar \`supabase/cartuka.sql\`.`));
+      // A made-up user: nothing would be saved even if the rules were broken, but it must be refused by permissions (401/403)
+      const w = await pedir(`/rest/v1/${t}`, { metodo: "POST", cuerpo: { user_id: "00000000-0000-0000-0000-000000000000",
+        ...(t === "compras" ? { card_id: "auditoria-prueba", paid: 1 } : t === "sellados" ? { producto: 1, qty: 1 } : { foto: "data:image/jpeg;base64,AAAA" }) } });
+      if (![401, 403].includes(w.status)) errores.push(seg(`Sin iniciar sesión la tabla \`${t}\` no rechaza que se escriba en ella (responde ${w.status}).`));
+    }
+    if (faltan.length) avisos.push(seg(`Faltan tablas en Supabase (${faltan.join(", ")}): ejecuta \`supabase/cartuka.sql\`. Mientras tanto no se guarda lo pagado, y las fotos y los sellados se quedan en cada dispositivo.`));
+    if (miId) {
+      const foto = await pedir("/rest/v1/avatares?select=user_id", { cab: { "x-tcg-user": USUARIO } });
+      if (filas(foto).some(f => f.user_id !== miId)) errores.push(seg(`Pidiendo la colección «${USUARIO}» también llegan fotos de otros usuarios.`));
+    }
 
     // Sign-up must require confirming the email.
     const ajustes = await (await fetch(`${SB}/auth/v1/settings`, { headers: { apikey: KEY } })).json();

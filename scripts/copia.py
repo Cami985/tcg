@@ -1,6 +1,7 @@
 """Weekly backup of the Supabase data (run by .github/workflows/copia.yml).
 
-Saves every row of profiles, docs (cards, prices, history) and games (the other site), the list of accounts
+Saves every row of profiles, docs (cards, prices, history), compras, sellados and avatares (what each user paid,
+their sealed products and photo: supabase/cartuka.sql) and games (the other site), the list of accounts
 (id, email and dates only: Supabase never gives out passwords) and every file of the img bucket (card
 pictures, including the photos users upload, which exist nowhere else).
 The result is a folder (datos.json + imagenes/); the workflow packs and encrypts it with BACKUP_PASSWORD
@@ -27,6 +28,20 @@ def call(method, path, body=None, extra=None):
             return json.loads(r.read() or b"null")
     except urllib.error.HTTPError as e:
         raise SystemExit(f"{method} {path}: {e.code} {e.read()[:300]!r}")
+
+
+def existe(name):
+    """False only if the table is not in the database (its SQL has not been run yet). Any other error stops the backup."""
+    req = urllib.request.Request(f"{URL}/rest/v1/{name}?select=*&limit=1", headers=H)
+    try:
+        with urllib.request.urlopen(req, timeout=120):
+            return True
+    except urllib.error.HTTPError as e:
+        body = e.read()[:300]
+        if e.code == 404 and b"PGRST205" in body:
+            print(f"AVISO: la tabla {name} todavía no existe (falta ejecutar supabase/cartuka.sql)")
+            return False
+        raise SystemExit(f"GET {name}: {e.code} {body!r}")
 
 
 def table(name, order):
@@ -64,10 +79,12 @@ def files(bucket, prefix=""):
         offset += size
 
 
+NUEVAS = {"compras": "user_id,card_id", "sellados": "user_id,producto", "avatares": "user_id"}
 copia = {
     "fecha": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     "proyecto": URL,
-    "tablas": {"profiles": table("profiles", "user_id"), "docs": table("docs", "user_id,coll,id"), "games": table("games", "id")},
+    "tablas": {"profiles": table("profiles", "user_id"), "docs": table("docs", "user_id,coll,id"), "games": table("games", "id"),
+               **{t: table(t, o) for t, o in NUEVAS.items() if existe(t)}},
     "cuentas": accounts(),
     "imagenes": files("img"),
 }
