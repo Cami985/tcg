@@ -354,7 +354,7 @@ function drawProfile(){const me=T.me,viewing=ro()?($('whoLine').textContent||'')
   drawAvatar()}
 const crop=sheet('cropDlg','cropT');
 let cr=null;
-function avErr(t){$('avErr').textContent=t}
+function avErr(t){$('avErr').textContent=t;if(t&&route.view!=='perfil')T.toast(t)}
 $('avFile').addEventListener('change',()=>{const f=$('avFile').files[0];$('avFile').value='';if(!f)return;avErr('');
   if(f.type&&!f.type.startsWith('image/'))return avErr('Ese archivo no es una imagen. Elige una foto.');
   if(f.size>15*1024*1024)return avErr('La foto pesa más de 15 MB. Elige una más pequeña.');
@@ -379,6 +379,28 @@ function openCrop(img,url){
     let d=cv.toDataURL('image/jpeg',.85);if(d.length>90000)d=cv.toDataURL('image/jpeg',.6);const ok=await photoSave(d);crop.close();if(ok){drawAvatar();T.toast('Foto guardada.')}else avErr('No se pudo guardar la foto. Revisa la conexión y prueba otra vez.')};
   crop.addEventListener('close',()=>URL.revokeObjectURL(url),{once:true})}
 $('avDel').onclick=async()=>{avErr('');if(await photoSave(null))drawAvatar();else avErr('No se pudo quitar la foto. Prueba otra vez.')};
+
+/* ---- quick menu of the picture in the top bar ---- */
+const uMenu=$('userMenu'),uSum=uMenu.querySelector('summary');
+const UI={alias:'<circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/>',
+  photo:'<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.500" r="3.500"/>',
+  conf:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+  out:'<path d="M14 4H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h8M10 12h11M17 8l4 4-4 4"/>'};
+function drawMenu(){const me=T.me;$('umWho').textContent=me?(T.prof?.slug?'@'+T.prof.slug:me.email||'Tu cuenta'):'Visitante';
+  const L=me?[['alias','Cambiar alias'],['photo','Cambiar foto de perfil'],['conf','Configuración'],['out','Salir']]:[['conf','Configuración'],['out','Entrar']];
+  uMenu.querySelectorAll('button').forEach(b=>b.remove());
+  uMenu.querySelector('.gmenu').insertAdjacentHTML('beforeend',L.map(([k,t])=>'<button type="button" data-u="'+k+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+UI[k]+'</svg><span>'+t+'</span></button>').join(''))}
+uMenu.addEventListener('toggle',()=>{if(uMenu.open)$('gamePick').open=false});
+$('gamePick').addEventListener('toggle',()=>{if($('gamePick').open)uMenu.open=false});
+// The file picker only opens inside the tap itself, so nothing here waits
+uMenu.addEventListener('click',e=>{const k=e.target.closest('[data-u]')?.dataset.u;if(!k)return;uMenu.open=false;
+  if(k==='alias')$('acctBtn2').click();
+  else if(k==='photo')$('avFile').click();
+  else if(k==='out')$('acctBtn').click();
+  else if(route.view==='perfil')$('setBox').scrollIntoView({block:'center'});
+  else{pos.delete('perfil');location.hash='perfil';addEventListener('hashchange',()=>$('setBox').scrollIntoView({block:'center'}),{once:true})}});
+document.addEventListener('click',e=>{if(uMenu.open&&!uMenu.contains(e.target))uMenu.open=false});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&uMenu.open){uMenu.open=false;uSum.focus()}});
 
 /* ---- views and navigation ---- */
 function parse(){const h=location.hash.slice(1);let m;
@@ -413,7 +435,7 @@ $('tabbar').addEventListener('click',e=>{const a=e.target.closest('a[data-tab]')
   else if(a.dataset.tab!==route.view)pos.delete(a.getAttribute('href').slice(1))});
 $('tabAdd').onclick=()=>$('addBtn').click();
 let game=T.GAME();
-window.TCGapp={serieEs:k=>SERIES_ES[k]||k,start(){root.classList.add('app-on');history.replaceState({d:0},'');cur=null;apply();sealedOpen();photoOpen()},
+window.TCGapp={serieEs:k=>SERIES_ES[k]||k,start(){root.classList.add('app-on');history.replaceState({d:0},'');cur=null;apply();drawMenu();sealedOpen();photoOpen()},
   refresh(){const g=T.GAME();if(g!==game){game=g;setSig='';sealGame='';
       // a set or series of another game: back to the list
       if((route.sub==='set'&&!sets().some(s=>slug(s[0])===route.id))||(route.sub==='serie'&&!series().some(x=>slug(x.k)===route.id)))location.hash='catalogo'}
