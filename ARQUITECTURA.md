@@ -31,6 +31,7 @@ Si una fuente falla, se conserva el precio anterior.
 | Colección, ficha de carta, formularios, cuenta | `index.html` |
 | Barras, Inicio, Catálogo, sellados, Perfil | `app.js` y `app.css` |
 | Entrada y registro | `entrar.html` |
+| Textos legales | `privacidad-y-condiciones.html` |
 | Listas de cartas | `sets.js`, `cards.js`, `rb.js`, `db.js`, `pka.js` (casi siempre las amplía la tarea «Catálogo») |
 | Años y logos de los sets, productos sellados | `catalogo.json` y `sellados.json`; los renueva la tarea «Catálogo» con `scripts/app_datos.py` |
 | Noticias y próximas salidas | `noticias.json`: tarea «Noticias» cada 3 días (`scripts/noticias.py`) y a mano, con enlace a la fuente |

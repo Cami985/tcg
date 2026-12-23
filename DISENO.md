@@ -42,6 +42,7 @@ Los campos para escribir usan 16 px como mínimo: con menos, el iPhone amplía l
 - **Panel inferior:** sube desde abajo para un producto o una carta que te falta. Se cierra con la X o tocando fuera.
 - **Aviso breve:** mensaje corto abajo, con «Deshacer» cuando se puede.
 - **Carta que no tienes:** apagada y con borde discontinuo.
+- **Pie legal:** al final de cada pantalla, cuatro enlaces (aviso legal, condiciones, privacidad y cookies) y la frase de que la web no es oficial. Letra pequeña y gris.
 - **Portada** (sin sesión): dorsos de carta que se mueven despacio bajo un velo del color del fondo y una colección de ejemplo que se llena sola (6 cartas en ordenador, 3 en móvil) con precios inventados. Con «menos animaciones», fija. Al abrirla no se selecciona ningún campo ni sale el teclado: el buscador está bloqueado hasta que se toca, y las contraseñas de los diálogos solo existen como tales con el diálogo abierto (si no, el iPhone ofrece iniciar sesión).
 
 ## Logo

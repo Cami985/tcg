@@ -30,7 +30,7 @@ button:disabled{opacity:.6;cursor:default}
 #msg{min-height:1.2em;margin:0;font-size:14px;color:var(--mute)}#msg.bad{color:var(--down)}#msg.ok{color:var(--up)}
 .lnk{border:0;padding:0 4px;min-height:36px;color:var(--mute);text-decoration:underline;text-underline-offset:3px}
 .row:has(#mode[hidden]){justify-content:flex-end}label[hidden],.lnk[hidden]{display:none}#forgot{justify-self:start;padding:0;min-height:28px;font-size:14px}.help{margin:0;font-size:14px;color:var(--mute)}.help[hidden]{display:none}
-.foot{margin-top:18px;font-size:14px;color:var(--mute);text-align:center}.foot a{color:var(--ink)}
+.foot{margin-top:18px;font-size:14px;color:var(--mute);text-align:center}.foot a,.help a{color:var(--ink)}
 :root[data-theme=light]{color-scheme:light;--bg:#f5f5f7;--ink:#131316;--mute:#5d5e66;--line:#dfdfe4;--card:#fff;--up:#12814a;--down:#c62f26}
 :root[data-theme=light] input{background:#fff}:root[data-theme=light] form{background:#fff}
 </style>
@@ -49,10 +49,12 @@ button:disabled{opacity:.6;cursor:default}
     <label id="passL"><span id="passT">Contraseña</span><input id="pass" type="password" autocomplete="current-password" minlength="6" required></label>
     <label id="pass2L" hidden>Repite la contraseña<input id="pass2" type="password" autocomplete="new-password" minlength="8" disabled required></label>
     <button type="button" class="lnk" id="forgot">He olvidado mi contraseña</button>
+    <p class="help" id="legal" hidden>Al crear la cuenta confirmas que tienes al menos 14 años y aceptas las <a href="privacidad-y-condiciones.html#condiciones" target="_blank" rel="noopener">condiciones</a>. Aquí se explica <a href="privacidad-y-condiciones.html#privacidad" target="_blank" rel="noopener">qué se hace con tus datos</a>.</p>
     <p id="msg" role="status"></p>
     <div class="row"><button type="button" class="lnk" id="mode">Crear cuenta nueva</button><button class="pri" id="go">Entrar</button></div>
   </form>
   <p class="foot"><a href="./">Volver al inicio</a> · buscar la colección de alguien</p>
+  <p class="foot"><a href="privacidad-y-condiciones.html#aviso">Aviso legal</a> · <a href="privacidad-y-condiciones.html#condiciones">Condiciones</a> · <a href="privacidad-y-condiciones.html#privacidad">Privacidad</a> · <a href="privacidad-y-condiciones.html#cookies">Cookies</a></p>
 </main>
 <script src="vendor/supabase.js"></script><script src="config.js"></script>
 <script>
@@ -70,7 +72,7 @@ const MODES={in:['Entrar','Entrar','Crear cuenta nueva',''],up:['Crear cuenta','
 let mode='in';
 function setMode(v){mode=v;const [t,go,other,help]=MODES[v],on=(l,i,x)=>{$(l).hidden=!x;$(i).disabled=!x};
   $('t').textContent=t;$('go').textContent=go;$('mode').textContent=other;$('mode').hidden=!other;$('help').textContent=help;$('help').hidden=!help;
-  on('emailL','email',v!=='reset');on('passL','pass',v!=='forgot');on('pass2L','pass2',v==='reset');$('forgot').hidden=v!=='in';
+  on('emailL','email',v!=='reset');on('passL','pass',v!=='forgot');on('pass2L','pass2',v==='reset');$('forgot').hidden=v!=='in';$('legal').hidden=v!=='up';
   $('passT').textContent=v==='reset'?'Contraseña nueva':'Contraseña';$('pass').autocomplete=v==='in'?'current-password':'new-password';$('pass').minLength=v==='in'?6:8;$('pass').value=$('pass2').value='';msg('')}
 $('mode').onclick=()=>setMode(mode==='in'?'up':'in');
 $('forgot').onclick=()=>{setMode('forgot');$('email').focus()};

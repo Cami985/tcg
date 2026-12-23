@@ -63,6 +63,7 @@ Web **estática, sin paso de compilación**, publicada con **GitHub Pages** desd
 | `arte.json` | Obras de la sección «Arte» del inicio. **Se escribe a mano**: solo obras con la licencia comprobada en su página de origen (libre o dominio público) y sin personajes de las marcas; las imágenes van en `img/arte/`. |
 | `catalogo.json`, `sellados.json` | Año, imágenes y logo de cada set (TCGdex) y productos sellados de Pokémon con su precio (listas oficiales de Cardmarket). Los genera `scripts/app_datos.py` cada semana. |
 | `entrar.html` | Página de inicio de sesión, registro y recuperar contraseña (`#recuperar`; el enlace del email vuelve aquí con `type=recovery`). |
+| `privacidad-y-condiciones.html` | Aviso legal, condiciones, privacidad y cookies, enlazados en el pie de todas las pantallas y al crear una cuenta. **Describe lo que la web hace de verdad:** si cambias qué datos se guardan, qué servicios externos se usan o qué se guarda en el navegador, cambia el texto y su fecha. Su nombre tiene más de 20 caracteres a propósito: así no choca con ningún nombre de usuario. No es el trabajo de un abogado. |
 | `404.html` | GitHub Pages no tiene la página `/<usuario>`: este 404 redirige a `/?u=<usuario>` y la web vuelve a mostrar `/<usuario>`. Funciona en el dominio propio (`/`) y en github.io (`/tcg/`). |
 | `config.js` | URL de Supabase y **clave pública** (publishable). Son públicas a propósito: la seguridad está en las reglas de la base de datos. |
 | `sets.js`, `cards.js` | Catálogo Pokémon (`SETS`, `CARDS`, `PRINTED`). Lo amplía solo la tarea «Catálogo» (desde TCGdex). Hay sets hechos a mano que TCGdex no tiene: `metal` (cartas metálicas) y `151c` (Collect 151, chino simplificado, de CardTrader; su precio e imagen salen de CardTrader según `CT_PK_SETS` en `scripts/refresh_prices.py`). |
@@ -134,7 +135,7 @@ Web **estática, sin paso de compilación**, publicada con **GitHub Pages** desd
 Sin IA. Se ejecuta con Node y Playwright en GitHub Actions contra la web publicada (`https://tcgtracker.es/`):
 1. Sintaxis de los JS (`node --check`) y de los Python (`py_compile`).
 2. Coherencia del catálogo: sets repetidos o mal formados, cartas de sets que no existen y sets sin cartas. También noticias, `catalogo.json` y `sellados.json` (formato y antigüedad).
-3. Navegador: portada (ordenador y móvil), `entrar.html` y la colección `carles` (cambiable con la variable `USUARIO`).
+3. Navegador: portada (ordenador y móvil), `entrar.html`, `privacidad-y-condiciones.html` y la colección `carles` (cambiable con la variable `USUARIO`).
    En la colección abre además las pestañas de un visitante (`VISTAS`) y comprueba que no puede abrir Catálogo ni Perfil (`CERRADAS`), en ordenador y móvil: si cambias esas partes de `app.js`, actualiza sus selectores.
    Busca errores de JS, peticiones fallidas, imágenes rotas y scroll horizontal. El 404 inicial de `/<usuario>` es esperado.
 4. Ejecuciones en `main` (las de prueba desde una rama no cuentan) de los últimos 7 días de «Precios», del despliegue de Pages, de «Catálogo», de «Copia de seguridad» y de «Noticias» (esta sin botón en Telegram).

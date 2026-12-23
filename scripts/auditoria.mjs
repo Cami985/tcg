@@ -133,6 +133,7 @@ async function revisar(ruta, { movil = false, esperaUrl, nombre: titulo, vistas 
 await revisar("");
 await revisar("", { movil: true });
 await revisar("entrar.html");
+await revisar("privacidad-y-condiciones.html");
 // A public collection: /<user> (change USUARIO if the username changes).
 const VISTAS = { inicio: "#newsTop .lead", arte: "#artList .artcard", coleccion: "#listWrap .pic" };
 // A visitor must not get the catalogue or the profile, not even by typing the address: each one opens Colección.
