@@ -29,8 +29,9 @@ button:disabled{opacity:.6;cursor:default}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 #msg{min-height:1.2em;margin:0;font-size:14px;color:var(--mute)}#msg.bad{color:var(--down)}#msg.ok{color:var(--up)}
 .lnk{border:0;padding:0 4px;min-height:36px;color:var(--mute);text-decoration:underline;text-underline-offset:3px}
+.row:has(#mode[hidden]){justify-content:flex-end}label[hidden],.lnk[hidden]{display:none}#forgot{justify-self:start;padding:0;min-height:28px;font-size:14px}.help{margin:0;font-size:14px;color:var(--mute)}.help[hidden]{display:none}
 .foot{margin-top:18px;font-size:14px;color:var(--mute);text-align:center}.foot a{color:var(--ink)}
-:root[data-theme=light]{color-scheme:light;--bg:#f5f5f7;--ink:#131316;--mute:#5d5e66;--line:#dfdfe4;--card:#fff}
+:root[data-theme=light]{color-scheme:light;--bg:#f5f5f7;--ink:#131316;--mute:#5d5e66;--line:#dfdfe4;--card:#fff;--up:#12814a;--down:#c62f26}
 :root[data-theme=light] input{background:#fff}:root[data-theme=light] form{background:#fff}
 </style>
 </head>
@@ -41,8 +42,11 @@ button:disabled{opacity:.6;cursor:default}
   <p class="sub">Entra o crea tu cuenta para guardar tus cartas y seguir su precio.</p>
   <form id="f">
     <h2 id="t">Entrar</h2>
-    <label>Email<input id="email" type="email" autocomplete="email" required></label>
-    <label>Contraseña<input id="pass" type="password" autocomplete="current-password" minlength="6" required></label>
+    <p class="help" id="help" hidden></p>
+    <label id="emailL">Email<input id="email" type="email" autocomplete="email" required></label>
+    <label id="passL"><span id="passT">Contraseña</span><input id="pass" type="password" autocomplete="current-password" minlength="6" required></label>
+    <label id="pass2L" hidden>Repite la contraseña<input id="pass2" type="password" autocomplete="new-password" minlength="8" disabled required></label>
+    <button type="button" class="lnk" id="forgot">He olvidado mi contraseña</button>
     <p id="msg" role="status"></p>
     <div class="row"><button type="button" class="lnk" id="mode">Crear cuenta nueva</button><button class="pri" id="go">Entrar</button></div>
   </form>
@@ -51,31 +55,55 @@ button:disabled{opacity:.6;cursor:default}
 <script src="vendor/supabase.js"></script><script src="config.js"></script>
 <script>
 const CFG=window.MC_CONFIG||{},$=id=>document.getElementById(id);
+// The "change password" email brings back here with the session in the address (#…&type=recovery), or with an error if the
+// link has expired. Read it before creating the client, which cleans the address.
+const LINK=new URLSearchParams(location.hash.slice(1)),RECOVERY=LINK.get('type')==='recovery',LINK_BAD=!!LINK.get('error_code');
 const sb=window.supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,detectSessionInUrl:true}});
 const home=new URL('./',location.href).href;
-let signup=false;
 const msg=(t,c)=>{$('msg').textContent=t;$('msg').className=c||''};
-const setMode=v=>{signup=v;$('t').textContent=v?'Crear cuenta':'Entrar';$('go').textContent=v?'Crear cuenta':'Entrar';$('mode').textContent=v?'Ya tengo cuenta':'Crear cuenta nueva';$('pass').autocomplete=v?'new-password':'current-password';$('pass').minLength=v?8:6;msg('')};
-if(location.hash.includes('registro'))setMode(true);
-$('mode').onclick=()=>setMode(!signup);
-// Already signed in: go straight to your own collection.
-sb.auth.getSession().then(({data:{session}})=>{if(session)location.replace(home)});
+// in: sign in · up: sign up · forgot: ask for the email · reset: write the new password
+const MODES={in:['Entrar','Entrar','Crear cuenta nueva',''],up:['Crear cuenta','Crear cuenta','Ya tengo cuenta',''],
+  forgot:['Recuperar contraseña','Enviar enlace','Volver a entrar','Escribe el email de tu cuenta y te enviaremos un enlace para poner una contraseña nueva.'],
+  reset:['Contraseña nueva','Guardar','','Escribe la contraseña que quieres usar a partir de ahora. Al menos 8 caracteres.']};
+let mode='in';
+function setMode(v){mode=v;const [t,go,other,help]=MODES[v],on=(l,i,x)=>{$(l).hidden=!x;$(i).disabled=!x};
+  $('t').textContent=t;$('go').textContent=go;$('mode').textContent=other;$('mode').hidden=!other;$('help').textContent=help;$('help').hidden=!help;
+  on('emailL','email',v!=='reset');on('passL','pass',v!=='forgot');on('pass2L','pass2',v==='reset');$('forgot').hidden=v!=='in';
+  $('passT').textContent=v==='reset'?'Contraseña nueva':'Contraseña';$('pass').autocomplete=v==='in'?'current-password':'new-password';$('pass').minLength=v==='in'?6:8;$('pass').value=$('pass2').value='';msg('')}
+$('mode').onclick=()=>setMode(mode==='in'?'up':'in');
+$('forgot').onclick=()=>{setMode('forgot');$('email').focus()};
+const expired=()=>{setMode('forgot');msg('Ese enlace ya no sirve: ha caducado o ya se usó. Si querías cambiar la contraseña, pide otro aquí.','bad')};
+if(RECOVERY){setMode('reset');sb.auth.getSession().then(({data:{session}})=>{if(!session)expired()})}
+else{
+  if(LINK_BAD)expired();else if(location.hash.includes('registro'))setMode('up');else if(location.hash.includes('recuperar'))setMode('forgot');
+  // Already signed in: go straight to your own collection.
+  sb.auth.getSession().then(({data:{session}})=>{if(session)location.replace(home)})}
 $('f').addEventListener('submit',async e=>{e.preventDefault();
-  const email=$('email').value.trim(),password=$('pass').value;$('go').disabled=true;msg(signup?'Creando la cuenta…':'Entrando…');
+  const email=$('email').value.trim(),password=$('pass').value;
+  if(mode==='reset'&&password!==$('pass2').value){msg('Las dos contraseñas no coinciden.','bad');$('pass2').focus();return}
+  $('go').disabled=true;msg({in:'Entrando…',up:'Creando la cuenta…',forgot:'Enviando…',reset:'Guardando…'}[mode]);
   try{
-    if(signup){const {data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:home}});if(error)throw error;
+    if(mode==='forgot'){const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:home+'entrar.html'});if(error)throw error;
+      // Never says whether the account exists
+      msg('Si hay una cuenta con ese email, te llegará un enlace en unos minutos. Mira también en la carpeta de spam.','ok');return}
+    if(mode==='reset'){const {error}=await sb.auth.updateUser({password});if(error)throw error;
+      // Whoever was signed in elsewhere with the old password is signed out
+      const out=await sb.auth.signOut({scope:'others'});if(out.error)console.warn(out.error);
+      msg('Contraseña cambiada. Entrando…','ok');setTimeout(()=>location.replace(home),1500);return}
+    if(mode==='up'){const {data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:home}});if(error)throw error;
       if(!data.session){msg('Te hemos enviado un email: pulsa el enlace para confirmar la cuenta.','ok');return}}
     else{const {error}=await sb.auth.signInWithPassword({email,password});if(error)throw error}
     location.replace(home)}
-  catch(err){msg(authError(err),'bad')}
+  catch(err){if(mode==='reset'&&/session/i.test(String(err&&err.message))){console.error(err);expired()}else msg(authError(err),'bad')}
   finally{$('go').disabled=false}});
 // Friendly messages only: the details stay in the browser console, never on screen.
 function authError(err){const m=String(err&&err.message||'');console.error(err);
-  return /email rate limit/i.test(m)?'Ahora mismo no se pueden enviar más emails de confirmación. Prueba de nuevo dentro de una hora.':
-    /rate limit|too many/i.test(m)?'Demasiados intentos. Espera unos minutos y vuelve a probar.':
+  return /email rate limit/i.test(m)?'Ahora mismo no se pueden enviar más emails. Prueba de nuevo dentro de una hora.':
+    /rate limit|too many|security purposes/i.test(m)?'Demasiados intentos. Espera unos minutos y vuelve a probar.':
     /Invalid login/i.test(m)?'Email o contraseña incorrectos.':
     /confirm/i.test(m)?'Confirma primero tu email con el enlace que te enviamos.':
     /already/i.test(m)?'Ya existe una cuenta con ese email: entra con ella.':
+    /different from the old/i.test(m)?'Esa ya es tu contraseña. Escribe una distinta.':
     /password/i.test(m)?'La contraseña no es válida: usa al menos 8 caracteres, mezclando letras y números.':
     'No se pudo. Inténtalo de nuevo en unos minutos.'}
 </script>
