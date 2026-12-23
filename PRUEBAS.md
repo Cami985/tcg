@@ -33,6 +33,7 @@ Si se toca `scripts/noticias.py`: `python3 scripts/test_noticias.py` (sin red).
 Con una cuenta de prueba, en móvil y en ordenador:
 
 - [ ] Entrar, salir y volver a entrar.
+- [ ] Crear una cuenta de prueba: sale «¡Cuenta creada!» con el email escrito, y el email llega.
 - [ ] Pedir «He olvidado mi contraseña», abrir el enlace del email y entrar con la nueva.
 - [ ] Eliminar una cuenta **de prueba** (nunca una real): con la contraseña mal no borra nada; con la buena, desaparece.
 - [ ] Añadir una carta de cada juego, cambiar su cantidad, deshacer y borrarla. Las fotos de las demás cartas no deben parpadear.
