@@ -42,7 +42,6 @@ Juegos: Pokémon, Riftbound y Dragon Ball Super (Masters y Fusion World).
 - Comprar, vender o cambiar cartas dentro de la web.
 - Buscar o listar usuarios: hace falta saber el nombre exacto.
 - Inteligencia artificial en las tareas automáticas, y cualquier gasto sin preguntar antes.
-- Datos de PokéItem: sus condiciones prohíben usarlos en otra base de datos.
 - Fotos oficiales de productos sellados: se usan dibujos propios.
 
 ## Todavía no existe
