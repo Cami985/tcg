@@ -1,6 +1,6 @@
 // Bot de Telegram de la auditoría (sin IA): responde a órdenes fijas.
 //   /auditoria → lanza ahora la auditoría en GitHub Actions (el informe llega por Telegram en unos minutos)
-//   /estado    → envía el último informe
+//   /estado    → envía el último informe y los minutos gastados este mes en GitHub Actions y en Cloudflare
 //   /usuarios  → cuántos usuarios tiene la web y cuántos han entrado últimamente
 //   /almacenamiento → cuánto ocupan la base de datos, las imágenes y los repositorios de GitHub
 //   /copia     → cuándo se hizo la última copia de seguridad, cuánto ocupa y cuántas hay guardadas
@@ -14,6 +14,9 @@
 //   TELEGRAM_TOKEN    token del bot (de @BotFather)
 //   TELEGRAM_CHAT_ID  tu chat: el bot ignora a cualquier otra persona
 //   GITHUB_TOKEN      token de GitHub con permiso «Actions: read and write» solo en el repositorio tcg
+//                     (si juegos pasa a ser privado, necesitará también permiso sobre ese repositorio para contar sus minutos)
+//   CLOUDFLARE_TOKEN  (opcional) token de usuario de Cloudflare con un solo permiso, «Workers Builds Configuration: Read»,
+//                     para contar en /estado los minutos de publicación. Sin él, /estado funciona y dice que falta.
 // Supabase ya da a la función su propia dirección y clave secreta (no hay que añadirlas): las usa
 // /usuarios y /almacenamiento para llamar a bot_estadisticas() (supabase/estadisticas.sql).
 // Seguridad: Telegram firma cada llamada con una clave derivada del token del bot (la configura
@@ -26,6 +29,7 @@ const WORKFLOW = "auditoria.yml";
 const TOKEN = Deno.env.get("TELEGRAM_TOKEN") ?? "";
 const CHAT = Deno.env.get("TELEGRAM_CHAT_ID") ?? "";
 const GH = Deno.env.get("GITHUB_TOKEN") ?? "";
+const CF = Deno.env.get("CLOUDFLARE_TOKEN") ?? "";
 const SB_URL = Deno.env.get("SUPABASE_URL") ?? "";
 // Clave secreta del proyecto: la nueva (SUPABASE_SECRET_KEYS) o, si no existe, la antigua service_role.
 function claveSecreta(): string {
@@ -212,6 +216,135 @@ async function lanzarAuditoria(): Promise<string> {
   return `No se pudo lanzar la auditoría (GitHub respondió ${r.status}). Revisa que GITHUB_TOKEN tenga permiso «Actions: read and write» en el repositorio tcg.`;
 }
 
+// Minutos de GitHub Actions del mes: 2.000 gratis para todos los repositorios privados juntos.
+// GitHub no descuenta nada mientras un repositorio es público, así que se calcula con la duración de cada
+// ejecución, redondeada al minuto como hace GitHub (cada tarea de estas webs tiene un solo trabajo).
+const LIMITE_MINUTOS = 2000;
+const miles = (x: number) => String(x).replace(/\B(?=(\d{3})+$)/g, ".");
+
+type Ejecucion = { path: string; status: string; run_started_at: string; updated_at: string; repository?: { private?: boolean } };
+
+async function minutosRepo(repo: string, ahora: Date): Promise<{ minutos: number; privado: boolean }> {
+  const mes = ahora.toISOString().slice(0, 7);
+  const pedir = async (rango: string, pagina: number) => {
+    const r = await fetch(`https://api.github.com/repos/${repo}/actions/runs?created=${rango}&per_page=100&page=${pagina}`, {
+      headers: { Accept: "application/vnd.github+json", "User-Agent": "tcg-auditoria-bot", ...(GH ? { Authorization: `Bearer ${GH}` } : {}) },
+      signal: AbortSignal.timeout(20000),
+    });
+    if (!r.ok) throw new Error(`GitHub respondió ${r.status}`);
+    return await r.json() as { total_count: number; workflow_runs: Ejecucion[] };
+  };
+  // GitHub da como mucho 1.000 ejecuciones por búsqueda: se pide el mes en tramos de 5 días.
+  const tramos: string[] = [];
+  for (let dia = 1; dia <= ahora.getUTCDate(); dia += 5) {
+    const d = (n: number) => `${mes}-${String(n).padStart(2, "0")}`;
+    tramos.push(`${d(dia)}..${dia >= 26 ? `${mes}-31` : d(dia + 4)}`);
+  }
+  const ejecuciones = (await Promise.all(tramos.map(async (rango) => {
+    const primera = await pedir(rango, 1);
+    const paginas = Math.min(10, Math.ceil(primera.total_count / 100));
+    const resto = await Promise.all(Array.from({ length: Math.max(0, paginas - 1) }, (_, i) => pedir(rango, i + 2)));
+    return [primera, ...resto].flatMap((p) => p.workflow_runs);
+  }))).flat();
+  let minutos = 0;
+  for (const e of ejecuciones) {
+    // «dynamic/…» son tareas propias de GitHub (Pages y Dependabot), no las de estas webs.
+    if (e.status !== "completed" || e.path.startsWith("dynamic/")) continue;
+    minutos += Math.max(1, Math.ceil((Date.parse(e.updated_at) - Date.parse(e.run_started_at)) / 60000));
+  }
+  return { minutos, privado: ejecuciones[0]?.repository?.private ?? false };
+}
+
+async function minutosActions(): Promise<string> {
+  const ahora = new Date();
+  const partes = await Promise.all(REPOS_TAMANO.map(async ([repo, etiqueta]) => {
+    try { return { etiqueta, ...(await minutosRepo(repo, ahora)) }; } catch { return { etiqueta, minutos: null, privado: false }; }
+  }));
+  const leidos = partes.filter((p) => p.minutos !== null);
+  if (!leidos.length) return "⏱ Minutos de GitHub: no se pudieron consultar.";
+  const total = leidos.reduce((t, p) => t + (p.minutos ?? 0), 0);
+  const faltan = leidos.length < partes.length;
+  const lineas = [
+    "⏱ Minutos de GitHub este mes (estimación)",
+    `${faltan ? "Al menos " : ""}${miles(total)} de ${miles(LIMITE_MINUTOS)} (${pct(total, LIMITE_MINUTOS)})`,
+    total <= LIMITE_MINUTOS ? `Quedan: ${faltan ? "como mucho " : ""}${miles(LIMITE_MINUTOS - total)}` : `⚠️ Pasado del límite por ${miles(total - LIMITE_MINUTOS)}`,
+    ...partes.map((p) => `• ${p.etiqueta}: ${p.minutos === null ? "no se pudo consultar" : miles(p.minutos)}`),
+  ];
+  const publicos = leidos.filter((p) => !p.privado);
+  if (publicos.length === partes.length) lineas.push("Ahora los repositorios son públicos y GitHub no descuenta nada: es lo que gastarían si fueran privados.");
+  else if (publicos.length) lineas.push(`GitHub no descuenta los de ${publicos.map((p) => p.etiqueta).join(" ni ")}: es público.`);
+  return lineas.join("\n");
+}
+
+// Minutos de publicación de Cloudflare (Workers Builds): 3.000 gratis al mes entre las dos webs.
+// Cloudflare no da el total gastado, solo si se ha llegado al límite: se suma lo que ha durado cada publicación.
+const LIMITE_MINUTOS_CF = 3000;
+// Identificadores, no claves: la cuenta y la etiqueta fija de cada web (cambia si se borra y se vuelve a crear).
+const CF_CUENTA = "b3046a8139f643b797f63a44b0de1c06";
+const CF_WEBS: [string, string][] = [["bfd0a1e4b613419e92925c3020dc8ce0", "Cartas (tcg)"], ["5a5a3c5e7c0f450a8632f483f7d7cc66", "Juegos"]];
+
+type Publicacion = { created_on: string; initializing_on: string | null; stopped_on: string | null };
+
+async function cloudflare(ruta: string) {
+  const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${CF_CUENTA}/builds${ruta}`, {
+    headers: { Authorization: `Bearer ${CF}` },
+    signal: AbortSignal.timeout(20000),
+  });
+  if (!r.ok) throw new Error(`Cloudflare respondió ${r.status}`);
+  return await r.json();
+}
+
+async function segundosWeb(etiquetaCf: string, inicioMes: number): Promise<number> {
+  let segundos = 0;
+  for (let pagina = 1; pagina <= 20; pagina++) {
+    const datos = await cloudflare(`/workers/${etiquetaCf}/builds?per_page=50&page=${pagina}`);
+    const lista: Publicacion[] = datos.result ?? [];
+    for (const b of lista) {
+      if (Date.parse(b.created_on) < inicioMes || !b.initializing_on || !b.stopped_on) continue;
+      segundos += Math.max(0, Date.parse(b.stopped_on) - Date.parse(b.initializing_on)) / 1000;
+    }
+    // Vienen de la más nueva a la más antigua: al llegar al mes anterior, se para.
+    if (!lista.length || pagina >= (datos.result_info?.total_pages ?? 1) || Date.parse(lista[lista.length - 1].created_on) < inicioMes) break;
+  }
+  return segundos;
+}
+
+async function minutosCloudflare(): Promise<string> {
+  if (!CF) return "☁️ Minutos de Cloudflare: falta el secreto CLOUDFLARE_TOKEN en Supabase.";
+  const ahora = new Date();
+  const inicioMes = Date.UTC(ahora.getUTCFullYear(), ahora.getUTCMonth(), 1);
+  const [webs, limite] = await Promise.all([
+    Promise.all(CF_WEBS.map(async ([id, etiqueta]) => {
+      try { return { etiqueta, segundos: await segundosWeb(id, inicioMes) as number | null }; } catch { return { etiqueta, segundos: null }; }
+    })),
+    cloudflare("/account/limits").catch(() => null),
+  ]);
+  const leidas = webs.filter((w) => w.segundos !== null);
+  if (!leidas.length) return "☁️ Minutos de Cloudflare: no se pudieron consultar. Revisa que CLOUDFLARE_TOKEN siga siendo válido.";
+  const total = Math.ceil(leidas.reduce((t, w) => t + (w.segundos ?? 0), 0) / 60);
+  const faltan = leidas.length < webs.length;
+  return [
+    "☁️ Minutos de publicar en Cloudflare este mes (estimación)",
+    `${faltan ? "Al menos " : ""}${miles(total)} de ${miles(LIMITE_MINUTOS_CF)} (${pct(total, LIMITE_MINUTOS_CF)})`,
+    limite?.result?.has_reached_build_minutes_limit === true
+      ? "⚠️ Cloudflare dice que se ha llegado al límite: no publicará cambios hasta el mes que viene."
+      : `Quedan: ${faltan ? "como mucho " : ""}${miles(Math.max(0, LIMITE_MINUTOS_CF - total))}`,
+    ...webs.map((w) => `• ${w.etiqueta}: ${w.segundos === null ? "no se pudo consultar" : (w.segundos / 60).toFixed(1).replace(".", ",")}`),
+  ].join("\n");
+}
+
+// /estado: el último informe y, encima, los minutos del mes. Si falla una parte, se envía la otra.
+async function estado(): Promise<Respuesta> {
+  const [informe, github, publicar] = await Promise.all([
+    ultimoInforme().catch((): Respuesta => "No se pudo leer el último informe."),
+    minutosActions().catch(() => "⏱ Minutos de GitHub: no se pudieron consultar."),
+    minutosCloudflare().catch(() => "☁️ Minutos de Cloudflare: no se pudieron consultar."),
+  ]);
+  const { texto, botones } = typeof informe === "string" ? { texto: informe, botones: [] } : informe;
+  // Los minutos van primero: si el mensaje pasa de 4.000 caracteres, responder() corta por el final.
+  return { texto: `${github}\n\n${publicar}\n\n${texto}`, botones };
+}
+
 async function ultimoInforme(): Promise<Respuesta> {
   const issues = await (await github("/issues?state=open&labels=informe-auditoria&per_page=1")).json();
   const num = Array.isArray(issues) && issues[0]?.number;
@@ -274,7 +407,7 @@ async function avisoRegistro(userId: string) {
     `\nTiene que confirmar su email antes de poder entrar.${total}`);
 }
 
-const AYUDA = "Órdenes:\n/auditoria – lanza la auditoría ahora\n/estado – último informe\n" +
+const AYUDA = "Órdenes:\n/auditoria – lanza la auditoría ahora\n/estado – último informe y minutos gastados (GitHub y Cloudflare)\n" +
   "/usuarios – usuarios de la web\n/almacenamiento – espacio ocupado en Supabase y GitHub\n" +
   "/copia – última copia de seguridad\n/ayuda – esta lista";
 
@@ -310,7 +443,7 @@ Deno.serve(async (req) => {
   const orden = String(msg.text ?? "").trim().split(/[\s@]/)[0].toLowerCase();
   try {
     if (orden === "/auditoria") await responder(await lanzarAuditoria());
-    else if (orden === "/estado") await responder(await ultimoInforme());
+    else if (orden === "/estado") await responder(await estado());
     else if (orden === "/usuarios") await responder(await usuarios());
     else if (orden === "/almacenamiento") await responder(await almacenamiento());
     else if (orden === "/copia") await responder(await copias());

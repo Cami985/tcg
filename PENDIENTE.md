@@ -59,5 +59,5 @@ Desde el 24-12-2026 «Precios» busca cartas nuevas cada 3 horas en vez de cada 
 - `scripts/auditoria.mjs`: quitar «pages build and deployment» y el botón `publicar:<id>` (también en el bot); cambiar los avisos que mandan a
   Settings → Pages; añadir una comprobación de que `/AGENTS.md` no se publica. Las partes que leen el repositorio `juegos` (ejecuciones y claves
   secretas) dejarán de poder: el token automático solo ve su propio repositorio. Pasarlas a una tarea dentro de `juegos`.
-- Bot: el token `GITHUB_TOKEN` solo ve `tcg`, así que `/almacenamiento` dirá «no se pudo consultar» para `juegos`. El enlace «raw» para publicar funciones pide sesión.
+- Bot: el token `GITHUB_TOKEN` solo ve `tcg`, así que `/almacenamiento` y los minutos de `/estado` dirán «no se pudo consultar» para `juegos`, hasta que se le dé permiso «Actions: read» y «Metadata: read» también sobre ese repositorio (en GitHub, sin cambiar el token). El enlace «raw» para publicar funciones pide sesión.
 - Quitar el archivo `CNAME` y actualizar `AGENTS.md`, `ARQUITECTURA.md` y `SEGURIDAD.md`.
