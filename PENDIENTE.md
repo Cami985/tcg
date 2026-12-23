@@ -51,6 +51,7 @@ Pedido por la persona dueña para que no le copien la web. Plan revisado el 23-1
 Medido del 17 al 23-12-2026, solo tareas programadas: `tcg` ~40 al día (~1.200 al mes) y `juegos` ~25 al día (~750 al mes). Total ~1.950, sin contar las
 lanzadas a mano: **no cabe con margen**. La tarea de cada hora de `juegos` no hace nada mientras falten las claves de eBay:
 pausarla deja el total en ~1.200. Al ponerlas, cada 3 horas bastaría (~250 al mes). Si se agotan, se paran precios y copias hasta el mes siguiente.
+Desde el 24-12-2026 «Precios» busca cartas nuevas cada 3 horas en vez de cada hora: `tcg` baja de ~1.200 a ~800 al mes (calculado con esas mismas medidas, sin medir aún).
 
 **Espacio de Actions** (500 MB gratis): cada copia de seguridad ocupa ya ~10 MB (~300 MB en 30 días, y crece). Antes de llegar, bajar `retention-days`.
 

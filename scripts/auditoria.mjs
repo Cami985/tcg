@@ -184,7 +184,7 @@ if (process.env.GITHUB_REPOSITORY) {
   try {
     const desde = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10);
     // Only the fields we need, page by page: the full answer is over 1 MB per page (Node's limit:
-    // "spawnSync gh ENOBUFS") and «Precios» alone runs every hour, more than one page a week.
+    // "spawnSync gh ENOBUFS") and a week of runs can take more than one page.
     const runs = [];
     for (let pagina = 1; pagina <= 10; pagina++) {
       const lote = JSON.parse(execFileSync("gh", ["api",
