@@ -17,13 +17,15 @@ Abrirla al público general es una posibilidad, no una decisión tomada.
 
 | Pantalla | Para qué sirve |
 |---|---|
-| Inicio | Noticias, valor total, las tres cartas más valiosas, variaciones de precio y próximas salidas. En «Arte», obras de otros artistas con licencia libre o de dominio público |
-| Catálogo | Ver series y sets, qué cartas tienes y cuáles te faltan. También productos sellados (cajas, sobres, latas) de Pokémon |
+| Inicio | Solo noticias (con las próximas salidas) y arte. En «Arte», obras de otros artistas con licencia libre o de dominio público |
+| Catálogo | Ver series y sets, qué cartas tienes y cuáles te faltan, y tus sets más completos. También productos sellados (cajas, sobres, latas) de Pokémon |
 | Botón + | Añadir una carta: set, número, idioma, estado y cantidad |
-| Colección | Tus cartas, con buscador, filtros y orden |
+| Colección | Las tres cartas más valiosas, el valor total, las variaciones de precio y tus cartas, con buscador, filtros y orden |
 | Ficha de carta | Precio, historial, precio orientativo por estado, tiendas y lo que pagaste |
 | Perfil | Nombre de usuario, colección pública o privada, foto, estilo, tema claro u oscuro y eliminar la cuenta |
 | Entrar | Entrar, crear cuenta y recuperar la contraseña con un enlace por email |
+
+**Visitantes** (sin cuenta, o en la colección de otra persona): solo Inicio y Colección, con precios y sin poder cambiar nada. El enlace de una colección se abre en Colección.
 
 Juegos: Pokémon, Riftbound y Dragon Ball Super (Masters y Fusion World).
 

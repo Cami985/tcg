@@ -77,7 +77,7 @@ try {
 
 // 3. Browser: load the live pages on desktop and mobile.
 const browser = await chromium.launch();
-async function revisar(ruta, { movil = false, esperaUrl, nombre: titulo, vistas = {} } = {}) {
+async function revisar(ruta, { movil = false, esperaUrl, nombre: titulo, vistas = {}, cerradas = {} } = {}) {
   const ctx = await browser.newContext(movil
     ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }
     : { viewport: { width: 1366, height: 900 } });
@@ -106,6 +106,13 @@ async function revisar(ruta, { movil = false, esperaUrl, nombre: titulo, vistas 
       masAncha = Math.max(masAncha, await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth));
     }
     if (malas.length) errores.push(`${nombre}: no se ven estas pestañas: ${malas.map(h => `#${h}`).join(", ")}`);
+    const abiertas = [];
+    for (const [hash, selector] of Object.entries(cerradas)) {
+      await page.evaluate(h => { location.hash = h; }, hash);
+      await page.waitForTimeout(500);
+      if (await page.isVisible(selector) || !await page.isVisible("#fan")) abiertas.push(hash);
+    }
+    if (abiertas.length) errores.push(`${nombre}: un visitante no debería poder abrir: ${abiertas.map(h => `#${h}`).join(", ")}`);
     const rotas = await page.$$eval("img", imgs => imgs.filter(i => i.complete && i.naturalWidth === 0 && i.src).map(i => i.src));
     const ancho = Math.max(masAncha, await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth));
     // 404 responses are expected for the 404 page and for the /<user> redirect.
@@ -117,7 +124,7 @@ async function revisar(ruta, { movil = false, esperaUrl, nombre: titulo, vistas 
     if (reales.length) errores.push(`${nombre}: peticiones fallidas:\n${unicos(reales).slice(0, 8).map(x => `  - ${x}`).join("\n")}`);
     if (rotas.length) avisos.push(`${nombre}: ${rotas.length} imágenes que no cargan (p. ej. ${rotas[0]}).`);
     if (ancho > 4) avisos.push(`${nombre}: la página es ${ancho}px más ancha que la pantalla (scroll horizontal).`);
-    if (!malas.length && !fallos.length && !reales.length && !rotas.length && ancho <= 4) ok.push(`${nombre} carga sin errores.`);
+    if (!malas.length && !abiertas.length && !fallos.length && !reales.length && !rotas.length && ancho <= 4) ok.push(`${nombre} carga sin errores.`);
   } catch (e) {
     errores.push(`${nombre}: no carga (${e.message.split("\n")[0]})`);
   }
@@ -127,9 +134,11 @@ await revisar("");
 await revisar("", { movil: true });
 await revisar("entrar.html");
 // A public collection: /<user> (change USUARIO if the username changes).
-const VISTAS = { inicio: "#newsTop .lead", arte: "#artList .artcard", catalogo: "#serList *", sellados: "#sealGrid .pcard", perfil: "#pvStats b", coleccion: "#listWrap .pic" };
-await revisar(process.env.USUARIO || "carles", { esperaUrl: true, vistas: VISTAS });
-await revisar(process.env.USUARIO || "carles", { esperaUrl: true, vistas: VISTAS, movil: true });
+const VISTAS = { inicio: "#newsTop .lead", arte: "#artList .artcard", coleccion: "#listWrap .pic" };
+// A visitor must not get the catalogue or the profile, not even by typing the address: each one opens Colección.
+const CERRADAS = { catalogo: "#catView", sellados: "#catView", perfil: "#profView" };
+await revisar(process.env.USUARIO || "carles", { esperaUrl: true, vistas: VISTAS, cerradas: CERRADAS });
+await revisar(process.env.USUARIO || "carles", { esperaUrl: true, vistas: VISTAS, cerradas: CERRADAS, movil: true });
 // The «juegos» site (it only shows its login without a session, but it must load cleanly too).
 await revisar(JUEGOS.web, { nombre: "Web de juegos" });
 await revisar(JUEGOS.web, { nombre: "Web de juegos (móvil)", movil: true });

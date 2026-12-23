@@ -80,7 +80,7 @@ function paged(box,items,size,html,first){moreIO?.disconnect();box.innerHTML='';
 const catIn=$('catIn');
 catIn.innerHTML='<div id="catHead"><h2 class="vtitle">Catálogo</h2><div class="ctabs" role="tablist" aria-label="Qué ver">'
   +'<a role="tab" id="tabCards" href="#catalogo" aria-controls="catCards">'+ico('cards')+'<span>Cartas</span></a><a role="tab" id="tabSealed" href="#sellados" aria-controls="catSealed">'+ico('box')+'<span>Productos sellados</span></a></div></div>'
-  +'<div id="catCards" role="tabpanel"><div id="catList"><label class="search">'+ico('search')+'<input type="search" id="catQ" placeholder="Busca un set o una carta" aria-label="Busca un set o una carta" autocomplete="off"></label><div id="catResults" hidden></div><div id="catBrowse"><nav class="chips" id="serChips" aria-label="Series"></nav><div id="serList"></div></div></div>'
+  +'<div id="catCards" role="tabpanel"><div id="catList"><label class="search">'+ico('search')+'<input type="search" id="catQ" placeholder="Busca un set o una carta" aria-label="Busca un set o una carta" autocomplete="off"></label><div id="catResults" hidden></div><div id="catBrowse"><section class="mysets" id="mySets" aria-label="Tus sets" hidden></section><nav class="chips" id="serChips" aria-label="Series"></nav><div id="serList"></div></div></div>'
   +'<div id="catSerie" hidden></div><div id="catSet" hidden><div id="setHead"></div><div class="seg3" id="setSeg" role="group" aria-label="Filtrar cartas"><button type="button" data-f="all">Todas</button><button type="button" data-f="have">Tengo</button><button type="button" data-f="miss">Me faltan</button></div><div id="setGrid"></div></div></div>'
   +'<div id="catSealed" role="tabpanel" hidden></div>';
 let route={view:'inicio',sub:'list',id:''},setFilter='all',setSig='';
@@ -94,6 +94,9 @@ function drawList(){const S=series(),box=$('serList');
   if(T.GAME()==='all'&&!dbLoaded())h+='<button type="button" class="scard" id="dbMore">'+logoBox('','db')+'<span class="st"><b>Dragon Ball</b><small>Toca para cargar sus expansiones</small></span>'+ico('next')+'</button>';
   if(!h)h='<div class="state">'+(T.GAME()==='db'?'Cargando las expansiones de Dragon Ball…':'No hay expansiones que mostrar.')+'</div>';
   setH(box,h)&&watch(box)}
+// The sets of the collection closest to being complete
+function drawMySets(){const L=sets().filter(s=>own.get(s[0])?.size).map(s=>[s,progress([s])]).sort((a,b)=>b[1].pct-a[1].pct||b[1].have-a[1].have).slice(0,4),box=$('mySets');box.hidden=!L.length;
+  setH(box,'<h3 class="rh">Tus sets</h3><div class="hsets">'+L.map(([s,p])=>'<a class="hset" href="#set-'+slug(s[0])+'">'+logoBox('data-logo="'+esc(s[0])+'"',T.setGameOf(s))+'<b>'+esc(s[1])+'</b>'+bar(p)+'</a>').join('')+'</div>')&&watch(box)}
 function drawSearch(){const q=fold($('catQ').value.trim()),w=q.split(/\s+/).filter(Boolean),box=$('catResults');box.hidden=!w.length;$('catBrowse').hidden=!!w.length;if(!w.length)return;
   const L=sets(),has=t=>w.every(x=>t.includes(x)),hs=L.filter(s=>has(fold(s[1]+' '+s[2]+' '+s[3]+' '+sName(s[3])+' '+s[0]))).slice(0,12),hc=[];
   outer:for(const s of L){const sk=fold(s[1]+' '+(s[2]||''));for(const r of listOf(s[0])){const n=String(r[0]),k=fold(r[1]+' '+(r[2]||''))+' '+fold(label(s,n));
@@ -351,11 +354,6 @@ artIn.addEventListener('click',e=>{
   const chip=e.target.closest('#artChips [data-g]');if(chip){artG=chip.dataset.g;drawArt();return}
   const b=e.target.closest('[data-art]');if(b&&works[b.dataset.art])openArt(works[b.dataset.art])});
 
-/* ---- home: the sets closest to being complete ---- */
-function drawHome(){const L=sets().filter(s=>own.get(s[0])?.size).map(s=>[s,progress([s])]).sort((a,b)=>b[1].pct-a[1].pct||b[1].have-a[1].have).slice(0,4);
-  $('homeSets').hidden=!L.length;const box=$('homeSetsIn');
-  setH(box,'<h2>'+(ro()?'Sets más completos':'Tus sets')+'</h2><div class="hsets">'+L.map(([s,p])=>'<a class="hset" href="#set-'+slug(s[0])+'">'+logoBox('data-logo="'+esc(s[0])+'"',T.setGameOf(s))+'<b>'+esc(s[1])+'</b>'+bar(p)+'</a>').join('')+'</div>')&&watch(box)}
-
 /* ---- profile and photo ---- */
 // Table "avatares" (supabase/cartuka.sql): one small JPEG per account, also readable by whoever opens that public collection
 const okPhoto=d=>typeof d==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(d)?d:null;
@@ -414,9 +412,12 @@ const uMenu=$('userMenu'),uSum=uMenu.querySelector('summary');
 const UI={alias:'<circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/>',
   photo:'<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.500" r="3.500"/>',
   conf:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+  theme:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',join:'<circle cx="10" cy="8.5" r="4"/><path d="M3 20c.8-4 3.500-5.500 7-5.500 1.200 0 2.300.2 3.200.6M18 14v6M15 17h6"/>',
+  mine:'<rect x="8" y="5" width="11" height="15" rx="2"/><path d="M5 17.500 3.600 8.200a2 2 0 0 1 1.300-2.200"/>',
   out:'<path d="M14 4H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h8M10 12h11M17 8l4 4-4 4"/>'};
 function drawMenu(){const me=T.me;$('umWho').textContent=me?(T.prof?.slug?'@'+T.prof.slug:me.email||'Tu cuenta'):'Visitante';
-  const L=me?[['alias','Cambiar alias'],['photo','Cambiar foto de perfil'],['conf','Configuración'],['out','Salir']]:[['conf','Configuración'],['out','Entrar']];
+  const L=ro()?[...(me?[['mine','Ir a mi colección']]:[]),['theme','Tema claro / oscuro'],...(me?[['out','Salir']]:[['join','Crear cuenta'],['out','Entrar']])]
+    :me?[['alias','Cambiar alias'],['photo','Cambiar foto de perfil'],['conf','Configuración'],['out','Salir']]:[['conf','Configuración'],['out','Entrar']];
   uMenu.querySelectorAll('button').forEach(b=>b.remove());
   uMenu.querySelector('.gmenu').insertAdjacentHTML('beforeend',L.map(([k,t])=>'<button type="button" data-u="'+k+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+UI[k]+'</svg><span>'+t+'</span></button>').join(''))}
 uMenu.addEventListener('toggle',()=>{if(uMenu.open)$('gamePick').open=false});
@@ -426,33 +427,39 @@ uMenu.addEventListener('click',e=>{const k=e.target.closest('[data-u]')?.dataset
   if(k==='alias')$('acctBtn2').click();
   else if(k==='photo')$('avFile').click();
   else if(k==='out')$('acctBtn').click();
+  else if(k==='theme')document.querySelector('.themeBtn').click();
+  else if(k==='join')openLogin(true);
+  else if(k==='mine')location.href=BASE;
   else if(route.view==='perfil')$('setBox').scrollIntoView({block:'center'});
   else{pos.delete('perfil');location.hash='perfil';addEventListener('hashchange',()=>$('setBox').scrollIntoView({block:'center'}),{once:true})}});
 document.addEventListener('click',e=>{if(uMenu.open&&!uMenu.contains(e.target))uMenu.open=false});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&uMenu.open){uMenu.open=false;uSum.focus()}});
 
 /* ---- views and navigation ---- */
-function parse(){const h=location.hash.slice(1);let m;
+// Visitors (no account, or someone else's collection) only have Inicio and Colección. Any other address, and the bare one, opens Colección.
+const VISIT=['inicio','arte','coleccion'];
+const here=()=>{const h=location.hash.slice(1);return T.booted&&ro()&&!VISIT.includes(h)?'coleccion':h||'inicio'};
+function parse(){const h=here();let m;
   if(h==='catalogo')return{view:'catalogo',sub:'list',id:''};
   if(h==='sellados')return{view:'catalogo',sub:'sealed',id:''};
   if(h==='arte')return{view:'arte',sub:'',id:''};
   if(m=h.match(/^(serie|set)-([a-z0-9-]+)$/))return{view:'catalogo',sub:m[1],id:m[2]};
   return{view:h==='coleccion'||h==='perfil'?h:'inicio',sub:'',id:''}}
 function draw(){if(!T.booted)return;computeOwn();const v=route.view;
-  if(v==='inicio'){loadMeta();drawNews();drawHome()}
+  if(v==='inicio'){loadMeta();drawNews()}
   else if(v==='arte')drawArt();
   else if(v==='perfil')drawProfile();
   else if(v==='catalogo'){loadMeta();if(needsDb()&&!dbLoaded())T.loadDb();const sealedOn=route.sub==='sealed',inner=route.sub==='serie'||route.sub==='set';
     $('catHead').hidden=inner;$('catCards').hidden=sealedOn;$('catSealed').hidden=!sealedOn;
     $('tabCards').setAttribute('aria-selected',String(!sealedOn));$('tabSealed').setAttribute('aria-selected',String(sealedOn));
     $('catList').hidden=route.sub!=='list';$('catSerie').hidden=route.sub!=='serie';$('catSet').hidden=route.sub!=='set';
-    if(sealedOn)drawSealed();else if(route.sub==='list'){drawList();drawSearch()}else if(route.sub==='serie')drawSerie();else drawSet()}
+    if(sealedOn)drawSealed();else if(route.sub==='list'){drawMySets();drawList();drawSearch()}else if(route.sub==='serie')drawSerie();else drawSet()}
   drawAvatar()}
 let pending=0;const schedule=()=>{if(!pending)pending=requestAnimationFrame(()=>{pending=0;draw()})};
 // Each view keeps its own scroll position
 const pos=new Map();let cur=null,depth=0;
 history.scrollRestoration='manual';
-function apply(){const h=location.hash.slice(1)||'inicio';if(cur===h)return;if(cur!==null)pos.set(cur,scrollY);const first=cur===null;cur=h;
+function apply(){const h=here();if(T.booted&&h!==(location.hash.slice(1)||'inicio'))history.replaceState(history.state,'','#'+h);if(cur===h)return;if(cur!==null)pos.set(cur,scrollY);const first=cur===null;cur=h;
   const prev=route;route=parse();root.dataset.view=route.view;
   if(route.sub==='set'&&prev.id!==route.id){setFilter='all';setSig=''}
   if(route.sub!==prev.sub){moreIO?.disconnect();setSig='';sealGame=''}

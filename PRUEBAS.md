@@ -17,14 +17,14 @@ Si un cambio rompe uno de estos puntos, no se publica. Si ya está publicado, se
 La **auditoría** (`scripts/auditoria.mjs`) se ejecuta cada día sobre la web publicada. Mira que:
 
 - el código y el catálogo no tienen errores de forma;
-- la portada y una colección pública (con todas sus pestañas) cargan bien en ordenador y en móvil, y la entrada en ordenador;
+- la portada y una colección pública (con las pestañas de un visitante: Inicio y Colección) cargan bien en ordenador y en móvil, y la entrada en ordenador;
 - las tareas automáticas han funcionado;
 - sin cuenta no se puede leer ni cambiar nada privado;
 - la web de juegos también carga y está protegida.
 
 El informe completo llega los lunes por Telegram. Otros días solo avisa si hay errores.
 
-**No cubre** lo que pasa al entrar con una cuenta: hay que probarlo a mano.
+**No cubre** lo que pasa al entrar con una cuenta, ni el Catálogo, los productos sellados y el Perfil, que un visitante no puede abrir: hay que probarlo a mano.
 
 ## Antes de publicar un cambio
 
@@ -39,7 +39,7 @@ Con una cuenta de prueba, en móvil y en ordenador:
 - [ ] Ver que el número de cartas y el valor total cuadran.
 - [ ] Abrir una ficha con precio y otra sin precio.
 - [ ] Guardar lo pagado, un producto sellado y la foto; recargar y comprobar que siguen ahí.
-- [ ] Abrir una colección pública sin cuenta: se ve, no se puede editar y no aparece lo pagado.
+- [ ] Abrir una colección pública sin cuenta: se ve, no se puede editar, no aparece lo pagado y solo hay Inicio y Colección (tampoco escribiendo `#perfil` o `#catalogo`).
 - [ ] Probar que una colección privada no se abre.
 - [ ] Recorrer Inicio, Catálogo, Colección y Perfil en claro y en oscuro.
 
