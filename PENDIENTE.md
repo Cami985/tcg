@@ -45,10 +45,3 @@ Ya se puede hacer: tcgtracker.es funciona. Pedido por la persona dueña para que
     abre el archivo y usa «Copy raw file». `/almacenamiento` sigue funcionando (el token del bot ya puede leer `tcg`).
   - El repositorio `juegos` también es público: decidir si se pasa a privado igual (misma idea, otra web de Cloudflare Pages).
 - Al final: poner el repositorio en privado, quitar el dominio de GitHub Pages y actualizar Supabase (Site URL / Redirect URLs) si cambia algo.
-
-## Email de contacto en los textos legales
-
-La persona dueña va a crear un email solo para la web (diciembre de 2026). No se usa el suyo personal.
-
-- **Dónde:** en `privacidad-y-condiciones.html`: «Contacto» del aviso legal, «Responsable de tus datos» y «Tus derechos». Hay que volver a decir también
-  a dónde escribir para retirar contenido con derechos, para oponerse a un uso de los datos y para avisar de la cuenta de un menor de 14 años.
