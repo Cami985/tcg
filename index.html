@@ -556,7 +556,7 @@ header.hero{padding-top:max(clamp(24px,4vw,56px),64px)}
 <section class="band artview" id="artView" data-screen="arte" aria-labelledby="artH"><div class="in" id="artIn"></div></section>
 
 <header class="band mine" data-screen="coleccion"><div class="in minegrid">
-  <div class="minehead"><p class="who" id="whoLine"></p><h2 id="mineH">Tu colección</h2></div>
+  <div class="minehead"><p class="who" id="whoLine"></p><h2 id="mineH">Tu colección</h2><p class="gnow" id="mineG"></p></div>
   <div class="podium">
     <div class="glow" aria-hidden="true"><img id="fanAmb" alt="" hidden></div>
     <div class="fan" id="fan" aria-label="Tus tres cartas más valiosas"></div>
@@ -709,7 +709,7 @@ const byId=id=>document.getElementById(id);const CFG=window.MC_CONFIG||{};
 // only lets visitors read a public collection when they ask for it by its exact user name (supabase/privacidad.sql).
 const WANT=(new URLSearchParams(location.search).get('u')||'').toLowerCase().replace(/\/+$/,'').replace(/^@/,'');
 const sb=window.supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,detectSessionInUrl:true},global:{headers:{'x-tcg-user':/^[a-z0-9_-]{1,40}$/.test(WANT)?WANT:''}}});
-let OWNER=null,ME=null;const subs=[];
+let OWNER=null,ME=null,SEEN='';/* SEEN: user name of the collection a visitor is looking at */const subs=[];
 const newId=()=>{const a='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789',r=crypto.getRandomValues(new Uint8Array(20));return Array.from(r,x=>a[x%62]).join('')};
 // Supabase returns at most 1000 rows per request, so a whole collection is read in pages of 1000 (ordered by id so pages never overlap).
 async function pull(coll,id){const mk=()=>{const q=sb.from('docs').select('id,data').eq('user_id',OWNER).eq('coll',coll);return id?q.eq('id',id):q};
@@ -747,7 +747,7 @@ async function openDb(){
   else{OWNER=ME.id;slug=MYPROF&&MYPROF.slug}
   history.replaceState(null,'',BASE+(slug||'')+location.hash);
   const own=!!(ME&&OWNER===ME.id);document.documentElement.classList.toggle('ro',!own);
-  if(!own&&slug&&OWNER){byId('whoLine').textContent='Colección de @'+slug;byId('cardsH').textContent='Cartas de @'+slug;document.title='Cartuka · @'+slug}
+  if(!own&&slug&&OWNER){byId('whoLine').textContent='Colección de @'+slug;byId('cardsH').textContent='Cartas de @'+slug;SEEN=slug;document.title='Cartuka · @'+slug}
   if(!OWNER)return null;
   setInterval(()=>{if(!document.hidden)refresh()},5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
   return DB}
@@ -1217,11 +1217,16 @@ const spTag=c=>c.special?(c.ver?' · Especial':' · Especial, pendiente de compr
 function rows(){return [...cards.values()].filter(inGame).filter(inLang).filter(shown).map(c=>{const x=pick(c),u=x?x.v:null,q=+c.qty||1;const val=u==null?null:u*q;return{c,u,q,val,s:x?x.s:null}})}
 
 function render(){renderList();draw();window.TCGapp?.refresh()}
+// Colección says which game is on screen, at the top and above the list
+function gameTitles(){const G=GAME(),all=G==='all',em='<span class="glogo" aria-hidden="true">'+gLogo(G)+'</span>';
+  patch($('mineG'),em+'<span>'+(all?'Todos los juegos':GAMES[G])+'</span>');
+  patch($('cardsH'),all?(SEEN?'Cartas de @'+esc(SEEN):'Todas mis cartas'):em+'<span>Cartas de '+GAMES[G]+'</span>')}
 function renderList(){
   {const v=$('viewDlg');if(v.open){if(cards.has(v.dataset.c))fillView();else v.close()}}
   gameCounts();langOpts();buildFilt();
   const R=rows(),m=$('metric').value;
-  $('metricLbl').textContent='Valor en Cardmarket ('+MLBL[m]+')';
+  gameTitles();
+  $('metricLbl').textContent='Valor '+(GAME()==='all'?'':'de '+GAMES[GAME()]+' ')+'en Cardmarket ('+MLBL[m]+')';
   const tot=R.reduce((a,r)=>a+(r.val||0),0);
   const n=R.reduce((a,r)=>a+r.q,0);
   $('total').textContent=loaded?fmt(tot):'—';

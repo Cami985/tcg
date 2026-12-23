@@ -68,6 +68,7 @@ html:has(dialog[open]),html:has(dialog[open]) body{overflow:hidden}
 .mine{border-bottom:1px solid var(--line)}:root[data-view=coleccion] .mine{padding-block:18px 22px}
 .minegrid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;--cw:clamp(108px,35vw,172px)}
 .minehead{text-align:center}.minehead h2,.mine .who{margin:0;font:600 30px/1.15 "Space Grotesk",sans-serif;letter-spacing:-.03em;color:var(--ink);overflow-wrap:anywhere}
+.gnow{display:inline-flex;align-items:center;gap:8px;margin:8px 0 0;font:600 17px/1.2 "Space Grotesk",sans-serif;color:var(--ink)}.gnow:empty{display:none}.gnow .glogo{width:26px;height:26px}
 .mine .who:empty{display:none}.mine .who:not(:empty)+h2{display:none}
 .podium{position:relative;isolation:isolate;padding:18px 0 22px}
 .glow{position:absolute;inset:-8% 0 0;z-index:-1;pointer-events:none;-webkit-mask:radial-gradient(closest-side,#000 25%,transparent);mask:radial-gradient(closest-side,#000 25%,transparent)}
@@ -141,7 +142,7 @@ button.artcard{display:block;width:100%;height:auto;margin:0 0 12px;padding:0;bo
 .artlink a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink)}
 
 /* Collection: when prices were last updated */
-#cardsH{margin-bottom:6px}
+#cardsH{display:flex;align-items:center;gap:10px;margin-bottom:6px}#cardsH .glogo{width:34px;height:34px}
 .fresh{display:flex;align-items:center;gap:7px;margin:0 0 14px;font-size:13px;color:var(--mute)}
 .fresh::before{content:"";flex:none;width:13px;height:13px;background:currentColor;-webkit-mask:var(--clock) center/contain no-repeat;mask:var(--clock) center/contain no-repeat;--clock:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E")}
 .mysets{margin-bottom:18px}.mysets .rh{margin-top:4px}
