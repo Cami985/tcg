@@ -24,7 +24,7 @@ main{width:min(420px,100%)}
 .tag::before{content:"";width:7px;height:7px;border-radius:50%;background:linear-gradient(90deg,#ffcb05,#c89b3c);box-shadow:0 0 12px #ffcb05}
 h1{font:600 clamp(40px,9vw,56px)/1 "Space Grotesk",sans-serif;letter-spacing:-.04em;margin:14px 0 6px}
 .sub{font:400 13px/1.5 var(--mono);color:var(--mute);margin:0 0 26px}
-form{display:grid;gap:14px;padding:22px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(180deg,rgb(255 255 255/.025),transparent 60%),var(--card)}
+form,.sent{display:grid;gap:14px;padding:22px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(180deg,rgb(255 255 255/.025),transparent 60%),var(--card)}
 h2{font:600 22px "Space Grotesk",sans-serif;margin:0}
 label{display:grid;gap:6px;font-size:14px;color:var(--mute);font-weight:500}
 input{font:inherit;font-size:16px;color:var(--ink);background:#0e0e11;border:1px solid var(--line);border-radius:999px;padding:10px 16px;min-height:44px}
@@ -38,7 +38,12 @@ button:disabled{opacity:.6;cursor:default}
 .row:has(#mode[hidden]){justify-content:flex-end}label[hidden],.lnk[hidden]{display:none}#forgot{justify-self:start;padding:0;min-height:28px;font-size:14px}.help{margin:0;font-size:14px;color:var(--mute)}.help[hidden]{display:none}
 .foot{margin-top:18px;font-size:14px;color:var(--mute);text-align:center}.foot a,.help a{color:var(--ink)}
 :root[data-theme=light]{color-scheme:light;--bg:#f5f5f7;--ink:#131316;--mute:#5d5e66;--line:#dfdfe4;--card:#fff;--up:#12814a;--down:#c62f26}
-:root[data-theme=light] input{background:#fff}:root[data-theme=light] form{background:#fff}
+:root[data-theme=light] input{background:#fff}:root[data-theme=light] form,:root[data-theme=light] .sent{background:#fff}
+form[hidden],.sent[hidden]{display:none}
+.sent{justify-items:center;text-align:center}.sent svg{overflow:visible}.sent p{margin:0}.sent b{overflow-wrap:anywhere}.sent h2:focus{outline:none}.note{color:var(--mute);font-size:14px}
+.btns{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap}.sent .lnk{min-height:44px}a.pri{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:500;text-decoration:none}a.pri:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media(prefers-reduced-motion:no-preference){.sent .env{animation:sentUp .4s ease-out both}.sent .tick{stroke-dasharray:1;animation:sentTick .35s .4s ease-out both}}
+@keyframes sentUp{from{opacity:0;transform:translateY(10px)}}@keyframes sentTick{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 </style>
 <link rel="stylesheet" href="portada.css">
 </head>
@@ -59,6 +64,13 @@ button:disabled{opacity:.6;cursor:default}
     <p id="msg" role="status"></p>
     <div class="row"><button type="button" class="lnk" id="mode">Crear cuenta nueva</button><button class="pri" id="go">Entrar</button></div>
   </form>
+  <div id="done" class="sent" hidden>
+    <svg viewBox="0 0 96 80" width="96" height="80" aria-hidden="true" focusable="false"><g class="env" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="14" width="68" height="48" rx="8"/><path d="M11 20l31 24 31-24"/></g><circle cx="72" cy="58" r="17" fill="var(--up)"/><path class="tick" d="M64 58.5l5.5 5.5L81 52.5" pathLength="1" fill="none" stroke="var(--bg)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <h2 id="doneT" tabindex="-1">¡Cuenta creada!</h2>
+    <p>Te hemos enviado un email a <b id="doneE"></b>. Pulsa el enlace que lleva dentro para confirmar la cuenta y entrar.</p>
+    <p class="note">Puede tardar unos minutos. Si no lo ves, mira en la carpeta de spam. Si ya tenías cuenta con ese email, no te llegará nada: entra con tu contraseña.</p>
+    <div class="btns"><button type="button" class="lnk" id="doneBack">Usar otro email</button><a class="pri" href="./">Volver al inicio</a></div>
+  </div>
   <p class="foot"><a href="./">Volver al inicio</a> · buscar la colección de alguien</p>
   <p class="foot"><a href="privacidad-y-condiciones.html#aviso">Aviso legal</a> · <a href="privacidad-y-condiciones.html#condiciones">Condiciones</a> · <a href="privacidad-y-condiciones.html#privacidad">Privacidad</a> · <a href="privacidad-y-condiciones.html#cookies">Cookies</a></p>
 </main>
@@ -76,12 +88,13 @@ const MODES={in:['Entrar','Entrar','Crear cuenta nueva',''],up:['Crear cuenta','
   forgot:['Recuperar contraseña','Enviar enlace','Volver a entrar','Escribe el email de tu cuenta y te enviaremos un enlace para poner una contraseña nueva.'],
   reset:['Contraseña nueva','Guardar','','Escribe la contraseña que quieres usar a partir de ahora. Al menos 8 caracteres.']};
 let mode='in';
-function setMode(v){mode=v;const [t,go,other,help]=MODES[v],on=(l,i,x)=>{$(l).hidden=!x;$(i).disabled=!x};
+function setMode(v){mode=v;$('f').hidden=false;$('done').hidden=true;const [t,go,other,help]=MODES[v],on=(l,i,x)=>{$(l).hidden=!x;$(i).disabled=!x};
   $('t').textContent=t;$('go').textContent=go;$('mode').textContent=other;$('mode').hidden=!other;$('help').textContent=help;$('help').hidden=!help;
   on('emailL','email',v!=='reset');on('passL','pass',v!=='forgot');on('pass2L','pass2',v==='reset');$('forgot').hidden=v!=='in';$('legal').hidden=v!=='up';
   $('passT').textContent=v==='reset'?'Contraseña nueva':'Contraseña';$('pass').autocomplete=v==='in'?'current-password':'new-password';$('pass').minLength=v==='in'?6:8;$('pass').value=$('pass2').value='';msg('')}
 $('mode').onclick=()=>setMode(mode==='in'?'up':'in');
 $('forgot').onclick=()=>{setMode('forgot');$('email').focus()};
+$('doneBack').onclick=()=>{setMode('up');$('email').focus()};
 const expired=()=>{setMode('forgot');msg('Ese enlace ya no sirve: ha caducado o ya se usó. Si querías cambiar la contraseña, pide otro aquí.','bad')};
 if(RECOVERY){setMode('reset');sb.auth.getSession().then(({data:{session}})=>{if(!session)expired()})}
 else{
@@ -91,7 +104,7 @@ else{
 $('f').addEventListener('submit',async e=>{e.preventDefault();
   const email=$('email').value.trim(),password=$('pass').value;
   if(mode==='reset'&&password!==$('pass2').value){msg('Las dos contraseñas no coinciden.','bad');$('pass2').focus();return}
-  $('go').disabled=true;msg({in:'Entrando…',up:'Creando la cuenta…',forgot:'Enviando…',reset:'Guardando…'}[mode]);
+  const busy={in:'Entrando…',up:'Creando la cuenta…',forgot:'Enviando…',reset:'Guardando…'}[mode];$('go').disabled=true;$('go').textContent=busy;msg(busy);
   try{
     if(mode==='forgot'){const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:home+'entrar.html'});if(error)throw error;
       // Never says whether the account exists
@@ -101,15 +114,16 @@ $('f').addEventListener('submit',async e=>{e.preventDefault();
       const out=await sb.auth.signOut({scope:'others'});if(out.error)console.warn(out.error);
       msg('Contraseña cambiada. Entrando…','ok');setTimeout(()=>location.replace(home),1500);return}
     if(mode==='up'){const {data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:home}});if(error)throw error;
-      if(!data.session){msg('Te hemos enviado un email: pulsa el enlace para confirmar la cuenta.','ok');return}}
+      if(!data.session){$('doneE').textContent=email;$('pass').value='';$('f').hidden=true;$('done').hidden=false;$('doneT').focus();return}}
     else{const {error}=await sb.auth.signInWithPassword({email,password});if(error)throw error}
     location.replace(home)}
   catch(err){if(mode==='reset'&&/session/i.test(String(err&&err.message))){console.error(err);expired()}else msg(authError(err),'bad')}
-  finally{$('go').disabled=false}});
+  finally{$('go').disabled=false;$('go').textContent=MODES[mode][1]}});
 // Friendly messages only: the details stay in the browser console, never on screen.
 function authError(err){const m=String(err&&err.message||'');console.error(err);
   return /email rate limit/i.test(m)?'Ahora mismo no se pueden enviar más emails. Prueba de nuevo dentro de una hora.':
-    /rate limit|too many|security purposes/i.test(m)?'Demasiados intentos. Espera unos minutos y vuelve a probar.':
+    /security purposes/i.test(m)?'Ya te hemos enviado un email hace un momento. Míralo, también en spam, o espera un minuto para pedir otro.':
+    /rate limit|too many/i.test(m)?'Demasiados intentos. Espera unos minutos y vuelve a probar.':
     /Invalid login/i.test(m)?'Email o contraseña incorrectos.':
     /confirm/i.test(m)?'Confirma primero tu email con el enlace que te enviamos.':
     /already/i.test(m)?'Ya existe una cuenta con ese email: entra con ella.':
