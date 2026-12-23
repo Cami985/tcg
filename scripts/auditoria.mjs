@@ -279,6 +279,12 @@ if (process.env.GITHUB_ACTIONS) {
       if (filas(foto).some(f => f.user_id !== miId)) errores.push(seg(`Pidiendo la colección «${USUARIO}» también llegan fotos de otros usuarios.`));
     }
 
+    // «Eliminar cuenta» must refuse whoever has no session (supabase/functions/borrar-cuenta). It never gets to delete anything here.
+    const borrar = await pedir("/functions/v1/borrar-cuenta", { metodo: "POST", cuerpo: { password: "auditoria-prueba" } });
+    if (borrar.status === 404) avisos.push(seg("Falta publicar la función `borrar-cuenta` en Supabase: el botón «Eliminar cuenta» no funciona."));
+    else if (borrar.status < 300) errores.push(seg("¡La función `borrar-cuenta` acepta peticiones sin iniciar sesión!"));
+    else if (borrar.status !== 401) avisos.push(seg(`La función «Eliminar cuenta» no responde como debe (${borrar.status}).`));
+
     // Sign-up must require confirming the email.
     const ajustes = await (await fetch(`${SB}/auth/v1/settings`, { headers: { apikey: KEY } })).json();
     if (ajustes.mailer_autoconfirm) avisos.push(seg("La confirmación por email está desactivada: alguien podría registrarse con el email de otra persona."));

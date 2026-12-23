@@ -1,6 +1,6 @@
 # 1. Producto
 
-Describe la versión nueva, **Cartuka** (antes TCG Tracker). Está en pruebas y no se publica hasta que Carles dé el visto bueno.
+Describe la web **Cartuka** (antes TCG Tracker), publicada en tcgtracker.es el 23 de diciembre de 2026.
 
 ## Qué hace
 
@@ -22,7 +22,8 @@ Abrirla al público general es una posibilidad, no una decisión tomada.
 | Botón + | Añadir una carta: set, número, idioma, estado y cantidad |
 | Colección | Tus cartas, con buscador, filtros y orden |
 | Ficha de carta | Precio, historial, precio orientativo por estado, tiendas y lo que pagaste |
-| Perfil | Nombre de usuario, colección pública o privada, foto, estilo y tema claro u oscuro |
+| Perfil | Nombre de usuario, colección pública o privada, foto, estilo, tema claro u oscuro y eliminar la cuenta |
+| Entrar | Entrar, crear cuenta y recuperar la contraseña con un enlace por email |
 
 Juegos: Pokémon, Riftbound y Dragon Ball Super (Masters y Fusion World).
 
@@ -32,6 +33,7 @@ Juegos: Pokémon, Riftbound y Dragon Ball Super (Masters y Fusion World).
 - **El precio por estado es orientativo.** Cardmarket no lo publica: Near Mint (casi perfecta) usa el precio general y el resto son cálculos nuestros.
 - **Solo cartas reales.** Se eligen del catálogo. Una carta especial se añade con su enlace de Cardmarket, y los visitantes no la ven hasta que se comprueba.
 - **Lo que pagaste es privado**, aunque tu colección sea pública.
+- **Eliminar la cuenta borra todo**, también los juegos: la web de juegos usa la misma cuenta. Se avisa antes y se pide la contraseña.
 
 ## Qué se queda fuera
 
@@ -43,7 +45,5 @@ Juegos: Pokémon, Riftbound y Dragon Ball Super (Masters y Fusion World).
 
 ## Todavía no existe
 
-- **Para publicar Cartuka:** crear en Supabase las tablas de lo pagado, los sellados y la foto, y hacer las comprobaciones de [PRUEBAS.md](PRUEBAS.md). Sin esas tablas no se guarda lo pagado, y los sellados y la foto se quedan en el dispositivo.
-- **Desde la web no se puede** recuperar la contraseña ni borrar la cuenta.
 - **Ideas aprobadas**, en [PENDIENTE.md](PENDIENTE.md): avisos por email cuando sube una carta y pasar el código a privado.
 - **Sin decidir:** versión de app para el móvil. Antes de un lanzamiento público hay que comprobar la marca «Cartuka» y los permisos de imágenes y precios.

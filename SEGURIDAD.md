@@ -12,8 +12,8 @@ La seguridad está en la base de datos, no en la pantalla. Esconder un botón no
 | Precios e historial | Ver los de una colección pública | Ver los suyos y los de una colección pública | Ver y cambiar |
 | Lista de usuarios | No | No | Ver |
 | Emails | No | Solo el suyo | Ver, para copias y avisos |
-| Lo que se pagó y los sellados (tablas nuevas) | No | Solo lo suyo | Ver y cambiar |
-| Foto de perfil (tabla nueva) | La de una colección pública | La suya, y la de una colección pública | Ver y cambiar |
+| Lo que se pagó y los sellados (`compras` y `sellados`) | No | Solo lo suyo | Ver y cambiar |
+| Foto de perfil (`avatares`) | La de una colección pública | La suya, y la de una colección pública | Ver y cambiar |
 
 Las contraseñas no las ve nadie: las gestiona Supabase.
 
@@ -21,6 +21,8 @@ Las contraseñas no las ve nadie: las gestiona Supabase.
 
 - Se entra con email y contraseña, y hay que confirmar el email.
 - Las contraseñas nuevas piden al menos 8 caracteres en la web.
+- **Recuperar la contraseña:** Supabase manda un enlace al email de la cuenta. La web nunca dice si un email tiene cuenta. Al cambiarla, se cierran las sesiones abiertas en otros dispositivos.
+- **Eliminar la cuenta:** lo hace la función `borrar-cuenta` de Supabase, no el navegador. Comprueba la sesión y otra vez la contraseña, y solo puede borrar la cuenta de quien lo pide. Los datos siguen hasta 30 días en las copias cifradas.
 - Por decisión de Carles, no hay prueba «no soy un robot» (CAPTCHA).
 
 ## Claves

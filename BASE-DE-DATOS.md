@@ -1,6 +1,6 @@
 # 4. Base de datos
 
-Está en Supabase. Cada usuario tiene un identificador interno, y todo lo suyo cuelga de él: si se borra la cuenta en Supabase, se borran también sus filas en estas tablas.
+Está en Supabase. Cada usuario tiene un identificador interno, y todo lo suyo cuelga de él: si se borra la cuenta, se borran también sus filas en estas tablas y sus juegos (`games`). Es lo que hace «Eliminar cuenta» en el Perfil, que además borra sus imágenes de la carpeta `img`.
 
 ```
 Cuenta
@@ -29,7 +29,7 @@ Las imágenes de las cartas van en la carpeta `img` de Supabase. Emails y contra
 
 ## Tablas nuevas de Cartuka
 
-Están escritas en `supabase/cartuka.sql` (en la rama del rediseño). Solo añaden: no cambian ni borran nada de lo anterior.
+Están en `supabase/cartuka.sql`, ejecutado el 23 de diciembre de 2026. Solo añaden: no cambian ni borran nada de lo anterior.
 
 | Tabla | Qué guarda | Quién lo ve |
 |---|---|---|
@@ -37,12 +37,10 @@ Están escritas en `supabase/cartuka.sql` (en la rama del rediseño). Solo añad
 | `sellados` | Una fila por producto sellado, con su cantidad | Solo su dueño |
 | `avatares` | Foto de perfil pequeña | Su dueño, y quien abre su colección si es pública |
 
-Pendiente: ejecutar ese archivo. La web, la copia de seguridad y la restauración de esa rama ya están preparadas para usarlas. Mientras no existan, sellados y foto se quedan en el dispositivo; después se suben solos a la cuenta.
-
 ## Límites
 
 - 20.000 cartas distintas por usuario y de 1 a 999 copias de cada una.
-- 5.000 productos sellados distintos por usuario (cuando exista su tabla).
+- 5.000 productos sellados distintos por usuario.
 - Nombre de usuario: de 3 a 20 caracteres (minúsculas, números, `-` y `_`).
 - Supabase entrega 1.000 filas por consulta: para leer más, hay que pedirlas por páginas.
 

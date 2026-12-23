@@ -24,13 +24,15 @@ La **auditoría** (`scripts/auditoria.mjs`) se ejecuta cada día sobre la web pu
 
 El informe completo llega los lunes por Telegram. Otros días solo avisa si hay errores.
 
-**No cubre** lo que pasa al entrar con una cuenta: hay que probarlo a mano. La revisión de las pestañas y tablas nuevas llegará con Cartuka.
+**No cubre** lo que pasa al entrar con una cuenta: hay que probarlo a mano.
 
 ## Antes de publicar un cambio
 
 Con una cuenta de prueba, en móvil y en ordenador:
 
 - [ ] Entrar, salir y volver a entrar.
+- [ ] Pedir «He olvidado mi contraseña», abrir el enlace del email y entrar con la nueva.
+- [ ] Eliminar una cuenta **de prueba** (nunca una real): con la contraseña mal no borra nada; con la buena, desaparece.
 - [ ] Añadir una carta de cada juego, cambiar su cantidad, deshacer y borrarla.
 - [ ] Ver que el número de cartas y el valor total cuadran.
 - [ ] Abrir una ficha con precio y otra sin precio.
