@@ -1,6 +1,6 @@
 # Progreso de Cartuka
 
-Qué está hecho, qué falta y qué se ha dejado para más adelante. **Actualizado: 23 de diciembre de 2026.**
+Qué está hecho, qué falta y qué se ha dejado para más adelante. **Actualizado: 24 de diciembre de 2026.**
 
 Entre paréntesis va el número de la propuesta de cambio en GitHub (por ejemplo, #37 es https://github.com/Cami985/tcg/pull/37).
 
@@ -14,12 +14,14 @@ Entre paréntesis va el número de la propuesta de cambio en GitHub (por ejemplo
 
 Está publicado, pero la revisión automática no puede verlo. Marca con `[x]` lo que ya esté visto.
 
-- [ ] En el iPhone: la portada se abre sin teclado y sin ofrecer la contraseña (#48).
-- [ ] En el iPhone: las cartas no parpadean al añadir o quitar (#45).
-- [ ] En el iPhone: Cartuka instalada como app se ve bien (#58).
-- [ ] Al crear una cuenta de verdad sale «¡Cuenta creada!» y llega el email (#60).
-- [ ] El email de «He olvidado mi contraseña» llega y deja poner una nueva (#40).
+- [ ] Desde el email de «He olvidado mi contraseña», abrir el enlace, poner una nueva y entrar con ella (#40).
 - [ ] El menú de arriba en ordenador se ve bien en Safari y en Firefox (#62).
+
+Comprobado por la persona dueña el 24 de diciembre de 2026:
+
+- [x] En el iPhone: la portada se abre sin teclado (#48), las cartas no parpadean (#45) y la app instalada se ve bien (#58).
+- [x] Llega el email para recuperar la contraseña (#40).
+- [x] Con un registro de verdad sale la pantalla «¡Cuenta creada!» (#60).
 
 ## Pendiente
 
