@@ -664,7 +664,6 @@ header.hero{padding-top:max(clamp(24px,4vw,56px),64px)}
   <button type="button" class="tabadd own" id="tabAdd" aria-label="Añadir carta" title="Añadir carta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
   <a href="#coleccion" data-tab="coleccion"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="5" width="11" height="15" rx="2"/><path d="M5 17.5 3.6 8.2a2 2 0 0 1 1.3-2.200"/></svg><span>Colección</span></a>
   <a href="#perfil" data-tab="perfil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="4"/><path d="M4.500 20c1-4 4-5.500 7.500-5.500s6.500 1.500 7.500 5.500"/></svg><span>Perfil</span></a>
-  <div class="tabgames" id="tabGames" role="group" aria-label="Juego"><button type="button" data-g="all" aria-pressed="false"><span class="glogo" aria-hidden="true"></span><span>Todo</span></button><button type="button" data-g="pk" aria-pressed="false"><span class="glogo" aria-hidden="true"></span><span>Pokémon</span></button><button type="button" data-g="rb" aria-pressed="false"><span class="glogo" aria-hidden="true"></span><span>Riftbound</span></button><button type="button" data-g="db" aria-pressed="false"><span class="glogo" aria-hidden="true"></span><span>Dragon Ball</span></button></div>
 </nav>
 
 <dialog id="dlg"><form class="f" id="form" novalidate>
@@ -1205,12 +1204,12 @@ const GLOGO={
   rb:'<path d="M16 1.5 28.5 8.8v14.4L16 30.5 3.5 23.2V8.8z" fill="#0f7f79" stroke="#c89b3c" stroke-width="1.6" stroke-linejoin="round"/><path d="M16 1.5 28.5 8.8 23 12.5 16 6zM3.5 23.2 9 19.5 16 27v3.5z" fill="#35c9bd"/><path d="M16 6l7 6.5L16 27 9 12.5z" fill="#c89b3c"/><path d="M16 6v21L9 12.5z" fill="#f4d98b"/>',
   db:'<circle cx="16" cy="16" r="15" fill="#ff8a00"/><path d="M29.8 10A15 15 0 0 1 6 27.2 17 17 0 0 0 29.8 10z" fill="#e06a00"/><ellipse cx="10.5" cy="8.5" rx="5" ry="3" fill="#fff" opacity=".65" transform="rotate(-35 10.5 8.5)"/><path d="M16.5 9.5l1.9 5.2 5.5.2-4.3 3.4 1.5 5.3-4.6-3.1-4.6 3.1 1.5-5.3-4.3-3.4 5.5-.2z" fill="#d6241b"/>'};
 const gLogo=g=>'<svg viewBox="0 0 32 32" aria-hidden="true">'+GLOGO[g]+'</svg>';
-const gPick=$('gamePick'),tGames=$('tabGames');document.querySelectorAll('#gamePick button[data-g],#tabGames button').forEach(b=>b.firstElementChild.innerHTML=gLogo(b.dataset.g));
+const gPick=$('gamePick');gPick.querySelectorAll('button[data-g]').forEach(b=>b.firstElementChild.innerHTML=gLogo(b.dataset.g));
 function gameCounts(){gPick.querySelectorAll('button[data-g]').forEach(b=>{const g=b.dataset.g,n=loaded&&!notFound?[...cards.values()].filter(c=>shown(c)&&(g==='all'||gameOf(c)===g)).reduce((a,c)=>a+(+c.qty||1),0):null;
   b.querySelector('small').textContent=n==null?'':n?n+(n===1?' carta':' cartas'):'Sin cartas'})}
 const NF_TITLE='Colección no encontrada · Cartuka';
 const setGame=g=>{ls.game=GAMES[g]?g:'all';const G=GAME();document.documentElement.dataset.game=G;
-  document.title=document.documentElement.classList.contains('nf')?NF_TITLE:G==='all'?'Cartuka':'Cartuka · '+GAMES[G];const gn=G==='all'?'Todo':GAMES[G];$('gIco').innerHTML=gLogo(G);$('gName').textContent=gn;gPick.querySelector('summary').setAttribute('aria-label','Juego: '+gn+'. Cambiar');gPick.querySelectorAll('button[data-g]').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.g===G)));tGames.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.g===G)));if(G!=='pk'&&G!=='rb'&&$('dlg')&&$('dlg').open)loadDb();if((G==='pk'||G==='all')&&$('dlg')&&$('dlg').open)loadPa()};
+  document.title=document.documentElement.classList.contains('nf')?NF_TITLE:G==='all'?'Cartuka':'Cartuka · '+GAMES[G];const gn=G==='all'?'Todo':GAMES[G];$('gIco').innerHTML=gLogo(G);$('gName').textContent=gn;gPick.querySelector('summary').setAttribute('aria-label','Juego: '+gn+'. Cambiar');gPick.querySelectorAll('button[data-g]').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.g===G)));if(G!=='pk'&&G!=='rb'&&$('dlg')&&$('dlg').open)loadDb();if((G==='pk'||G==='all')&&$('dlg')&&$('dlg').open)loadPa()};
 const FLAGS={
 'Español':'<rect width="30" height="20" fill="#c60b1e"/><rect y="5" width="30" height="10" fill="#ffc400"/>',
 'Inglés':'<rect width="30" height="20" fill="#012169"/><path d="M0 0L30 20M30 0L0 20" stroke="#fff" stroke-width="4"/><path d="M0 0L30 20M30 0L0 20" stroke="#c8102e" stroke-width="1.6"/><path d="M15 0v20M0 10h30" stroke="#fff" stroke-width="6"/><path d="M15 0v20M0 10h30" stroke="#c8102e" stroke-width="3.4"/>',
@@ -1501,9 +1500,7 @@ $('vari').open=!!ls.vari;$('vari').addEventListener('toggle',()=>{ls.vari=$('var
 $('grpBtn').onclick=()=>{ls.group=!ls.group;$('grpBtn').setAttribute('aria-pressed',String(ls.group));saveLs();render()};
 $('listWrap').addEventListener('toggle',e=>{const d=e.target;if(!d.classList||!d.classList.contains('grp'))return;const c=new Set(ls.closed||[]);d.open?c.delete(d.dataset.k):c.add(d.dataset.k);ls.closed=[...c].slice(-300);saveLs()},true);
 $('viewSeg').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(b){setView(b.dataset.v);saveLs();render()}});
-const pickGame=g=>{setGame(g);saveLs();render();draw()};
-setGame(ls.game);gPick.addEventListener('click',e=>{const b=e.target.closest('button[data-g]');if(!b)return;gPick.open=false;gPick.querySelector('summary').focus();pickGame(b.dataset.g)});
-tGames.addEventListener('click',e=>{const b=e.target.closest('button[data-g]');if(b)pickGame(b.dataset.g)});
+setGame(ls.game);gPick.addEventListener('click',e=>{const b=e.target.closest('button[data-g]');if(!b)return;gPick.open=false;gPick.querySelector('summary').focus();setGame(b.dataset.g);saveLs();render();draw()});
 document.addEventListener('click',e=>{if(gPick.open&&!gPick.contains(e.target))gPick.open=false});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&gPick.open){gPick.open=false;gPick.querySelector('summary').focus()}});
 $('metric').onchange=()=>{ls.metric=$('metric').value;saveLs();render()};
@@ -1519,7 +1516,7 @@ function placeFilt(e){const f=$('filt'),m=$('fMenu');if(!f.open&&e?.type!=='clic
   m.style.width=w+'px';m.style.left=(Math.max(16,Math.min(r.left,W-16-w))-r.left)+'px';
   // never under the bottom tabs: what does not fit scrolls inside the panel
   m.style.maxHeight=Math.max(200,Math.min(560,filtEnd()-r.bottom-6))+'px'}
-// On desktop the tabs are a side menu, so they don't limit the height
+// On desktop the tabs are in the top bar, so they don't limit the height
 const filtEnd=()=>(!matchMedia('(min-width:1000px)').matches&&$('tabbar').offsetHeight?$('tabbar').getBoundingClientRect().top:innerHeight)-10;
 // Opened low on the screen, the page moves up first to make room for it
 $('filt').addEventListener('toggle',()=>{const f=$('filt');if(f.open){const over=f.getBoundingClientRect().bottom+6+480-filtEnd(),room=f.getBoundingClientRect().top-$('appTop').offsetHeight-10;if(over>0&&room>0)scrollBy(0,Math.min(over,room))}placeFilt()});
