@@ -621,7 +621,7 @@ header.hero{padding-top:max(clamp(24px,4vw,56px),64px)}
     <h2>Qué hay que saber</h2>
     <ul>
       <li>Toca una carta para abrir su ficha, con sus precios por tienda, el historial y un precio orientativo por estado.</li>
-      <li>El carrito (“Listado Ventas”) abre un menú con las tiendas que venden la carta: primero Cardmarket y, para comparar, CardTrader y TCGplayer.</li>
+      <li>El carrito (“Listado Ventas”) abre un menú con las tiendas que venden la carta: primero Cardmarket y, para comparar, CardTrader y TCGplayer. También hay un enlace que busca la carta en eBay, sin precio. En tus cartas, “Vender en eBay” copia un título para el anuncio y abre la página de vender.</li>
       <li>Es el precio guía de Cardmarket por carta: no distingue idioma ni estado. Una carta en español o en estado “Played” suele venderse por menos.</li>
       <li><b>Solo cuenta Cardmarket.</b> Si una carta no tiene precio allí, sale como “Sin precio en Cardmarket” y no suma en el total, aunque otra tienda sí la venda.</li>
       <li>Por defecto se usa la <b>media de los últimos 7 días</b> en Cardmarket, que no se dispara con una venta suelta. En Filtros puedes cambiarla por “Precio tendencia”, la media de 30 días o “Precio desde” (la oferta más barata en cualquier estado).</li>
@@ -979,11 +979,11 @@ function fillView(){const v=$('viewDlg'),c=cards.get(v.dataset.c);if(!c)return;
   // Shops
   let h='';
   if(p){const {L,no}=shopRows(c,p);
-    h='<div class="vshops">'+L.map((r,i)=>(i===1?'<p class="vother">Otras tiendas, para comparar</p>':'')+'<a'+(i?'':' class="main"')+' href="'+esc(r[1])+'" target="_blank" rel="noopener"><span>'+esc(r[0])+'<small>'+esc(r[3])+'</small></span><b>'+esc(r[2]||'Ver')+'</b></a>').join('')+'</div>';
+    h='<div class="vshops">'+L.map((r,i)=>(i===1?'<p class="vother">Otras tiendas, para comparar</p>':'')+'<a'+(i?'':' class="main"')+' href="'+esc(r[1])+'" target="_blank" rel="noopener"><span>'+esc(r[0])+'<small>'+esc(r[3])+'</small></span><b>'+esc(r[2]||'Ver')+'</b></a>').join('')+sellLink(c)+'</div>';
     if(p.ok&&!p.lowOnly&&!(p.src&&p.src.est)){const F=[['Tendencia',p.trend],['Media 7 días',p.avg7],['Media 30 días',p.avg30],['Desde',p.low]].filter(f=>f[1]>0);
       if(F.length)h+='<p class="vnote">En Cardmarket</p><div class="vfigs" style="margin-top:6px">'+F.map(f=>'<div><span>'+f[0]+'</span><b>'+esc(fmt(f[1]))+'</b></div>').join('')+'</div>'}
     if(no.length)h+='<p class="vnote">No está en '+esc(no.join(' ni en '))+'.</p>'}
-  else h='<p class="vnote">Los precios llegarán en menos de una hora.</p>';
+  else{const r=ebayRow(c);h='<p class="vnote">Los precios llegarán en menos de una hora.</p><div class="vshops"><a href="'+esc(r[1])+'" target="_blank" rel="noopener"><span>'+esc(r[0])+'<small>'+esc(r[3])+'</small></span><b>Ver</b></a>'+sellLink(c)+'</div>'}
   setH($('vShops'),h);
   setH($('vCond'),p?condHtml(c,p,x):'<p class="vnote">Se calculará cuando llegue su precio.</p>');
   fillPaid(c,x,q);drawView()}
@@ -1091,6 +1091,36 @@ function pick(c){const p=priceOf(c),m=$('metric').value;if(!p||!p.ok)return null
   return v>0?{v,s:p.src&&p.src.est&&!p.src.cm?'est':'cm'}:null}
 // Cardmarket page of a card: its product when known, otherwise a search by name
 function linkOf(c,p){const pid=/^\d+$/.test(String(c.cmId??''))?c.cmId:(p&&/^\d+$/.test(String(p.pid??''))?p.pid:null);const gm={pk:'Pokemon',rb:'Riftbound',db:'DragonBallSuper'}[gameOf(c)];return pid?'https://www.cardmarket.com/es/'+gm+'/Products?idProduct='+pid:'https://www.cardmarket.com/es/'+gm+'/Products/Search?searchString='+encodeURIComponent(c.name)}
+// eBay has no fixed page per card: a search on eBay Spain. In its syntax "(a,b)" means a or b and quotes an exact phrase.
+function ebayQuery(c){const g=gameOf(c),num=String(c.number||'').split('~')[0].trim();
+  const clean=t=>String(t||'').replace(/\([^)]*\)|\[[^\]]*\]/g,' ').split(' // ')[0].split(' : ')[0].replace(/(\s+M)?\s*\bLv\.?\s*\d+/gi,' ').replace(/’/g,"'").replace(/[^\p{L}\p{N}'&]+/gu,' ').trim();
+  const alt=list=>{const u=list.filter((x,i)=>x&&list.findIndex(y=>y&&fold(y)===fold(x))===i);return u.length<2?u[0]||'':'('+u.map(x=>x.includes(' ')?'"'+x+'"':x).join(',')+')'};
+  const z=t=>String(t).replace(/^0+(?=\d)/,''),nz=n=>/^\d+$/.test(n)?alt([z(n),n,z(n).padStart(3,'0')]):n;
+  if(g==='rb'){const mark=num.match(/(?:^|-)((?:SP|R|T)\d+[a-z]?)(?=$|[-\/])/i),d=num.match(/\d+/);
+    return ['Riftbound',clean(c.name),/-P$/i.test(num)?'promo':mark?mark[1]:d?nz(d[0]):''].filter(Boolean).join(' ')}
+  if(g==='db'){let code=(num.match(/^([A-Z]+\d*-(?:EM)?\d+)/i)||[])[1];
+    const d=num.match(/^\d+/),sm=String(c.setId||'').match(/^db-((?:bt|ex|sd|xd|tb|db|eb|fb|fs|sb)\d+)$/);
+    if(!code&&d&&sm)code=sm[1]+'-'+d[0];
+    return code?code.toUpperCase()+' (dragon,DBS,DBSCG) -digimon':[clean(c.name),'dragon ball',(num.match(/\d+/)||[])[0]].filter(Boolean).join(' ')}
+  // Pokémon: the third column of CARDS is the English name (in the other games it is the rarity)
+  const rows=(typeof CARDS==='object'&&CARDS&&CARDS[c.setId]||[]).filter(r=>r[1]===c.name&&r[2]),first=t=>z(String(t).split('~')[0].split('/')[0]).toLowerCase();
+  const row=rows.find(r=>first(r[0])===first(num))||rows[0],en=clean(row?row[2]:c.name);
+  const name=c.lang==='Español'?alt([clean(c.name),en]):en,nt=num.match(/^([^\/]+)\/([^\/]+)$/);
+  // With zero-padding alternatives the slash cannot go in; without them "N/T" is kept as printed
+  const n=nt?nz(nt[1])+(nz(nt[1])===nt[1]?'/':' ')+nt[2].replace(/-/g,''):num?'pokemon '+nz(num):'pokemon';
+  return name+' '+n+(c.setId==='metal'?' metal':'')}
+const ebayBuy=c=>'https://www.ebay.es/sch/i.html?_nkw='+encodeURIComponent(ebayQuery(c));
+const ebayRow=c=>['eBay',ebayBuy(c),'','Búsqueda por nombre y número: comprueba la carta y el idioma'];
+// Selling: the listing title is copied to the clipboard (80 characters is eBay's limit), cut at whole words
+function ebayTitle(c){const name=String(c.name||'').replace(/\([^)]*\)|\[[^\]]*\]/g,' ').split(' // ')[0];
+  const make=set=>[name,String(c.number||'').split('~')[0],set,c.reverse?'Holo reverse':c.holo?'Holo':'',{pk:'Pokémon',rb:'Riftbound',db:'Dragon Ball Super'}[gameOf(c)],c.lang,c.cond].filter(Boolean).join(' ').replace(/\s+/g,' ').trim();
+  let t=make(c.setName);if(t.length>80)t=make('');
+  if(t.length>80){const cut80=t.slice(0,81),i=cut80.lastIndexOf(' ');t=cut80.slice(0,i>0?i:80).trim()}
+  return t}
+const EBAY_SELL='https://www.ebay.es/sl/prelist/suggest';
+// Owner only (class "own"): menu row of the cart, or row of the card sheet
+function sellLink(c,menu){const tx='Vender en eBay<small>Copia el título para que lo pegues en el anuncio</small>';
+  return '<a class="own esell" data-es="'+esc(c.id)+'" href="'+EBAY_SELL+'" target="_blank" rel="noopener">'+(menu?'<div>'+tx+'</div><span>Vender</span>':'<span>'+tx+'</span><b>Vender</b>')+'</a>'}
 // Stores that sell the card: rows [name, link, price, detail] and the ones that do not have it
 function shopRows(c,p){const L=[],no=[];const lang=LNAME[c.lang]||'en '+String(c.lang).toLowerCase();
   const cmv=p&&(p.avg7>0?p.avg7:p.trend>0?p.trend:0);
@@ -1100,6 +1130,7 @@ function shopRows(c,p){const L=[],no=[];const lang=LNAME[c.lang]||'en '+String(c
   const ct=p&&p.ct,exOk=ct&&'lowEx' in ct&&ct.cond===c.cond,ctv=exOk?(ct.lowEx>0?ct.lowEx:null):ctLow(p),cl=lang+(exOk?', '+(c.cond||'NM'):'');
   if(p&&p.bp)L.push(['CardTrader','https://www.cardtrader.com/cards/'+encodeURIComponent(p.bp),ctv?'desde '+fmt(ctv):'',ctv?'Ofertas '+cl+(exOk?' ('+ct.nEx+(ct.nEx===1?' oferta)':' ofertas)'):''):'Sin ofertas '+cl]);else no.push('CardTrader');
   if(p&&p.tp&&(p.tp.pid||p.tp.eur))L.push(['TCGplayer',p.tp.pid?'https://www.tcgplayer.com/product/'+encodeURIComponent(p.tp.pid):'https://www.tcgplayer.com/search/pokemon/product?productLineName=pokemon&q='+encodeURIComponent(c.name),tpEur(p)?fmt(tpEur(p)):'','Mercado de EE. UU., en €']);else no.push('TCGplayer');
+  L.push(ebayRow(c));
   return{L,no}}
 const MK={trend:'t',avg30:'a30',avg7:'a7',low:'lo'};
 function change(c){const H=viewSeries(c);if(H.length<2)return null;
@@ -1192,7 +1223,7 @@ function renderList(){
   if(!R.length){w.innerHTML='<div class="state">'+(document.documentElement.classList.contains('ro')?'Esta colección todavía no tiene cartas.':'Tu carpeta está vacía. Pulsa “Añadir carta” para empezar.')+'</div>';$('foot').textContent='';return}
   if(!L.length){w.innerHTML='<div class="state">Ninguna carta coincide con “'+esc(q)+'”.</div>';return}
   const shops=(c,p)=>{const {L,no}=shopRows(c,p);
-    return '<details class="shops"><summary title="Listado Ventas: ofertas de esta carta en las tiendas" aria-label="Listado Ventas"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 10.2a1.5 1.5 0 0 0 1.5 1.1h7.9a1.5 1.5 0 0 0 1.5-1.1L20 8H6.2"/><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg></summary><div class="menu">'+L.map((x,i)=>(i===1?'<div class="na other">Otras tiendas, para comparar</div>':'')+'<a'+(i?'':' class="main"')+' href="'+esc(x[1])+'" target="_blank" rel="noopener"><div>'+esc(x[0])+'<small>'+esc(x[3])+'</small></div><span>'+esc(x[2])+'</span></a>').join('')+(no.length?'<div class="na">No está en '+esc(no.join(' ni en '))+'.</div>':'')+'</div></details>'};
+    return '<details class="shops"><summary title="Listado Ventas: ofertas de esta carta en las tiendas" aria-label="Listado Ventas"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 10.2a1.5 1.5 0 0 0 1.5 1.1h7.9a1.5 1.5 0 0 0 1.5-1.1L20 8H6.2"/><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg></summary><div class="menu">'+L.map((x,i)=>(i===1?'<div class="na other">Otras tiendas, para comparar</div>':'')+'<a'+(i?'':' class="main"')+' href="'+esc(x[1])+'" target="_blank" rel="noopener"><div>'+esc(x[0])+'<small>'+esc(x[3])+'</small></div><span>'+esc(x[2]||'Ver')+'</span></a>').join('')+sellLink(c,true)+(no.length?'<div class="na">No está en '+esc(no.join(' ni en '))+'.</div>':'')+'</div></details>'};
   // Buy, quantity and edit: one strip that belongs to the card (styles in app.css)
   const glyph=d=>'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="'+d+'"/></svg>';
   const actsOf=(c,p)=>'<div class="cact">'+shops(c,p)+'<span class="qty"><button class="lnk ico del" data-d="'+esc(c.id)+'" title="'+(c.qty>1?'Quitar una':'Quitar carta')+'" aria-label="'+(c.qty>1?'Quitar una ':'Quitar ')+esc(c.name)+'">'+glyph('M6 12h12')+'</button><button class="lnk ico add" data-p="'+esc(c.id)+'" title="Añadir otra igual" aria-label="Añadir otra '+esc(c.name)+'">'+glyph('M6 12h12M12 6v12')+'</button></span>'+edB(c)+'</div>';
@@ -1391,6 +1422,10 @@ document.addEventListener('click',e=>{const sm=e.target.closest('#listWrap detai
   const vw=document.documentElement.clientWidth,w=Math.min(320,vw-24),x=d.getBoundingClientRect().left;m.style.width=w+'px';m.style.minWidth='0';m.style.left=Math.round(Math.min(Math.max(12,x),vw-12-w)-x)+'px'},true);
 document.addEventListener('click',e=>{if(!e.target.closest('details.shops'))document.querySelectorAll('details.shops[open]').forEach(o=>o.open=false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const o=document.querySelector('details.shops[open]');if(o){o.open=false;o.querySelector('summary').focus()}}});
+// "Vender en eBay": the link opens as usual; only the title is copied on the way
+document.addEventListener('click',e=>{const a=e.target.closest('a.esell'),c=a&&cards.get(a.dataset.es);if(!c)return;
+  const t=ebayTitle(c),bad=()=>toast('Escribe este título en eBay: '+t);
+  try{const w=navigator.clipboard?.writeText(t);if(w)w.then(()=>toast('Título copiado: pégalo en eBay.'),bad);else bad()}catch(err){bad()}});
 let qt;$('q').addEventListener('input',()=>{clearTimeout(qt);qt=setTimeout(render,120)});
 $('sort').onchange=()=>{ls.sort=$('sort').value;saveLs();render()};
 $('grpBtn').setAttribute('aria-pressed',String(!!ls.group));
