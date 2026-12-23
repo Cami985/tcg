@@ -76,6 +76,7 @@ Web **estática, sin paso de compilación**, publicada con **GitHub Pages** desd
 | `vendor/fonts/` | Las tres letras de la web (con sus licencias `OFL-*.txt`), servidas desde aquí y no desde Google. |
 | `robots.txt`, `sitemap.xml`, `app.webmanifest` | Para buscadores y móviles. `app.webmanifest` hace que la web se pueda **instalar** (icono y pantalla completa, sin tiendas); los pasos salen en el menú de la foto → «Instalar en el móvil» (`install()` en `app.js`), solo en móviles y si no está ya instalada. No hay modo sin conexión, a propósito: así nunca se ven precios antiguos. Las colecciones (`/<usuario>`) llevan `noindex` (lo pone `openDb()` en `index.html`) para que no salgan en Google; no las bloquees en `robots.txt`, o Google no podrá leerlo. |
 | `portada.css`, `portada.js`, `img/portada/` | Portada de quien no ha iniciado sesión: fondo de dorsos de carta (también en `entrar.html`) y colección de ejemplo animada. `portada.js` solo se descarga en la portada. Las ilustraciones son recortes de grabados japoneses de dominio público de The Met, los mismos de `arte.json`; los nombres y precios son inventados. |
+| `wrangler.jsonc`, `.assetsignore` | Preparados para mover la web a Cloudflare (ver `PENDIENTE.md`); hoy la publica GitHub Pages. `.assetsignore` es la lista de lo que Cloudflare publica: si añades a la web un tipo de archivo o una carpeta nuevos, inclúyelos ahí. |
 | `scripts/` | Python y Node de las tareas automáticas (ver más abajo). |
 | `supabase/` | SQL de la base de datos y la función del bot de Telegram. |
 | `CLAUDE.md`, `.claude/agents/` | Solo para Claude Code: reparto del trabajo entre modelos (subagentes `lector` y `programador`). Otros agentes, como Codex, pueden ignorarlos; las reglas del proyecto están en este archivo. |
@@ -216,4 +217,4 @@ sin secretos que configurar. Si añades una tabla con datos de usuarios, ponle `
 ## Pendiente
 
 - **Contraseña mínima de 8 caracteres** en Supabase → Authentication → Providers → Email (si no está hecho).
-- **Ideas aprobadas:** ver `PENDIENTE.md` (avisos por email de subidas de precio con Brevo; pasar el código a privado con Cloudflare Pages).
+- **Ideas aprobadas:** ver `PENDIENTE.md` (avisos por email de subidas de precio con Brevo; pasar el código a privado con Cloudflare).
