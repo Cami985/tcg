@@ -35,7 +35,7 @@ Los campos para escribir usan 16 px como mínimo: con menos, el iPhone amplía l
 
 - **Barra de arriba:** emblema para cambiar de juego, logo y foto de perfil.
 - **Barra de abajo:** Inicio, Catálogo, +, Colección y Perfil. En colecciones ajenas solo están Inicio y Colección.
-- **Menú lateral (ordenador, desde 1000 px de ancho):** la barra de abajo pasa a flotar a la izquierda, con los juegos debajo; si la ventana es baja (menos de 640 px) los juegos siguen arriba. En móvil no cambia.
+- **Menú de ordenador (desde 1000 px de ancho):** las mismas secciones de la barra de abajo pasan al centro de la barra de arriba; el logo va a la izquierda, y el juego y la foto, a la derecha. En móvil no cambia.
 - **Juego elegido (Colección):** emblema y nombre bajo el título de arriba y encima de la lista. El valor total también dice de qué juego es.
 - **Buscadores:** a la derecha, una X que borra lo escrito. Solo sale si hay texto.
 - **Filtros (Colección):** cada filtro activo sale bajo el buscador con su X. En el menú, «Quitar filtros» va arriba, siempre a la vista, y el menú nunca queda bajo la barra de abajo.
