@@ -332,8 +332,8 @@ const ART_G=[['','Todo'],['fantasia','Fantasía'],['clasico','Clásicos']];
 let works=null,worksBad=false,worksP=null,artG='';
 function loadArt(){return worksP||(worksP=fetch('arte.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})
   .then(j=>{works=(j.obras||[]).filter(okArt)}).catch(()=>{worksBad=true}).then(schedule))}
-const artImg=(o,attr)=>'<img src="'+esc(o.img)+'" alt="'+esc(o.t+', de '+o.a)+'" width="'+(+o.w)+'" height="'+(+o.h)+'" decoding="async"'+attr+'>';
-const artCard=o=>'<button type="button" class="artcard" data-art="'+works.indexOf(o)+'">'+artImg(o,' loading="lazy"')+'<span class="at">'+esc(o.t)+'</span><span class="aa">'+esc(o.a)+'</span><span class="al">'+esc(o.lic)+'</span></button>';
+const artImg=(o,attr,src=o.img)=>'<img src="'+esc(src)+'" alt="'+esc(o.t+', de '+o.a)+'" width="'+(+o.w)+'" height="'+(+o.h)+'" decoding="async"'+attr+'>';
+const artCard=o=>'<button type="button" class="artcard" data-art="'+works.indexOf(o)+'">'+artImg(o,' loading="lazy"',o.img.replace('img/arte/','img/arte/mini/'))/* card: small copy, the big view keeps the original */+'<span class="at">'+esc(o.t)+'</span><span class="aa">'+esc(o.a)+'</span><span class="al">'+esc(o.lic)+'</span></button>';
 const artIn=$('artIn');
 artIn.innerHTML='<h2 class="vtitle" id="artH">Arte</h2><p class="artintro">Obras de artistas que se pueden compartir: con licencia libre o de dominio público. No son arte oficial de Pokémon, Riftbound ni Dragon Ball.</p>'
   +'<div class="chips" id="artChips" role="group" aria-label="Filtrar obras">'+ART_G.map(([k,t])=>'<button type="button" data-g="'+k+'" aria-pressed="'+!k+'">'+t+'</button>').join('')+'</div><div id="artList"></div>';

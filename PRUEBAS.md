@@ -41,6 +41,7 @@ Con una cuenta de prueba, en móvil y en ordenador:
 - [ ] Guardar lo pagado, un producto sellado y la foto; recargar y comprobar que siguen ahí.
 - [ ] Abrir una colección pública sin cuenta: se ve, no se puede editar, no aparece lo pagado y solo hay Inicio y Colección (tampoco escribiendo `#perfil` o `#catalogo`).
 - [ ] Probar que una colección privada no se abre.
+- [ ] Abrir un alias que no existe: sale el aviso y no “Tu colección”.
 - [ ] Recorrer Inicio, Catálogo, Colección y Perfil en claro y en oscuro.
 
 Prueba solo lo que toque el cambio. En un cambio grande, como el lanzamiento de Cartuka, prueba toda la lista.
