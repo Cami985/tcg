@@ -16,6 +16,7 @@ Lee el que toque antes de cambiar algo, y actualízalo si tu cambio lo deja anti
 | `SEGURIDAD.md` | Quién entra y qué puede tocar |
 | `ESTILO-CODIGO.md` | Cómo se escribe el código |
 | `PRUEBAS.md` | Qué no puede fallar nunca y cómo comprobarlo |
+| `PROGRESS.md` | Qué está hecho, qué falta y qué se deja para más adelante (se actualiza con cada cambio publicado) |
 
 ## Cómo trabajar con la persona dueña de la web
 
