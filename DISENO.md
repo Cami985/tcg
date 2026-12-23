@@ -39,6 +39,7 @@ Los campos para escribir usan 16 px como mínimo: con menos, el iPhone amplía l
 - **Panel inferior:** sube desde abajo para un producto o una carta que te falta. Se cierra con la X o tocando fuera.
 - **Aviso breve:** mensaje corto abajo, con «Deshacer» cuando se puede.
 - **Carta que no tienes:** apagada y con borde discontinuo.
+- **Portada** (sin sesión): dorsos de carta que se mueven despacio bajo un velo del color del fondo y una colección de ejemplo que se llena sola (6 cartas en ordenador, 3 en móvil) con precios inventados. Con «menos animaciones», fija.
 
 ## Logo
 
