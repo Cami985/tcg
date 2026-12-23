@@ -300,3 +300,26 @@ dialog button.sclose{position:absolute;right:12px;top:12px;z-index:2;width:44px;
 
 /* The daily change is shown only in Colección («Variaciones de precio»), not in the home screen */
 #delta{display:none}
+
+/* Cards of the collection: picture, name and actions in one piece. Buy, quantity and edit share a strip at the bottom */
+button,summary,a,label{touch-action:manipulation} /* tapping + or − quickly must not zoom the page on iPhone */
+.tile{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.tile .pic,.grid.small .tile .pic{border:0;border-radius:13px 13px 0 0}.tile .pic:hover{transform:none;box-shadow:none}
+.tile:has(.pic:hover){border-color:color-mix(in srgb,var(--ink) 35%,var(--line))}
+.tile :is(.tn,.meta){padding-inline:10px}.tile .meta{padding-bottom:9px}.grid.small .tile :is(.tn,.meta){padding-inline:8px}
+.tile .acts{display:block;margin-top:auto;border-top:1px solid var(--line)}
+.cact{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr);align-items:stretch;color:var(--ink)}
+.cact .shops{display:block}
+.cact .shops>summary,.cact button.lnk.ico{display:flex;align-items:center;justify-content:center;width:100%;min-width:0;min-height:44px;margin:0;padding:0;border-radius:0;color:var(--mute);transition:color .15s,background .15s}
+.cact .shops>summary::after{display:none}.cact svg{display:block;width:19px;height:19px}
+.cact .qty{display:grid;grid-template-columns:1fr 1fr;margin:6px 0;border-radius:999px;background:color-mix(in srgb,var(--ink) 9%,transparent)}
+.cact .qty button.lnk.ico{min-height:32px;color:var(--ink)}
+.cact .qty button.del{border-radius:999px 0 0 999px}.cact .qty button.add{border-radius:0 999px 999px 0}
+.cact :is(.shops[open]>summary,.shops>summary:hover,button.lnk.ico:hover){color:var(--ink);background:none}
+.cact .qty button.lnk.ico:is(:hover,:active){background:color-mix(in srgb,var(--ink) 14%,transparent)}
+.cact :is(summary,button):focus-visible{outline:2px solid var(--ink);outline-offset:-3px}
+/* The strip is short but each button can be tapped along its whole height */
+.cact .qty button{position:relative}.cact .qty button::before{content:"";position:absolute;inset:-6px 0}
+td.acts .cact{width:176px;margin-inline-start:auto;border:1px solid var(--line);border-radius:999px}
+.ro .cact{grid-template-columns:minmax(0,1fr)}.ro .cact .qty{display:none}.ro td.acts .cact{width:64px}
+@media(max-width:700px){td.acts .cact{margin-inline-start:0}}

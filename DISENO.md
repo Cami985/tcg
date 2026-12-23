@@ -35,6 +35,7 @@ Los campos para escribir usan 16 px como mínimo: con menos, el iPhone amplía l
 - **Barra de abajo:** Inicio, Catálogo, +, Colección y Perfil. El + no aparece en colecciones ajenas.
 - **Tarjetas:** bordes finos y esquinas muy redondeadas.
 - **Botones:** forma de píldora, con 44 px de alto como mínimo para el dedo.
+- **Acciones de cada carta (Colección):** una sola franja al pie de la carta: comprar, − / + juntos y editar. Iconos del color del texto, sin rojo ni verde.
 - **Panel inferior:** sube desde abajo para un producto o una carta que te falta. Se cierra con la X o tocando fuera.
 - **Aviso breve:** mensaje corto abajo, con «Deshacer» cuando se puede.
 - **Carta que no tienes:** apagada y con borde discontinuo.
