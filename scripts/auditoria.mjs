@@ -56,19 +56,24 @@ try {
   if (errores.length === antes) ok.push(`Catálogo correcto: ${SETS.length} expansiones Pokémon y ${RB_SETS.length} de Riftbound.`);
 } catch (e) { errores.push(`No se pudo leer el catálogo (sets.js / cards.js / rb.js): ${e.message}`); }
 
-// Data of the app views: news (written by hand), years and logos, and sealed products (renewed by «Catálogo»).
+// Data of the app views: news and art (written by hand), years and logos, and sealed products (renewed by «Catálogo»).
 try {
   const lee = f => JSON.parse(fs.readFileSync(f, "utf8"));
   const dias = d => Math.floor((Date.now() - Date.parse(d)) / 864e5);
   const antes = errores.length;
-  const n = lee("noticias.json"), c = lee("catalogo.json"), s = lee("sellados.json");
+  const n = lee("noticias.json"), c = lee("catalogo.json"), s = lee("sellados.json"), a = lee("arte.json");
   if (!n.noticias?.length || !n.noticias.every(x => x.t && x.f && /^https:\/\//.test(x.u))) errores.push("`noticias.json`: no hay noticias o alguna está mal formada.");
   if (!Object.keys(c.sets || {}).length) errores.push("`catalogo.json`: está vacío.");
   if (!(s.p?.length > 1000) || !s.p.every(p => Array.isArray(p) && p[0] && p[1])) errores.push("`sellados.json`: faltan productos o alguno está mal formado.");
-  if (errores.length === antes) ok.push(`Datos de la web correctos: ${n.noticias.length} noticias, ${s.p.length} productos sellados.`);
+  if (!a.obras?.length || !a.obras.every(o => o.a && o.lic && /^https:\/\//.test(o.u))) errores.push("`arte.json`: no hay obras o alguna no tiene autor, licencia o enlace.");
+  const idsArte = (a.obras || []).map(o => o.id);
+  if (idsArte.some((id, i) => !id || idsArte.indexOf(id) !== i)) errores.push("`arte.json`: hay obras sin id o con el id repetido.");
+  const sinImagen = (a.obras || []).filter(o => !/^img\/arte\/[a-z0-9-]+\.webp$/.test(o.img) || !fs.existsSync(o.img));
+  if (sinImagen.length) errores.push(`\`arte.json\`: falta la imagen de: ${sinImagen.map(o => o.id).join(", ")}.`);
+  if (errores.length === antes) ok.push(`Datos de la web correctos: ${n.noticias.length} noticias, ${a.obras.length} obras de arte, ${s.p.length} productos sellados.`);
   if (!(dias(n.at) <= 45)) avisos.push(`Las noticias del inicio no se revisan desde el ${n.at}. Pide a tu agente que actualice \`noticias.json\`.`);
   if (!(dias(s.at) <= 21)) { avisos.push(`Los precios de los productos sellados son del ${s.at}.`); accion("catalogo", "📚 Actualizar catálogo"); }
-} catch (e) { errores.push(`No se pudieron leer los datos de la web (noticias, catalogo, sellados): ${e.message}`); }
+} catch (e) { errores.push(`No se pudieron leer los datos de la web (noticias, arte, catalogo, sellados): ${e.message}`); }
 
 // 3. Browser: load the live pages on desktop and mobile.
 const browser = await chromium.launch();
@@ -122,7 +127,7 @@ await revisar("");
 await revisar("", { movil: true });
 await revisar("entrar.html");
 // A public collection: /<user> (change USUARIO if the username changes).
-const VISTAS = { inicio: "#newsTop .lead", catalogo: "#serList *", sellados: "#sealGrid .pcard", perfil: "#pvStats b", coleccion: "#listWrap .pic" };
+const VISTAS = { inicio: "#newsTop .lead", arte: "#artList .artcard", catalogo: "#serList *", sellados: "#sealGrid .pcard", perfil: "#pvStats b", coleccion: "#listWrap .pic" };
 await revisar(process.env.USUARIO || "carles", { esperaUrl: true, vistas: VISTAS });
 await revisar(process.env.USUARIO || "carles", { esperaUrl: true, vistas: VISTAS, movil: true });
 // The «juegos» site (it only shows its login without a session, but it must load cleanly too).

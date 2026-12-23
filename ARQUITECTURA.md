@@ -34,6 +34,7 @@ Si una fuente falla, se conserva el precio anterior.
 | Listas de cartas | `sets.js`, `cards.js`, `rb.js`, `db.js`, `pka.js` (casi siempre las amplía la tarea «Catálogo») |
 | Años y logos de los sets, productos sellados | `catalogo.json` y `sellados.json`; los renueva la tarea «Catálogo» con `scripts/app_datos.py` |
 | Noticias y próximas salidas | `noticias.json`, a mano y con enlace a la fuente |
+| Obras de la sección «Arte» | `arte.json`, a mano y con la licencia comprobada; imágenes en `img/arte/` |
 | Tareas automáticas | `scripts/`, con su horario en `.github/workflows/` |
 | Tablas y permisos | `supabase/*.sql` |
 | Bot | `supabase/functions/telegram-bot/index.ts` |
