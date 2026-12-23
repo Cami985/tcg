@@ -343,6 +343,7 @@ html:has(#viewDlg[open]),html:has(#viewDlg[open]) body{overflow:hidden}
 #viewDlg .vround{flex:none;width:50px;padding:0;display:grid;place-items:center;background:var(--card);color:var(--ink);border:1px solid var(--line)}
 #viewDlg .vpanel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
 #viewDlg .vpanel[hidden],#viewDlg .vpanel [hidden]{display:none}
+#viewDlg.look :is(#vDel,#vEdit,#vHistP,#vInvP){display:none}
 #viewDlg .vpanel h3{margin:0 0 12px;font:600 18px "Space Grotesk",sans-serif;letter-spacing:-.02em;text-transform:none;color:var(--ink)}
 #viewDlg .vnote{margin:10px 0 0;font-size:13px;color:var(--mute)}#viewDlg h3+div>.vnote:first-child,#viewDlg h3+.vnote{margin-top:0}
 #viewDlg .vshops a{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:52px;padding:8px 0;color:var(--ink);text-decoration:none;font-weight:600}
@@ -561,7 +562,7 @@ header.hero{padding-top:max(clamp(24px,4vw,56px),64px)}
   </div></div>
   <ul class="lfacts"><li>Precio de Cardmarket, actualizado cada día</li><li>Más de 75.000 cartas en el catálogo</li><li>Tu colección, pública o privada</li></ul>
 </div></section>
-<div id="appTop" class="apptop"><details class="gpick" id="gamePick"><summary aria-label="Juego: Todo. Cambiar" title="Cambiar de juego"><span class="glogo" id="gIco" aria-hidden="true"></span><span class="gname" id="gName">Todo</span><span class="garr" aria-hidden="true"></span></summary><div class="gmenu" role="menu" aria-label="Colecciones"><p>Colecciones</p><button type="button" role="menuitemradio" data-g="all" aria-checked="false"><span class="glogo" aria-hidden="true"></span><span>Todo<small></small></span></button><button type="button" role="menuitemradio" data-g="pk" aria-checked="false"><span class="glogo" aria-hidden="true"></span><span>Pokémon<small></small></span></button><button type="button" role="menuitemradio" data-g="rb" aria-checked="false"><span class="glogo" aria-hidden="true"></span><span>Riftbound<small></small></span></button><button type="button" role="menuitemradio" data-g="db" aria-checked="false"><span class="glogo" aria-hidden="true"></span><span>Dragon Ball<small></small></span></button></div></details><a class="brand" href="#inicio"><img class="logo-d" src="img/logo-oscuro.svg" alt="Cartuka" height="24"><img class="logo-l" src="img/logo-claro.svg" alt="Cartuka" height="24"></a><details class="umenu" id="userMenu"><summary class="avbtn" id="avBtn" aria-label="Tu cuenta" title="Tu cuenta"><span class="av" id="avTop" aria-hidden="true"></span></summary><div class="gmenu"><p id="umWho">Tu cuenta</p></div></details></div>
+<div id="appTop" class="apptop"><details class="gpick" id="gamePick"><summary aria-label="Juego: Todo. Cambiar" title="Cambiar de juego"><span class="glogo" id="gIco" aria-hidden="true"></span><span class="gname" id="gName">Todo</span><span class="garr" aria-hidden="true"></span></summary><div class="gmenu" role="menu" aria-label="Colecciones"><p>Colecciones</p><button type="button" role="menuitemradio" data-g="all" aria-checked="false"><span class="glogo" aria-hidden="true"></span><span>Todo<small></small></span></button><button type="button" role="menuitemradio" data-g="pk" aria-checked="false"><span class="glogo" aria-hidden="true"></span><span>Pokémon<small></small></span></button><button type="button" role="menuitemradio" data-g="rb" aria-checked="false"><span class="glogo" aria-hidden="true"></span><span>Riftbound<small></small></span></button><button type="button" role="menuitemradio" data-g="db" aria-checked="false"><span class="glogo" aria-hidden="true"></span><span>Dragon Ball<small></small></span></button></div></details><a class="brand" href="#inicio"><img class="logo-d" src="img/logo-oscuro.svg" alt="Cartuka" height="24"><img class="logo-l" src="img/logo-claro.svg" alt="Cartuka" height="24"></a><div class="topr"><button type="button" class="avbtn own" id="topFind" aria-label="Buscar cartas en el catálogo" title="Buscar cartas"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button><details class="umenu" id="userMenu"><summary class="avbtn" id="avBtn" aria-label="Tu cuenta" title="Tu cuenta"><span class="av" id="avTop" aria-hidden="true"></span></summary><div class="gmenu"><p id="umWho">Tu cuenta</p></div></details></div></div>
 <h1 class="sr">Cartuka</h1>
 <nav class="band homenav" data-screen="inicio arte" aria-label="Inicio"><div class="in"><a href="#inicio" aria-current="page">Noticias</a><a href="#arte">Arte</a></div></nav>
 
@@ -644,6 +645,7 @@ header.hero{padding-top:max(clamp(24px,4vw,56px),64px)}
     <h2>Qué hay que saber</h2>
     <ul>
       <li>Toca una carta para abrir su ficha, con sus precios por tienda, el historial y un precio orientativo por estado.</li>
+      <li>Para consultar una carta que no tienes, toca la lupa de arriba: verás su imagen, su precio y dónde comprarla, sin añadirla a tu colección.</li>
       <li>El carrito (“Listado Ventas”) abre un menú con las tiendas que venden la carta: primero Cardmarket y, para comparar, CardTrader y TCGplayer. También hay un enlace que busca la carta en eBay, sin precio. En tus cartas, “Vender en eBay” copia un título para el anuncio y abre la página de vender.</li>
       <li>Es el precio guía de Cardmarket por carta: no distingue idioma ni estado. Una carta en español o en estado “Played” suele venderse por menos.</li>
       <li><b>Solo cuenta Cardmarket.</b> Si una carta no tiene precio allí, sale como “Sin precio en Cardmarket” y no suma en el total, aunque otra tienda sí la venda.</li>
@@ -688,17 +690,18 @@ header.hero{padding-top:max(clamp(24px,4vw,56px),64px)}
   <div class="vbar"><div class="vbt" aria-hidden="true"><b id="vbName"></b><span id="vbPrice"></span></div>
   <button type="button" class="vclose" aria-label="Cerrar" autofocus><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="vscroll"><div class="vsheet">
-  <div class="vamb" id="vAmb" aria-hidden="true" hidden><img id="vAmbImg" alt=""></div>
+  <div class="vamb" id="vAmb" aria-hidden="true" hidden><img id="vAmbImg" alt="" referrerpolicy="no-referrer"></div>
   <div class="vmain">
     <header class="vhead"><h2 id="vName"></h2><p id="vSet"></p></header>
-    <div class="vcard" id="vCard" role="button" tabindex="0" aria-label="Ver la carta en grande"><img id="vImg" alt="" draggable="false"><div class="vph" id="vPh" hidden></div><div class="vglare" aria-hidden="true"></div></div>
+    <div class="vcard" id="vCard" role="button" tabindex="0" aria-label="Ver la carta en grande"><img id="vImg" alt="" draggable="false" referrerpolicy="no-referrer"><div class="vph" id="vPh" hidden></div><div class="vglare" aria-hidden="true"></div></div>
     <div class="vpills" id="vPills"></div>
     <div class="vmoney"><div class="vprice" id="vPrice"></div><div class="vsrc" id="vSrc"></div><div class="vchg" id="vChg"></div><div class="vtot" id="vTot"></div></div>
     <div class="vacts own"><button type="button" class="vadd" id="vAdd"></button><button type="button" class="vround" id="vDel"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 12h12"/></svg></button><button type="button" class="vround" id="vEdit" aria-label="Editar" title="Editar"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button></div>
   </div>
   <div class="vside">
     <section class="vpanel"><h3>Precios en tiendas</h3><div id="vShops"></div></section>
-    <section class="vpanel"><h3>Historial del precio</h3><div id="vHist"><div class="vhtop"><b id="vHv"></b><span id="vHd"></span></div>
+    <section class="vpanel" id="vInfoP" hidden><h3>Sobre la carta</h3><div class="vfigs" id="vInfo"></div></section>
+    <section class="vpanel" id="vHistP"><h3>Historial del precio</h3><div id="vHist"><div class="vhtop"><b id="vHv"></b><span id="vHd"></span></div>
       <div class="vper" id="vPer" role="group" aria-label="Periodo"><button type="button" data-d="7">7 d</button><button type="button" data-d="31">1 mes</button><button type="button" data-d="92">3 meses</button><button type="button" data-d="0">Todo</button></div>
       <div class="vchart" id="vChart"><svg role="img"></svg></div></div><p class="vnote" id="vHno" hidden>El historial aparecerá tras dos actualizaciones de precios.</p></section>
     <section class="vpanel own" id="vInvP" hidden><h3>Tu inversión</h3><form id="vPaidF" novalidate><label for="vPaid">Pagaste por cada una</label><div class="vpaid"><div class="vin"><input id="vPaid" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00"><span aria-hidden="true">€</span></div><button id="vSave" disabled>Guardar</button></div><p class="verr" id="vPaidE" role="alert"></p></form><div class="vfigs" id="vInv"></div><p class="vnote">Solo lo ves tú.</p></section>
@@ -887,21 +890,26 @@ $('fSet').addEventListener('keydown',e=>{if(!$('sugg').classList.contains('on'))
   else if(e.key==='Enter'&&sAct>=0){e.preventDefault();pickSet(sAct)}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();hideSugg()}});
 $('sugg').addEventListener('mousedown',e=>e.preventDefault());
 $('sugg').addEventListener('click',e=>{const d=e.target.closest('[data-i]');if(d)pickSet(+d.dataset.i)});
+const nzero=t=>fold(t).replace(/^([a-z]*)0*(\d)/,'$1$2');
 let CIDX=null,nAct=-1,nHits=[];
 // The 30th anniversary promos are filed under MEP Black Star Promos: list them with the 30th sets too.
 const SLANG={'151c':'Chino'};// sets printed in one language only
 const SEXTRA={'30th':['mep'],'30th-c':['mep']};
 const SALIAS={'151c':'china chino chinese 151c',mep:'promo primer compañero first partner 30 aniversario 30th',svp:'promo',swshp:'promo',smp:'promo',xyp:'promo',bwp:'promo'};
 function cardIdx(){if(CIDX)return CIDX;CIDX=[];const C=typeof CARDS==='object'&&CARDS?CARDS:{};
-  for(const st of SETS_){const L=C[st[0]];if(!Array.isArray(L))continue;const PR=(typeof PRINTED==='object'&&PRINTED&&PRINTED[st[0]])||{},sk=fold(st[1]+' '+(st[2]||'')+' '+st[0]+' '+(SALIAS[st[0]]||'')).replace(/[’']/g,'');for(const r of L){const pp=PR[String(r[0])];CIDX.push({st,g:setGameOf(st),n:String(r[0]),es:String(r[1]),en:r[2]?String(r[2]):'',k:fold(r[1]+' '+(r[2]||'')+(pp?' '+pp[0]:'')),sk,p:pp?String(pp[0]):'',cm:pp&&pp[1]?pp[1]:''})}}
+  for(const st of SETS_){const L=C[st[0]];if(!Array.isArray(L))continue;const PR=(typeof PRINTED==='object'&&PRINTED&&PRINTED[st[0]])||{},sk=fold(st[1]+' '+(st[2]||'')+' '+st[0]+' '+(SALIAS[st[0]]||'')).replace(/[’']/g,'');for(const r of L){const pp=PR[String(r[0])];CIDX.push({st,g:setGameOf(st),n:String(r[0]),es:String(r[1]),en:r[2]?String(r[2]):'',k:fold(r[1]+' '+(r[2]||'')+(pp?' '+pp[0]:'')),sk,nz:nzero(r[0]),p:pp?String(pp[0]):'',cm:pp&&pp[1]?pp[1]:''})}}
   return CIDX}
 const numOf=(x)=>x.p?x.p:/^\d+$/.test(x.n)&&!/promo/i.test(x.st[1]+' '+(x.st[2]||''))&&x.st[4]?x.n.padStart(String(x.st[4]).length,'0')+'/'+x.st[4]:x.n;
-function showNSugg(){const raw=fold($('fName').value.trim()).replace(/[’']/g,'').replace(/\s*\/\s*/g,'/');const q=raw.split(/\s+/).filter(Boolean);
+// Cards of the current game that match what was typed (name, set and number, in any order), best first; null if it is too short
+function findCards(t){const raw=fold(t.trim()).replace(/[’']/g,'').replace(/\s*\/\s*/g,'/');const q=raw.split(/\s+/).filter(Boolean);
   const words=q.filter(w=>!/^#?\d+(\/\d+)?$/.test(w)),nums=q.filter(w=>/^#?\d+(\/\d+)?$/.test(w)).map(w=>{const m=w.replace('#','').split('/');return{n:m[0].replace(/^0+/,'')||'0',tot:m[1]?+m[1]:0}});
-  if(!q.length||(!nums.length&&raw.length<2)){hideNSugg();return}
-  const z=t=>t.replace(/^0+/,'')||'0',nz=t=>fold(t).replace(/^([a-z]*)0*(\d)/,'$1$2');
+  if(!q.length||(!nums.length&&raw.length<2))return null;
+  const z=t=>t.replace(/^0+/,'')||'0';
   const numHit=(x,o)=>{const pn=x.p?x.p.split('/'):null;if(pn&&z(pn[0])===o.n&&(!o.tot||+pn[1]===o.tot))return true;return o.tot?(/^\d+$/.test(x.n)&&z(x.n)===o.n&&+x.st[4]===o.tot):(z(x.n)===o.n||z(x.n.replace(/^\D+/,''))===o.n&&/^\D+\d+$/.test(x.n))};
-  nHits=cardIdx().filter(x=>(GAME()==='all'||x.g===GAME())&&words.every(w=>x.k.split(/[\s\-.']+/).some(t=>t.startsWith(w))||x.k.includes(w)||nz(x.n)===nz(w)||x.sk.split(/[\s\-.'()]+/).some(t=>t.startsWith(w)))&&nums.every(o=>numHit(x,o)));const sq=fold(words.join(' ')),rk=x=>fold(x.es).startsWith(sq)||fold(x.en).startsWith(sq)?0:words.some(w=>x.k.includes(w))?1:2;nHits=nHits.map((x,i)=>[words.length?rk(x):0,i,x]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(a=>a[2]).slice(0,60);nAct=-1;
+  const G=GAME(),W=words.map(w=>[w,nzero(w)]);
+  const L=cardIdx().filter(x=>(G==='all'||x.g===G)&&W.every(([w,n])=>x.k.includes(w)||x.nz===n||x.sk.includes(w)&&x.sk.split(/[\s\-.'()]+/).some(t=>t.startsWith(w)))&&nums.every(o=>numHit(x,o)));const sq=fold(words.join(' ')),rk=x=>fold(x.es).startsWith(sq)||fold(x.en).startsWith(sq)?0:words.some(w=>x.k.includes(w))?1:2;return L.map((x,i)=>[words.length?rk(x):0,i,x]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(a=>a[2])}
+function showNSugg(){const L=findCards($('fName').value);if(!L){hideNSugg();return}
+  nHits=L.slice(0,60);nAct=-1;
   $('nsugg').innerHTML=nHits.length?nHits.map((x,i)=>'<div role="option" id="no'+i+'" aria-selected="false" data-i="'+i+'">'+nm(x.es)+(x.en&&fold(x.en).replace(/[^a-z0-9]/g,'')!==fold(x.es).replace(/[^a-z0-9]/g,'')?' <span class="meta">('+esc(x.en)+')</span>':'')+'<small>'+esc(x.st[1]+' · '+numOf(x)+' · '+x.st[3])+'</small></div>').join('')+(nHits.length===60?'<div class="none">Hay más: añade el número o más palabras para afinar.</div>':''):'<div class="none">No encuentro esa carta en la lista. Prueba con su número o con el nombre en inglés.</div>';
   $('nsugg').classList.add('on');$('fName').setAttribute('aria-expanded','true');$('fName').removeAttribute('aria-activedescendant')}
 function hideNSugg(){$('nsugg').classList.remove('on');$('fName').setAttribute('aria-expanded','false');$('fName').removeAttribute('aria-activedescendant')}
@@ -947,7 +955,7 @@ if(ls.metric==='tp'||ls.metric==='lang'){ls.metric='avg7';saveLs()}
 $('metric').value=ls.metric||'avg7';if(ls.langF)$('langF').innerHTML+='<option selected>'+esc(ls.langF)+'</option>';$('sort').value=ls.sort||'val';
 // Price of a card: the one the automatic task wrote, or the provisional one the page fetched from TCGdex when the
 // card was saved (card.quick), whichever is newer. The task later adds CardTrader, TCGplayer and the picture in its language.
-const priceOf=c=>{const p=c?prices.get(c.id):undefined,q=c&&c.quick;if(q&&(!p||String(q.at||'')>String(p.at||'')))return {...q,ok:!!(q.trend||q.avg7||q.avg30||q.avg),quick:true};return p};
+const priceOf=c=>{if(c&&c.look)return c.p;const p=c?prices.get(c.id):undefined,q=c&&c.quick;if(q&&(!p||String(q.at||'')>String(p.at||'')))return {...q,ok:!!(q.trend||q.avg7||q.avg30||q.avg),quick:true};return p};
 // Pictures only from the two places the page uses: TCGdex and our own Supabase storage
 const IMG_OK=['https://assets.tcgdex.net/',CFG.url+'/storage/v1/object/public/img/'];
 const imgOf=p=>p&&typeof p.img==='string'&&IMG_OK.some(b=>p.img.startsWith(b))?p.img:null;
@@ -1011,7 +1019,35 @@ function condHtml(c,p,x){const link='<p class="vnote"><a class="vlink" href="'+e
       return '<li'+(mine?' class="mine"':'')+'><i style="background:'+col+'" aria-hidden="true"></i><span>'+name+(mine?'<em>la tuya</em>':'')+'<small>'+esc(k==='NM'?nmSrc:val?'estimado':'Sin datos')+'</small></span>'+(val?'<b>'+esc(val)+'</b>':'<b class="none">—</b>')+'</li>'}).join('')+'</ul>'
     +(p&&p.low>0?'<p class="vlow"><span>La más barata en Cardmarket, en cualquier estado</span><b>'+esc(fmt(p.low))+'</b></p>':'')
     +'<p class="vnote">Cardmarket no publica precios por estado. Near Mint usa su precio general; los demás son estimaciones nuestras y en cada carta pueden variar bastante, sobre todo en las antiguas.</p>'+link}
+// ---- a card of the catalogue that is only being looked at: nothing is saved ----
+// It goes through the same sheet as the owned ones, as a card with look:true and its price in p (undefined while it loads).
+// Price and picture: TCGdex, live, for Pokémon; vendor/consulta/<set>.json (scripts/consulta.py, every week) for the rest.
+let look=null;
+const sheetCard=id=>look&&look.id===id?look:cards.get(id);
+const CT_IMG='https://www.cardtrader.com/uploads/blueprints/image/',packs=new Map(),noDex=s=>s[0]==='metal'||s[0]==='151c'||isPa({setId:s[0]});
+const packOf=id=>{let e=packs.get(id);if(!e){e=fetch('vendor/consulta/'+encodeURIComponent(id)+'.json?v='+Math.floor(Date.now()/864e5)).then(r=>{if(r.status===404)return{};if(!r.ok)throw new Error(r.status);return r.json()});e.catch(()=>packs.delete(id));packs.set(id,e)}return e};
+const packImg=r=>r&&r[5]&&r[6]?CT_IMG+r[5]+'/show_'+encodeURIComponent(r[6]):null;
+// Picture of a catalogue card that TCGdex does not have, or null
+const setPic=async(id,num)=>{const st=setById.get(id);return st&&(noDex(st)||setGameOf(st)!=='pk')?packImg(((await packOf(id)).c||{})[num]):null};
+// The card in TCGdex, in the first of these languages that has it; null if it is in none
+async function dexCard(tid,langs){let hit=null;for(const l of langs){const r=await fetch('https://api.tcgdex.net/v2/'+l+'/cards/'+encodeURIComponent(tid));if(r.status===404)continue;if(!r.ok)throw new Error(r.status);const d=await r.json();if(d.image)return hit?{...hit,image:d.image}:d;hit=hit||d}return hit}
+async function lookUp(st,num,lang){const pk=setGameOf(st)==='pk',pr=typeof PRINTED==='object'&&PRINTED&&PRINTED[st[0]]&&PRINTED[st[0]][num],dex=pk&&!noDex(st),pack=!dex||!!(pr&&pr[1]);let bad=0;
+  const [F,D]=await Promise.all([pack?packOf(st[0]).catch(()=>{bad++}):null,dex?dexCard(st[0]+'-'+num,[...new Set([VLANG[lang]||'en','en'])]).catch(()=>{bad++}):null]);
+  const r=F&&F.c&&F.c[num]||[],V=(D&&D.variants_detailed||[]),cm=D&&(D.pricing&&D.pricing.cardmarket||(V.find(x=>x.pricing&&x.pricing.cardmarket)||{pricing:{}}).pricing.cardmarket)||{},n=k=>cm[k]>0?cm[k]:null;
+  const own=r[0]>0||r[1]>0||r[2]>0||r[3]>0,p=own?{avg7:r[0],trend:r[1],avg30:r[2],low:r[3],foil:!!r[7],at:F.at}:{avg7:n('avg7'),trend:n('trend'),avg30:n('avg30'),avg:n('avg'),low:n('low'),at:String(cm.updated||'').slice(0,10),live:true};
+  if(!own&&D&&D.variants&&D.variants.reverse&&D.variants.normal)p.rev=n('avg7-holo')||n('trend-holo');
+  p.ok=!!(p.trend>0||p.avg7>0||p.avg30>0||p.avg>0);if(!p.ok&&p.low>0){p.trend=p.low;p.lowOnly=p.ok=true}
+  p.pid=r[4]||pr&&pr[1]||cm.idProduct||null;p.bp=r[5]||(V.map(x=>x.thirdParty&&x.thirdParty.cardtrader).find(Boolean))||null;p.err=!p.ok&&bad>0;
+  return{p,img:D&&D.image?D.image+'/high.webp':packImg(r),D}}
+async function openLook(id,num){const x=cardIdx().find(x=>x.st[0]===id&&x.n===num);if(!x)return;const st=x.st;
+  const c=look={look:true,id:'look:'+id+'|'+num,num,game:x.g,name:x.es,en:x.g==='pk'?x.en:'',rar:x.g==='pk'?'':x.en,setId:id,setName:st[1],number:numOf(x).split('~')[0],lang:SLANG[id]||st[6]||ls.lang||'Español',cond:'',qty:1,cmId:x.cm||null,p:undefined};
+  openView(c);let r;try{r=await lookUp(st,num,c.lang)}catch(e){console.warn(e);r={p:{ok:false,err:true}}}
+  c.p=r.p;c.D=r.D;if(look!==c||!$('viewDlg').open)return;fillView();
+  if(r.img){const i=new Image();i.referrerPolicy='no-referrer';i.onload=()=>{if(look===c&&$('viewDlg').open)viewImg(i.src)};i.src=r.img}}
+function lookInfo(c){const D=c.D||{},st=setById.get(c.setId),R=[['Set',c.setName],['Número',c.number],['Nombre en inglés',c.en&&fold(c.en)!==fold(c.name)?c.en:''],['Rareza',D.rarity&&!/^(none|ninguna)$/i.test(D.rarity)?D.rarity:c.rar],['Año',st&&window.TCGapp&&TCGapp.yearOf?TCGapp.yearOf(st[0]):''],['Tipo',Array.isArray(D.types)?D.types.join(', '):''],['PS',D.hp],['Ilustración',D.illustrator]].filter(r=>r[1]);
+  return R.map(r=>'<div><span>'+r[0]+'</span><b>'+esc(r[1])+'</b></div>').join('')}
 function openView(c){const v=$('viewDlg'),p=priceOf(c),img=$('vImg');
+  if(!c.look)look=null;v.classList.toggle('look',!!c.look);
   v.dataset.c=c.id;v._hi=false;v._im=undefined;img.removeAttribute('src');$('vAmbImg').removeAttribute('src');
   $('vPaid').value='';$('vPaid').dataset.saved='';$('vPaidE').textContent='';vZoom(false);
   if(!v.open){v.appendChild($('toast'));v.showModal()}// a modal dialog covers the page: the toast has to live inside it
@@ -1020,32 +1056,36 @@ function openView(c){const v=$('viewDlg'),p=priceOf(c),img=$('vImg');
   if(tid&&!/^ct\d/.test(tid)&&c.game!=='rb'&&c.game!=='db'){const want=c.id;(async()=>{for(const l of [...new Set([VLANG[c.lang]||'en','en'])]){try{const r=await fetch('https://api.tcgdex.net/v2/'+l+'/cards/'+encodeURIComponent(tid));if(!r.ok)continue;const d=await r.json();
     if(d.image&&v.open&&v.dataset.c===want){const hi=new Image();hi.onload=()=>{if(v.open&&v.dataset.c===want){v._hi=true;viewImg(hi.src)}};hi.src=d.image+'/high.webp'}return}catch(e){}}})()}
   vSwing()}
-function fillView(){const v=$('viewDlg'),c=cards.get(v.dataset.c);if(!c)return;
+function fillView(){const v=$('viewDlg'),c=sheetCard(v.dataset.c);if(!c)return;
   const p=priceOf(c),x=pick(c),m=$('metric').value,q=+c.qty||1,st=setById.get(c.setId),im=imgOf(p);
-  if(!v._hi&&im!==v._im){v._im=im;viewImg(im)}
+  if(!c.look&&!v._hi&&im!==v._im||c.look&&v._im===undefined){v._im=im;viewImg(im)}
   $('vPh').textContent=c.name;$('vImg').alt=c.name;
   setH($('vName'),esc(c.name)+(c.number?' <span class="vnum">'+esc(c.number)+'</span>':''));
   $('vSet').textContent=[c.setName||(st&&st[1])||'Set sin indicar',st&&(window.TCGapp&&TCGapp.serieEs?TCGapp.serieEs(st[3]):st[3])].filter(Boolean).join(' · ');
   const cond=CONDS.find(k=>k[0]===c.cond);
-  setH($('vPills'),[c.lang?flagOf(c.lang)+esc(c.lang):'',esc(cond?cond[1]:c.cond||''),esc(finTag(c).replace(' · ','')),esc(spTag(c).replace(' · ',''))].filter(Boolean).map(t=>'<span class="pill">'+t+'</span>').join(''));
-  const noPrice=p?'Sin precio en Cardmarket':'Sin precio todavía';
+  setH($('vPills'),c.look?'<span class="pill">No está en tu colección</span>':[c.lang?flagOf(c.lang)+esc(c.lang):'',esc(cond?cond[1]:c.cond||''),esc(finTag(c).replace(' · ','')),esc(spTag(c).replace(' · ',''))].filter(Boolean).map(t=>'<span class="pill">'+t+'</span>').join(''));
+  const noPrice=c.look?(!p?'Buscando el precio…':p.err?'No se pudo consultar el precio':'Sin precio en Cardmarket'):p?'Sin precio en Cardmarket':'Sin precio todavía';
   $('vPrice').textContent=x?fmt(x.v):noPrice;$('vPrice').classList.toggle('none',!x);
-  $('vSrc').textContent=x?(x.s==='cm'?'Cardmarket · '+(MLBL[m]||''):'Precio estimado'):p&&(ctLow(p)||tpEur(p))?'Mira otras tiendas más abajo':'';$('vSrc').classList.toggle('hint',!x);
+  $('vSrc').textContent=x?(p.lowOnly&&c.look?'Cardmarket · precio desde':x.s==='cm'?'Cardmarket · '+(MLBL[m]||''):'Precio estimado'):p&&(ctLow(p)||tpEur(p))?'Mira otras tiendas más abajo':'';$('vSrc').classList.toggle('hint',!x);
   $('vbName').textContent=c.name;$('vbPrice').textContent=x?fmt(x.v):noPrice;
   const ch=change(c),moved=ch&&Math.abs(ch.u)>0.004;
   setH($('vChg'),moved?'<span class="'+toneOf(ch.u)+'">'+(ch.u>0?'▲ ':'▼ ')+esc(signed(ch.u,ch.pct))+'</span> desde el '+esc(dayLbl(ch.from)):'');
   $('vTot').textContent=q>1?q+' copias'+(x?' · total '+fmt(x.v*q):''):'';
-  $('vAdd').textContent='+ Añadir otra · tienes '+q;const del=q>1?'Quitar una':'Quitar carta';$('vDel').title=del;$('vDel').setAttribute('aria-label',del);
+  $('vAdd').textContent=c.look?'+ Añadir a mi colección':'+ Añadir otra · tienes '+q;const del=q>1?'Quitar una':'Quitar carta';$('vDel').title=del;$('vDel').setAttribute('aria-label',del);
   // Shops
   let h='';
   if(p){const {L,no}=shopRows(c,p);
-    h='<div class="vshops">'+L.map((r,i)=>(i===1?'<p class="vother">Otras tiendas, para comparar</p>':'')+'<a'+(i?'':' class="main"')+' href="'+esc(r[1])+'" target="_blank" rel="noopener"><span>'+esc(r[0])+'<small>'+esc(r[3])+'</small></span><b>'+esc(r[2]||'Ver')+'</b></a>').join('')+sellLink(c)+'</div>';
-    if(p.ok&&!p.lowOnly&&!(p.src&&p.src.est)){const F=[['Tendencia',p.trend],['Media 7 días',p.avg7],['Media 30 días',p.avg30],['Desde',p.low]].filter(f=>f[1]>0);
+    h='<div class="vshops">'+L.map((r,i)=>(i===1?'<p class="vother">Otras tiendas, para comparar</p>':'')+'<a'+(i?'':' class="main"')+' href="'+esc(r[1])+'" target="_blank" rel="noopener"><span>'+esc(r[0])+'<small>'+esc(r[3])+'</small></span><b>'+esc(r[2]||'Ver')+'</b></a>').join('')+(c.look?'':sellLink(c))+'</div>';
+    if(p.ok&&!p.lowOnly&&!(p.src&&p.src.est)){const F=[['Tendencia',p.trend],['Media 7 días',p.avg7],['Media 30 días',p.avg30],['Desde',p.low],['Holo reverse',p.rev]].filter(f=>f[1]>0);
       if(F.length)h+='<p class="vnote">En Cardmarket</p><div class="vfigs" style="margin-top:6px">'+F.map(f=>'<div><span>'+f[0]+'</span><b>'+esc(fmt(f[1]))+'</b></div>').join('')+'</div>'}
-    if(no.length)h+='<p class="vnote">No está en '+esc(no.join(' ni en '))+'.</p>'}
+    if(c.look){if(p.err)h+='<p class="vnote">No hemos podido leer su precio. Comprueba la conexión y vuelve a abrir la carta.</p>';
+      else if(p.ok)h+='<p class="vnote">'+(p.foil?'Es el precio de la versión foil (brillante). ':'')+(p.at?'Precios del '+esc(dayLbl(p.at))+(p.live?'.':'; se renuevan cada semana.'):'')+' No distinguen idioma ni estado.</p>'}
+    else if(no.length)h+='<p class="vnote">No está en '+esc(no.join(' ni en '))+'.</p>'}
+  else if(c.look)h='<p class="vnote">Buscando el precio…</p>';
   else{const r=ebayRow(c);h='<p class="vnote">Los precios llegarán en menos de una hora.</p><div class="vshops"><a href="'+esc(r[1])+'" target="_blank" rel="noopener"><span>'+esc(r[0])+'<small>'+esc(r[3])+'</small></span><b>Ver</b></a>'+sellLink(c)+'</div>'}
   setH($('vShops'),h);
   setH($('vCond'),p?condHtml(c,p,x):'<p class="vnote">Se calculará cuando llegue su precio.</p>');
+  $('vInfoP').hidden=!c.look;setH($('vInfo'),c.look?lookInfo(c):'');
   fillPaid(c,x,q);drawView()}
 // What the owner paid (private table "compras"; paid is null when it is not available)
 function fillPaid(c,x,q){const box=$('vInvP');box.hidden=!paid;if(!paid)return;
@@ -1081,7 +1121,7 @@ const cmPt=h=>!h.k||h.k==='cm';
 function viewSeries(c,field){const p=priceOf(c),H=(p&&Array.isArray(p.hist)?p.hist:[]).filter(h=>h&&/^\d{4}-\d\d-\d\d$/.test(h.d)).sort((a,b)=>a.d.localeCompare(b.d)),last=H[H.length-1];
   if(!last||!cmPt(last)||!pick(c))return[];const k=field||MK[$('metric').value],f=last[k]>0?k:'t';
   return H.filter(h=>cmPt(h)&&h[f]>0).map(h=>({d:h.d,v:+h[f]}))}
-function drawView(){const v=$('viewDlg');if(!v.open)return;const c=cards.get(v.dataset.c);if(!c)return;
+function drawView(){const v=$('viewDlg');if(!v.open||v.classList.contains('look'))return;const c=cards.get(v.dataset.c);if(!c)return;
   const all=viewSeries(c);$('vHist').hidden=all.length<2;$('vHno').hidden=all.length>=2;const svg=$('vChart').firstElementChild;
   if(all.length<2){vPts=[];svg.innerHTML='';return}
   const since=d=>{if(!d)return all;const from=new Date(Date.now()-d*864e5).toISOString().slice(0,10);return all.filter(h=>h.d>=from)};
@@ -1116,7 +1156,7 @@ $('vChart').addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')vTipO
 $('vPer').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(b){vPer=+b.dataset.d;drawView()}});
 new ResizeObserver(drawView).observe($('vChart'));
 // Actions
-$('vAdd').onclick=()=>{const c=cards.get($('viewDlg').dataset.c);if(c)changeQty(c,true)};
+$('vAdd').onclick=()=>{if($('viewDlg').classList.contains('look')){const c=look;$('viewDlg').close();if(!db)toast('No se puede guardar: sin conexión con el almacenamiento.');else openDlg(null,{setId:c.setId,num:c.num});return}const c=cards.get($('viewDlg').dataset.c);if(c)changeQty(c,true)};
 $('vDel').onclick=()=>{const c=cards.get($('viewDlg').dataset.c);if(c)changeQty(c,false)};
 $('vEdit').onclick=()=>{const c=cards.get($('viewDlg').dataset.c);if(!c)return;$('viewDlg').close();openDlg(c)};
 // Zoom: just the card, big. Closing: the X, Escape or a tap on the dark layer around the sheet.
@@ -1184,11 +1224,11 @@ function sellLink(c,menu){const tx='Vender en eBay<small>Copia el título para q
 // Stores that sell the card: rows [name, link, price, detail] and the ones that do not have it
 function shopRows(c,p){const L=[],no=[];const lang=LNAME[c.lang]||'en '+String(c.lang).toLowerCase();
   const cmv=p&&(p.avg7>0?p.avg7:p.trend>0?p.trend:0);
-  L.push(['Cardmarket',linkOf(c,p),cmv?fmt(cmv):'',cmv?(p.avg7>0?'Media de los últimos 7 días':'Precio tendencia')+(p.cmAprox?' · versión normal':''):p?'Sin precio en Cardmarket':'Precio pendiente']);
+  L.push(['Cardmarket',linkOf(c,p),cmv?fmt(cmv):'',cmv?(p.avg7>0?'Media de los últimos 7 días':'Precio tendencia')+(p.cmAprox?' · versión normal':''):p&&!p.err?'Sin precio en Cardmarket':c.look?'Ver ofertas':'Precio pendiente']);
   // CardTrader: offers from (cheapest) in the card's language and exactly its condition (once the automatic task has
   // looked it up for this condition; until then, the previous figure: its condition or better).
   const ct=p&&p.ct,exOk=ct&&'lowEx' in ct&&ct.cond===c.cond,ctv=exOk?(ct.lowEx>0?ct.lowEx:null):ctLow(p),cl=lang+(exOk?', '+(c.cond||'NM'):'');
-  if(p&&p.bp)L.push(['CardTrader','https://www.cardtrader.com/cards/'+encodeURIComponent(p.bp),ctv?'desde '+fmt(ctv):'',ctv?'Ofertas '+cl+(exOk?' ('+ct.nEx+(ct.nEx===1?' oferta)':' ofertas)'):''):'Sin ofertas '+cl]);else no.push('CardTrader');
+  if(p&&p.bp)L.push(['CardTrader','https://www.cardtrader.com/cards/'+encodeURIComponent(p.bp),ctv?'desde '+fmt(ctv):'',c.look?'Ver ofertas por idioma y estado':ctv?'Ofertas '+cl+(exOk?' ('+ct.nEx+(ct.nEx===1?' oferta)':' ofertas)'):''):'Sin ofertas '+cl]);else no.push('CardTrader');
   if(p&&p.tp&&(p.tp.pid||p.tp.eur))L.push(['TCGplayer',p.tp.pid?'https://www.tcgplayer.com/product/'+encodeURIComponent(p.tp.pid):'https://www.tcgplayer.com/search/pokemon/product?productLineName=pokemon&q='+encodeURIComponent(c.name),tpEur(p)?fmt(tpEur(p)):'','Mercado de EE. UU., en €']);else no.push('TCGplayer');
   L.push(ebayRow(c));
   return{L,no}}
@@ -1255,7 +1295,7 @@ function gameTitles(){const G=GAME(),all=G==='all',em='<span class="glogo" aria-
   patch($('mineG'),em+'<span>'+(all?'Todos los juegos':GAMES[G])+'</span>');
   patch($('cardsH'),all?(SEEN?'Cartas de @'+esc(SEEN):'Todas mis cartas'):em+'<span>Cartas de '+GAMES[G]+'</span>')}
 function renderList(){
-  {const v=$('viewDlg');if(v.open){if(cards.has(v.dataset.c))fillView();else v.close()}}
+  {const v=$('viewDlg');if(v.open){if(sheetCard(v.dataset.c))fillView();else v.close()}}
   gameCounts();langOpts();buildFilt();
   const R=rows(),m=$('metric').value;
   gameTitles();
@@ -1291,7 +1331,7 @@ function renderList(){
   if(notFound)return;
   if(!R.length&&$('langF').value){w.innerHTML='<div class="state">No tienes cartas en '+esc($('langF').value.toLowerCase())+'.</div>';$('foot').textContent='';return}
   if(!R.length){w.innerHTML='<div class="state">'+(document.documentElement.classList.contains('ro')?'Esta colección todavía no tiene cartas.':'Tu carpeta está vacía. Pulsa “Añadir carta” para empezar.')+'</div>';$('foot').textContent='';return}
-  if(!L.length){w.innerHTML='<div class="state">Ninguna carta coincide con “'+esc(q)+'”.</div>';return}
+  if(!L.length){w.innerHTML='<div class="state">Ninguna carta de esta colección coincide con “'+esc(q)+'”.<br><button type="button" class="own" data-find="'+esc(q)+'">Buscarla en el catálogo</button></div>';return}
   const shops=(c,p)=>{const {L,no}=shopRows(c,p);
     return '<details class="shops"><summary title="Listado Ventas: ofertas de esta carta en las tiendas" aria-label="Listado Ventas"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 10.2a1.5 1.5 0 0 0 1.5 1.1h7.9a1.5 1.5 0 0 0 1.5-1.1L20 8H6.2"/><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg></summary><div class="menu">'+L.map((x,i)=>(i===1?'<div class="na other">Otras tiendas, para comparar</div>':'')+'<a'+(i?'':' class="main"')+' href="'+esc(x[1])+'" target="_blank" rel="noopener"><div>'+esc(x[0])+'<small>'+esc(x[3])+'</small></div><span>'+esc(x[2]||'Ver')+'</span></a>').join('')+sellLink(c,true)+(no.length?'<div class="na">No está en '+esc(no.join(' ni en '))+'.</div>':'')+'</div></details>'};
   // Buy, quantity and edit: one strip that belongs to the card (styles in app.css)
@@ -1463,6 +1503,7 @@ $('form').addEventListener('submit',async e=>{
 });
 $('listWrap').addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.find)return window.TCGapp?.find(b.dataset.find);
   const id=b.dataset.v||b.dataset.e||b.dataset.d||b.dataset.p,c=cards.get(id);if(!c)return;
   if(b.dataset.v)return openView(c);
   if(document.documentElement.classList.contains('ro'))return;
@@ -1542,7 +1583,7 @@ const syncTheme=()=>{const l=document.documentElement.dataset.theme==='light';do
 document.querySelectorAll('.themeBtn').forEach(b=>b.addEventListener('click',()=>{const t=document.documentElement.dataset.theme==='light'?'dark':'light';document.documentElement.dataset.theme=t;try{localStorage.setItem('tcg-theme',t)}catch(e){}const mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.content=t==='light'?'#ececf0':'#050506';syncTheme();if(typeof draw==='function')try{draw();drawView()}catch(e){}}));syncTheme();
 // What app.js (top bar, tabs, catalogue, profile) needs from this block
 window.TCG={get cards(){return cards},get prices(){return prices},get loaded(){return loaded},get me(){return ME},get prof(){return MYPROF},get owner(){return OWNER},get sb(){return sb},booted:false,
-  priceOf,pick,imgOf,fmt,esc,cut,openView,openDlg,SETS_,setById,setGameOf,gameOf,shown,GAME,setGame,numOf,loadDb,flagOf,GLOGO,toast};
+  priceOf,pick,imgOf,fmt,esc,cut,openView,openDlg,SETS_,setById,setGameOf,gameOf,shown,GAME,setGame,numOf,loadDb,loadPa,findCards,openLook,setPic,flagOf,GLOGO,toast};
 render();renderStatus();
 // The app chrome appears once we know this is not the landing page
 const appStart=()=>{window.TCG.booted=true;window.TCGapp?.start()};

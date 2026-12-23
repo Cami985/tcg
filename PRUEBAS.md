@@ -44,6 +44,7 @@ Con una cuenta de prueba, en móvil y en ordenador:
 - [ ] Probar que una colección privada no se abre.
 - [ ] Abrir un alias que no existe: sale el aviso y no “Tu colección”.
 - [ ] Instalarla en un iPhone y en un Android (menú de la foto → «Instalar en el móvil»): se abre sin barra del navegador, se puede entrar y nada queda tapado arriba ni abajo.
+- [ ] Con la lupa, consultar una carta de cada juego y una japonesa: imagen, precio y enlaces. No debe guardarse nada en la colección.
 - [ ] Recorrer Inicio, Catálogo, Colección y Perfil en claro y en oscuro.
 
 Prueba solo lo que toque el cambio. En un cambio grande, como el lanzamiento de Cartuka, prueba toda la lista.

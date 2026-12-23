@@ -21,7 +21,8 @@ html:has(dialog[open]),html:has(dialog[open]) body{overflow:hidden}
 .brand img{display:block;height:22px;width:auto;max-width:44vw}
 .brand .logo-l,:root[data-theme=light] .brand .logo-d{display:none}:root[data-theme=light] .brand .logo-l{display:block}
 .avbtn{justify-self:end;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;text-decoration:none;color:var(--ink)}
-.umenu{position:relative;justify-self:end}.umenu>summary{list-style:none;cursor:pointer}.umenu>summary::-webkit-details-marker{display:none}
+.topr{justify-self:end;display:flex;align-items:center;gap:2px}button.avbtn{min-height:0;padding:0;border:0;background:none}#topFind svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
+.umenu{position:relative}.umenu>summary{list-style:none;cursor:pointer}.umenu>summary::-webkit-details-marker{display:none}
 .umenu .gmenu{left:auto;right:0;width:min(270px,calc(100vw - 24px))}.umenu .gmenu p{overflow:hidden;text-overflow:ellipsis;text-transform:none;letter-spacing:0;font-size:13px}
 .umenu .gmenu button{grid-template-columns:22px minmax(0,1fr);min-height:50px}.umenu .gmenu svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .umenu .gmenu [data-u=out]{border-top:1px solid rgb(128 128 140/.3);border-radius:0 0 14px 14px;margin-top:4px}
@@ -237,6 +238,12 @@ button.ccard:hover{border:0}
 .cm2{display:block;font:400 11.500px var(--mono);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ccard.have .cm2{color:var(--ink)}
 .ccard:not(.have) .cn2{color:var(--mute);font-weight:500}
+.reshead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:18px 0 10px}.reshead .rh{margin:0}.rh small{font:400 13px var(--mono);color:var(--mute)}
+#asiaBtn{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:13px}#asiaBtn[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#catHint{margin:0 0 14px}#catHint[hidden]{display:none}
+/* Search results are to look at cards: all in colour, the owned ones with a mark */
+.find .ccard:not(.have) .cpic img{filter:none;opacity:1}.find .ccard:not(.have) .cpic{border-style:solid}.find .ccard:not(.have) .cn2{color:var(--ink);font-weight:600}.find .ccard.have .cm2{color:var(--mute)}
+.obadge{position:absolute;left:5px;top:5px;padding:3px 7px;border-radius:999px;background:var(--ink);color:var(--bg);font:600 11px/1.2 Inter,sans-serif}
 .ccard .qbadge{top:5px;right:5px;font-size:12px}
 
 /* Sealed products */
@@ -365,7 +372,7 @@ html.nf header.mine,html.nf section.pulse,html.nf body>main{display:none!importa
 @media(min-width:1000px){
 html:not(.lmode) body{padding-bottom:0}
 .apptop{grid-template-columns:auto minmax(0,1fr) auto;padding-inline:max(5vw,24px)}
-.apptop .gpick{order:1;justify-self:end}.apptop .umenu{order:2}.apptop .gpick .gmenu{left:auto;right:0}
+.apptop .gpick{order:1;justify-self:end}.apptop .topr{order:2}.apptop .gpick .gmenu{left:auto;right:0}
 .app-on .tabbar{display:flex;justify-content:center;gap:4px;z-index:21;top:env(safe-area-inset-top);bottom:auto;left:50%;right:auto;transform:translateX(-50%);max-width:none;height:56px;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 .tabbar a{display:flex;align-items:center;gap:8px;height:44px;padding:0 16px;font-size:14px;transition:color .15s}
 .tabbar a svg{width:19px;height:19px}
