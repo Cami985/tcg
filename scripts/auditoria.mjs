@@ -56,7 +56,7 @@ try {
   if (errores.length === antes) ok.push(`Catálogo correcto: ${SETS.length} expansiones Pokémon y ${RB_SETS.length} de Riftbound.`);
 } catch (e) { errores.push(`No se pudo leer el catálogo (sets.js / cards.js / rb.js): ${e.message}`); }
 
-// Data of the app views: news and art (written by hand), years and logos, and sealed products (renewed by «Catálogo»).
+// Data of the app views: news (renewed by «Noticias», also edited by hand), art (written by hand), years and logos, and sealed products (renewed by «Catálogo»).
 try {
   const lee = f => JSON.parse(fs.readFileSync(f, "utf8"));
   const dias = d => Math.floor((Date.now() - Date.parse(d)) / 864e5);
@@ -71,7 +71,7 @@ try {
   const sinImagen = (a.obras || []).filter(o => !/^img\/arte\/[a-z0-9-]+\.webp$/.test(o.img) || !fs.existsSync(o.img));
   if (sinImagen.length) errores.push(`\`arte.json\`: falta la imagen de: ${sinImagen.map(o => o.id).join(", ")}.`);
   if (errores.length === antes) ok.push(`Datos de la web correctos: ${n.noticias.length} noticias, ${a.obras.length} obras de arte, ${s.p.length} productos sellados.`);
-  if (!(dias(n.at) <= 45)) avisos.push(`Las noticias del inicio no se revisan desde el ${n.at}. Pide a tu agente que actualice \`noticias.json\`.`);
+  if (!(dias(n.at) <= 10)) avisos.push(`Las noticias del inicio son del ${n.at}: la tarea «Noticias» no las está renovando. Pide a tu agente que la revise.`);
   if (!(dias(s.at) <= 21)) { avisos.push(`Los precios de los productos sellados son del ${s.at}.`); accion("catalogo", "📚 Actualizar catálogo"); }
 } catch (e) { errores.push(`No se pudieron leer los datos de la web (noticias, arte, catalogo, sellados): ${e.message}`); }
 
@@ -158,15 +158,15 @@ if (process.env.GITHUB_REPOSITORY) {
       "pages build and deployment": r => accion(`publicar:${r.id}`, "🔄 Volver a publicar la web"),
       "Copia de seguridad": r => accion("copia", "💾 Hacer una copia ahora"),
     };
-    for (const nombre of ["Precios", "pages build and deployment", "Catálogo", "Copia de seguridad"]) {
+    for (const nombre of ["Precios", "pages build and deployment", "Catálogo", "Copia de seguridad", "Noticias"]) {
       const suyas = runs.filter(r => r.name === nombre && r.status === "completed" && r.conclusion !== "cancelled");
       const malas = suyas.filter(r => r.conclusion === "failure");
       if (!suyas.length) {
         if (nombre === "Precios" || nombre === "Copia de seguridad") { avisos.push(`«${nombre}» no se ha ejecutado en los últimos 7 días.`); arreglo[nombre](); }
-        else if (nombre === "Catálogo") avisos.push(`«${nombre}» no se ha ejecutado en los últimos 7 días.`);
+        else if (nombre === "Catálogo" || nombre === "Noticias") avisos.push(`«${nombre}» no se ha ejecutado en los últimos 7 días.`);
       } else if (suyas[0].conclusion === "failure") {
         errores.push(`«${nombre}» falló en su última ejecución (${malas.length} de ${suyas.length} fallos esta semana): ${suyas[0].html_url}`);
-        arreglo[nombre](suyas[0]);
+        arreglo[nombre]?.(suyas[0]);   // not every task has a button
       } else if (malas.length) {
         avisos.push(`«${nombre}» falló ${malas.length} de ${suyas.length} veces esta semana, pero la última ejecución fue bien.`);
       } else ok.push(`«${nombre}»: ${suyas.length} ejecuciones esta semana, todas correctas.`);
