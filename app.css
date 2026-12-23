@@ -173,7 +173,14 @@ button.artcard{display:block;width:100%;height:auto;margin:0 0 12px;padding:0;bo
 .ctabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:58px;padding:4px 0 6px;text-align:center;color:var(--mute);text-decoration:none;font-weight:500;font-size:14px;border-bottom:3px solid transparent;margin-bottom:-1px}
 .ctabs a[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc);font-weight:600}
 .search{display:flex;align-items:center;gap:10px;padding:0 6px 0 16px;border:1px solid var(--line);border-radius:999px;background:var(--card);margin-bottom:12px;color:var(--mute)}
-.search:focus-within{outline:2px solid var(--ink);outline-offset:2px}
+/* X that clears a search box: hidden while it is empty, instead of the one some browsers add */
+button.xq{flex:none;display:grid;place-items:center;width:44px;height:44px;min-height:0;padding:0;border:0;border-radius:50%;background:none;color:var(--mute)}
+.xq svg{box-sizing:border-box;width:24px;height:24px;padding:3px;border-radius:50%;background:color-mix(in srgb,var(--ink) 14%,transparent);fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round}
+.xq:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+.qbox .xq{position:absolute;right:3px;top:50%;transform:translateY(-50%)}
+input:placeholder-shown+.xq{display:none}
+:is(.qbox,.search) input::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+.search:focus-within:not(:has(.xq:focus-visible)){outline:2px solid var(--ink);outline-offset:2px}
 .search input{flex:1;border:0!important;background:transparent!important;padding:10px 8px 10px 0;min-height:48px;outline:0!important}
 .chips{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:3px;margin:0 -3px 12px;scrollbar-width:none;overscroll-behavior-x:contain}
 .chips::-webkit-scrollbar{display:none}
