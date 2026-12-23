@@ -535,8 +535,8 @@ header.hero{padding-top:max(clamp(24px,4vw,56px),64px)}
     <h1>Cartuka</h1>
     <p class="sub">Guarda tus cartas, mira cuánto valen hoy y enseña tu colección a quien quieras.</p>
     <div class="lbtns"><button type="button" class="solid" id="lIn">Entrar</button><button type="button" id="lUp">Crear cuenta</button></div>
-    <div class="lsearch"><h2>Buscar una colección</h2><p>Escribe su nombre de usuario completo.</p>
-      <form class="lrow" id="uForm" autocomplete="off"><input id="uQ" type="search" placeholder="Nombre de usuario" aria-label="Nombre de usuario" autocapitalize="none" spellcheck="false"><button type="submit">Ver</button></form><p class="umsg" id="uMsg" role="alert"></p></div>
+    <div class="lsearch"><h2>Buscar una colección</h2><p>Escribe el alias exacto de la persona que buscas.</p>
+      <form class="lrow" id="uForm" autocomplete="off"><input id="uQ" name="coleccion" type="search" placeholder="Alias exacto" aria-label="Colección que buscas" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search" data-1p-ignore data-lpignore="true" readonly><button type="submit">Ver</button></form><p class="umsg" id="uMsg" role="alert"></p></div>
   </div>
   <div class="ldemo" id="lDemo" role="img" aria-label="Ejemplo de colección: seis cartas con su precio y el valor total"><div aria-hidden="true">
     <div class="lhead"><div><span>Colección de ejemplo</span><b id="lTotal">0,00 €</b></div><span id="lCount">0 cartas</span></div>
@@ -684,7 +684,7 @@ header.hero{padding-top:max(clamp(24px,4vw,56px),64px)}
 </dialog>
 <div id="toast" role="status"><span id="toastT"></span><button id="undoBtn">Deshacer</button></div>
 
-<dialog id="loginDlg"><form method="dialog" id="loginForm"><h2 id="loginTitle" tabindex="-1" autofocus>Entrar</h2><label>Email<input id="lEmail" type="email" autocomplete="email" required></label><label>Contraseña<input id="lPass" type="password" autocomplete="current-password" minlength="6" required></label><a class="forgot" href="entrar.html#recuperar">He olvidado mi contraseña</a><p id="loginMsg"></p><div class="btns"><button type="button" class="lnk" id="lMode">Crear cuenta</button><button type="button" id="lCancel">Cancelar</button><button class="pri" id="lGo">Entrar</button></div></form></dialog>
+<dialog id="loginDlg"><form method="dialog" id="loginForm"><h2 id="loginTitle" tabindex="-1" autofocus>Entrar</h2><label>Email<input id="lEmail" type="email" autocomplete="email" required disabled></label><label>Contraseña<input id="lPass" type="text" data-pw autocomplete="current-password" minlength="6" required disabled></label><a class="forgot" href="entrar.html#recuperar">He olvidado mi contraseña</a><p id="loginMsg"></p><div class="btns"><button type="button" class="lnk" id="lMode">Crear cuenta</button><button type="button" id="lCancel">Cancelar</button><button class="pri" id="lGo">Entrar</button></div></form></dialog>
 <dialog id="profDlg"><form id="profForm"><h2 tabindex="-1" autofocus>Tu perfil</h2>
   <label>Nombre de usuario<div class="urow"><span id="profBase"></span><input id="profSlug" required minlength="3" maxlength="20" autocapitalize="none" spellcheck="false" placeholder="tunombre"></div></label>
   <p class="note" style="margin:0">De 3 a 20 caracteres: letras minúsculas, números, guion o guion bajo.</p>
@@ -695,7 +695,7 @@ header.hero{padding-top:max(clamp(24px,4vw,56px),64px)}
 <dialog id="delDlg" aria-labelledby="delT"><form id="delForm"><h2 id="delT" tabindex="-1" autofocus>Eliminar cuenta</h2>
   <div id="delAsk"><p>Se borrará para siempre todo lo que hay en tu cuenta:</p><ul id="delList"></ul>
     <p>No se puede deshacer. Las copias de seguridad cifradas que ya existen se borran solas a los 30 días.</p>
-    <label>Escribe tu contraseña para confirmarlo<input id="delPass" type="password" autocomplete="current-password" required></label></div>
+    <label>Escribe tu contraseña para confirmarlo<input id="delPass" type="text" data-pw autocomplete="current-password" required disabled></label></div>
   <p id="delMsg" role="status"></p>
   <div class="btns"><button type="button" id="delCancel">Cancelar</button><button class="danger" id="delGo">Eliminar mi cuenta</button></div>
 </form></dialog>
@@ -753,6 +753,9 @@ async function openDb(){
   return DB}
 /* landing: sign-in buttons and the user search (exact name only: no suggestions) */
 function wireLanding(){const q=byId('uQ');
+  // Read-only until someone touches it: iPhone took it for a sign-in field, focused it on load and offered the saved password
+  const ready=()=>{q.readOnly=false};q.addEventListener('pointerdown',ready);q.addEventListener('click',ready);
+  document.addEventListener('keydown',ready,{once:true});
   // The animated example is only downloaded by whoever sees this page
   const demo=document.createElement('script');demo.src='portada.js';document.body.append(demo);
   byId('lIn').onclick=()=>openLogin(false);byId('lUp').onclick=()=>openLogin(true);
@@ -768,9 +771,11 @@ function wireLanding(){const q=byId('uQ');
     else{msg.textContent='No se encuentra ese nombre de usuario.';q.setAttribute('aria-invalid','true');q.focus()}});
 }
 /* account dialog */
+// Password fields only exist as such while their dialog is open; otherwise Safari sees a sign-in form on every page
+const pwFields=(d,on)=>{for(const i of d.querySelectorAll('input')){i.disabled=!on;if('pw' in i.dataset){i.type=on?'password':'text';if(!on)i.value=''}}};
 let signup=false,openLogin=()=>{};function wireAcct(){const lm=t=>{byId('loginMsg').textContent=t};
 const setMode=v=>{signup=v;byId('loginTitle').textContent=v?'Crear cuenta':'Entrar';byId('lGo').textContent=v?'Crear cuenta':'Entrar';byId('lMode').textContent=v?'Ya tengo cuenta':'Crear cuenta';byId('lPass').autocomplete=v?'new-password':'current-password';byId('lPass').minLength=v?8:6;lm('')};
-openLogin=v=>{setMode(!!v);byId('loginDlg').showModal()};
+openLogin=v=>{const d=byId('loginDlg');setMode(!!v);pwFields(d,true);d.showModal()};byId('loginDlg').addEventListener('close',e=>pwFields(e.target,false));
 byId('acctBtn').onclick=async()=>{if(ME){await sb.auth.signOut();location.href=BASE;return}openLogin(false)};
 byId('acctBtn2').onclick=()=>{byId('profBase').textContent=BASE;byId('profSlug').value=MYPROF&&MYPROF.slug||'';byId('profPub').checked=!MYPROF||MYPROF.public!==false;byId('profMsg').textContent='';byId('profMsg').className='';byId('profDlg').showModal()};
 wireDelete();
@@ -798,13 +803,13 @@ function wireDelete(){const D=byId('delDlg'),dm=(t,c)=>{byId('delMsg').textConte
   const line=(n,one,many,all)=>n==null?all:n===1?'1 '+one:n.toLocaleString('es-ES')+' '+many;
   byId('acctDel').onclick=async()=>{dm('');byId('delPass').value='';const L=byId('delList');L.textContent='';
     const add=t=>{const li=document.createElement('li');li.textContent=t;L.appendChild(li)};
-    add('Tu perfil, tu foto y tu acceso.');const wait=document.createElement('li');wait.textContent='Contando tus cartas y juegos…';L.appendChild(wait);D.showModal();
+    add('Tu perfil, tu foto y tu acceso.');const wait=document.createElement('li');wait.textContent='Contando tus cartas y juegos…';L.appendChild(wait);pwFields(D,true);D.showModal();
     const [c,s,g]=await Promise.all([count('docs',q=>q.eq('coll','cards')),count('sellados',q=>q),count('games',q=>q)].map(p=>p.catch(()=>null)));wait.remove();
     add(line(c,'carta distinta','cartas distintas','Tus cartas')+', con sus precios y lo que pagaste.');
     if(s!==0)add(line(s,'producto sellado','productos sellados','Tus productos sellados')+'.');
     add(line(g,'juego','juegos','Tus juegos')+' de la web de juegos, porque usa esta misma cuenta.')};
   byId('delCancel').onclick=()=>D.close();
-  D.addEventListener('cancel',e=>{if(busy)e.preventDefault()});D.addEventListener('close',()=>{byId('delPass').value='';if(gone)location.href=BASE});
+  D.addEventListener('cancel',e=>{if(busy)e.preventDefault()});D.addEventListener('close',()=>{pwFields(D,false);if(gone)location.href=BASE});
   byId('delForm').addEventListener('submit',async e=>{e.preventDefault();if(gone)return D.close();if(busy)return;
     busy=true;byId('delGo').disabled=byId('delCancel').disabled=true;dm('Eliminando la cuenta…');
     try{const {data,error}=await sb.functions.invoke('borrar-cuenta',{body:{password:byId('delPass').value}});
