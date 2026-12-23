@@ -62,7 +62,7 @@ Web **estática, sin paso de compilación**, publicada con **GitHub Pages** desd
 | `noticias.json` | Noticias y próximas salidas del inicio. **Se escribe a mano** (sin IA automática): hechos comprobados con enlace a la fuente, textos propios y ninguna imagen ajena. Al revisarlo, cambia `at`; la auditoría avisa si pasan 45 días. |
 | `arte.json` | Obras de la sección «Arte» del inicio. **Se escribe a mano**: solo obras con la licencia comprobada en su página de origen (libre o dominio público) y sin personajes de las marcas; las imágenes van en `img/arte/`. |
 | `catalogo.json`, `sellados.json` | Año, imágenes y logo de cada set (TCGdex) y productos sellados de Pokémon con su precio (listas oficiales de Cardmarket). Los genera `scripts/app_datos.py` cada semana. |
-| `entrar.html` | Página de inicio de sesión y registro (email y contraseña). |
+| `entrar.html` | Página de inicio de sesión, registro y recuperar contraseña (`#recuperar`; el enlace del email vuelve aquí con `type=recovery`). |
 | `404.html` | GitHub Pages no tiene la página `/<usuario>`: este 404 redirige a `/?u=<usuario>` y la web vuelve a mostrar `/<usuario>`. Funciona en el dominio propio (`/`) y en github.io (`/tcg/`). |
 | `config.js` | URL de Supabase y **clave pública** (publishable). Son públicas a propósito: la seguridad está en las reglas de la base de datos. |
 | `sets.js`, `cards.js` | Catálogo Pokémon (`SETS`, `CARDS`, `PRINTED`). Lo amplía solo la tarea «Catálogo» (desde TCGdex). Hay sets hechos a mano que TCGdex no tiene: `metal` (cartas metálicas) y `151c` (Collect 151, chino simplificado, de CardTrader; su precio e imagen salen de CardTrader según `CT_PK_SETS` en `scripts/refresh_prices.py`). |
@@ -78,9 +78,8 @@ Web **estática, sin paso de compilación**, publicada con **GitHub Pages** desd
 ## Supabase
 
 - **Proyecto:** «Mi-Coleccion», `https://ldjxonmaqorxgfcrdpfn.supabase.co`, plan gratuito (500 MB de base de datos y 1 GB de archivos).
-- **Cuentas:** email y contraseña, con **confirmación por email activada**. En Authentication → URL Configuration:
-  Site URL `https://cami985.github.io/tcg/` y Redirect URL `https://cami985.github.io/tcg/**`.
-  **Pendiente:** cuando tcgtracker.es funcione, poner Site URL `https://tcgtracker.es/` y añadir `https://tcgtracker.es/**`.
+- **Cuentas:** email y contraseña, con **confirmación por email activada**. Site URL `https://tcgtracker.es/`; también se admiten
+  como vuelta las direcciones de `https://cami985.github.io/tcg/` y `/juegos/` (comprobado el 23-12-2026). Las cuentas son las mismas que en la web de juegos.
 - **Tablas:**
   - `profiles` (`user_id`, `slug` = nombre de usuario, `public`): una fila por usuario.
   - `docs` (`user_id`, `coll`, `id`, `data` jsonb): `coll` es `cards` (cartas, las escribe el usuario), `prices` y `meta`
@@ -178,6 +177,12 @@ También avisa de cada registro nuevo (con el email enmascarado, por ejemplo `c*
 - **Si deja de responder:** ejecuta «Configurar bot de Telegram» con «Solo comprobar» y mira `last_error_message`.
   Un 401 casi siempre es que el `TELEGRAM_TOKEN` de Supabase no es idéntico al de GitHub.
 
+## Eliminar cuenta (`supabase/functions/borrar-cuenta/index.ts`)
+
+Edge Function que llama el botón «Eliminar cuenta» del Perfil. Comprueba la sesión y la contraseña, borra la cuenta (y en cascada
+todas sus filas, **también `games`**) y después sus imágenes del bucket `img`. «Verify JWT» **desactivado** (la sesión se comprueba en el código) y
+sin secretos que configurar. Si añades una tabla con datos de usuarios, ponle `references auth.users on delete cascade`.
+
 ## Cómo comprobar que todo va bien
 
 - Lanzar la auditoría: Actions → «Auditoría semanal» → Run workflow, o `/auditoria` en el bot. Debe salir «✅ Todo correcto».
@@ -205,5 +210,4 @@ También avisa de cada registro nuevo (con el email enmascarado, por ejemplo `c*
 ## Pendiente
 
 - **Contraseña mínima de 8 caracteres** en Supabase → Authentication → Providers → Email (si no está hecho).
-- **Supabase → URL Configuration:** si no está hecho, poner Site URL `https://tcgtracker.es/` y añadir `https://tcgtracker.es/**`.
 - **Ideas aprobadas:** ver `PENDIENTE.md` (avisos por email de subidas de precio con Brevo; pasar el código a privado con Cloudflare Pages).

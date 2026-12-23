@@ -7,6 +7,8 @@
 <link rel="icon" href="img/icono.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="img/icono-180.png">
 <meta name="theme-color" content="#09090b">
 <script>/* Theme: the saved choice; if none (e.g. the iPhone home-screen app, which has its own storage), the phone's setting. */
+// A password email whose link lands here (instead of on entrar.html) is sent on to the page that handles it
+if(/[#&](type=recovery|error_code=otp_expired)(&|$)/.test(location.hash))location.replace("entrar.html"+location.hash);
 (function(){var t=null;try{t=localStorage.getItem("tcg-theme")}catch(e){}
 if(t!=="light"&&t!=="dark")t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";
 var st=null;try{st=localStorage.getItem("tcg-style")}catch(e){}document.documentElement.dataset.style=["pokemon","tcg","dbz"].indexOf(st)>=0?st:"graphite";
@@ -529,6 +531,9 @@ header.hero{padding-top:max(clamp(24px,4vw,56px),64px)}
 @media(max-width:360px){.gpick{left:8px}.gpick>summary{gap:4px}.gpick .glogo{width:34px;height:34px}.garr{margin-right:2px}.acct{right:8px;gap:3px}.acct button{padding:0 7px}#acctBtn2.need{padding:0 6px}}
 @media(prefers-reduced-motion:reduce){.garr{transition:none}}
 #loginDlg form{padding:22px;display:grid;gap:12px}#loginDlg h2{margin:0}#loginDlg label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+#loginDlg .forgot{justify-self:start;font-size:14px;color:var(--ink);text-underline-offset:3px;padding:4px 0}
+#delDlg form{padding:22px;display:grid;gap:12px}#delDlg h2{margin:0}#delAsk{display:grid;gap:12px;font-size:15px}#delAsk[hidden]{display:none}#delAsk p,#delAsk ul{margin:0}#delAsk ul{padding-left:20px;display:grid;gap:4px}#delDlg label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+#delMsg{min-height:1.2em;margin:0;font-size:14px;color:var(--mute)}#delMsg.bad{color:var(--down)}#delDlg .btns{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}#delDlg button.danger{background:#c62f26;border-color:#c62f26;color:#fff}#delDlg button:disabled{opacity:.6}
 #loginDlg .btns{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}#loginMsg{min-height:1.2em;margin:0;font-size:14px;color:var(--mute)}
 </style><link rel="stylesheet" href="app.css"><script>(function(){let raf=0;const fix=()=>{raf=0;for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}};new MutationObserver(()=>{if(!raf)raf=requestAnimationFrame(fix)}).observe(document,{childList:true,subtree:true})})()</script></head>
 <body>
@@ -609,7 +614,7 @@ header.hero{padding-top:max(clamp(24px,4vw,56px),64px)}
   <div class="pv-stats" id="pvStats"></div>
   <section class="pv-box" id="setBox"><h3>Estilo</h3><div class="stylePick"><div class="smenu" role="menu"><p>Estilo</p><button type="button" role="menuitemradio" data-st="graphite"><span class="swatch sw-graphite" aria-hidden="true"></span>Grafito</button><button type="button" role="menuitemradio" data-st="pokemon"><span class="swatch sw-pokemon" aria-hidden="true"></span>Pokémon</button><button type="button" role="menuitemradio" data-st="tcg"><span class="swatch sw-tcg" aria-hidden="true"></span>TCG</button><button type="button" role="menuitemradio" data-st="dbz"><span class="swatch sw-dbz" aria-hidden="true"></span>Dragon Ball</button></div></div>
     <div class="pv-row"><span>Tema oscuro</span><button type="button" class="themeBtn" role="switch" aria-label="Tema oscuro" title="Tema claro / oscuro"><span class="sw-ico sw-sun" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg></span><span class="sw-ico sw-moon" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></span><span class="sw-knob" aria-hidden="true"></span></button></div></section>
-  <section class="pv-box pv-acct" id="acct"><span id="acctWho"></span><button type="button" id="acctBtn2" hidden>Datos del perfil</button><button type="button" id="acctBtn">Entrar</button></section>
+  <section class="pv-box pv-acct" id="acct"><span id="acctWho"></span><button type="button" id="acctBtn2" hidden>Datos del perfil</button><button type="button" id="acctBtn">Entrar</button><button type="button" class="lnk" id="acctDel" hidden>Eliminar cuenta</button></section>
 </div></section>
 
 <section class="band upd" data-screen="perfil"><div class="in"><details class="more"><summary>Más información</summary><p class="note" id="foot"></p><div class="cols updb">
@@ -680,13 +685,20 @@ header.hero{padding-top:max(clamp(24px,4vw,56px),64px)}
 </dialog>
 <div id="toast" role="status"><span id="toastT"></span><button id="undoBtn">Deshacer</button></div>
 
-<dialog id="loginDlg"><form method="dialog" id="loginForm"><h2 id="loginTitle" tabindex="-1" autofocus>Entrar</h2><label>Email<input id="lEmail" type="email" autocomplete="email" required></label><label>Contraseña<input id="lPass" type="password" autocomplete="current-password" minlength="6" required></label><p id="loginMsg"></p><div class="btns"><button type="button" class="lnk" id="lMode">Crear cuenta</button><button type="button" id="lCancel">Cancelar</button><button class="pri" id="lGo">Entrar</button></div></form></dialog>
+<dialog id="loginDlg"><form method="dialog" id="loginForm"><h2 id="loginTitle" tabindex="-1" autofocus>Entrar</h2><label>Email<input id="lEmail" type="email" autocomplete="email" required></label><label>Contraseña<input id="lPass" type="password" autocomplete="current-password" minlength="6" required></label><a class="forgot" href="entrar.html#recuperar">He olvidado mi contraseña</a><p id="loginMsg"></p><div class="btns"><button type="button" class="lnk" id="lMode">Crear cuenta</button><button type="button" id="lCancel">Cancelar</button><button class="pri" id="lGo">Entrar</button></div></form></dialog>
 <dialog id="profDlg"><form id="profForm"><h2 tabindex="-1" autofocus>Tu perfil</h2>
   <label>Nombre de usuario<div class="urow"><span id="profBase"></span><input id="profSlug" required minlength="3" maxlength="20" autocapitalize="none" spellcheck="false" placeholder="tunombre"></div></label>
   <p class="note" style="margin:0">De 3 a 20 caracteres: letras minúsculas, números, guion o guion bajo.</p>
   <label class="chk"><input type="checkbox" id="profPub" checked><span>Colección visible para cualquiera que tenga el enlace o busque mi nombre</span></label>
   <p id="profMsg"></p>
   <div class="btns"><button type="button" id="profCancel">Cancelar</button><button class="pri" id="profGo">Guardar</button></div>
+</form></dialog>
+<dialog id="delDlg" aria-labelledby="delT"><form id="delForm"><h2 id="delT" tabindex="-1" autofocus>Eliminar cuenta</h2>
+  <div id="delAsk"><p>Se borrará para siempre todo lo que hay en tu cuenta:</p><ul id="delList"></ul>
+    <p>No se puede deshacer. Las copias de seguridad cifradas que ya existen se borran solas a los 30 días.</p>
+    <label>Escribe tu contraseña para confirmarlo<input id="delPass" type="password" autocomplete="current-password" required></label></div>
+  <p id="delMsg" role="status"></p>
+  <div class="btns"><button type="button" id="delCancel">Cancelar</button><button class="danger" id="delGo">Eliminar mi cuenta</button></div>
 </form></dialog>
 <script src="vendor/supabase.js"></script><script src="config.js"></script>
 <script src="sets.js"></script><script src="cards.js"></script><script src="rb.js"></script>
@@ -729,7 +741,7 @@ async function openDb(){
   if(ME){const {data,error}=await sb.from('profiles').select('slug,public').eq('user_id',ME.id).maybeSingle();if(error)throw error;MYPROF=data||null}
   const want=WANT;
   byId('acctWho').textContent=ME?(MYPROF&&MYPROF.slug?'@'+MYPROF.slug:(ME.email||'')):'';byId('acctBtn').textContent=ME?'Salir':'Entrar';
-  byId('acctBtn2').hidden=!ME;if(ME&&!(MYPROF&&MYPROF.slug)){byId('acctBtn2').textContent='Elige tu usuario';byId('acctBtn2').classList.add('need')}
+  byId('acctBtn2').hidden=byId('acctDel').hidden=!ME;if(ME&&!(MYPROF&&MYPROF.slug)){byId('acctBtn2').textContent='Elige tu usuario';byId('acctBtn2').classList.add('need')}
   if(!want&&!ME){document.documentElement.classList.add('lmode');byId('landing').hidden=false;wireLanding();return 'landing'}
   let slug=null;
   if(want){const data=SLUG_RE.test(want)?await findUser(want):null;OWNER=data?data.user_id:null;slug=data?data.slug:want}
@@ -760,6 +772,7 @@ const setMode=v=>{signup=v;byId('loginTitle').textContent=v?'Crear cuenta':'Entr
 openLogin=v=>{setMode(!!v);byId('loginDlg').showModal()};
 byId('acctBtn').onclick=async()=>{if(ME){await sb.auth.signOut();location.href=BASE;return}openLogin(false)};
 byId('acctBtn2').onclick=()=>{byId('profBase').textContent=BASE;byId('profSlug').value=MYPROF&&MYPROF.slug||'';byId('profPub').checked=!MYPROF||MYPROF.public!==false;byId('profMsg').textContent='';byId('profMsg').className='';byId('profDlg').showModal()};
+wireDelete();
 byId('profCancel').onclick=()=>byId('profDlg').close();
 byId('profForm').addEventListener('submit',async e=>{e.preventDefault();const pm=(t,c)=>{byId('profMsg').textContent=t;byId('profMsg').className=c||''};
   const v=byId('profSlug').value.trim().toLowerCase().replace(/^@/,'');
@@ -778,13 +791,39 @@ byId('loginForm').addEventListener('submit',async e=>{e.preventDefault();const e
     location.href=BASE}
   catch(err){lm(authError(err))}
   finally{byId('lGo').disabled=false}})}
+/* delete account: supabase/functions/borrar-cuenta checks the session and the password again and deletes everything */
+function wireDelete(){const D=byId('delDlg'),dm=(t,c)=>{byId('delMsg').textContent=t;byId('delMsg').className=c||''};let busy=false,gone=false;
+  const count=async(t,f)=>{const {count:n,error}=await f(sb.from(t).select('user_id',{count:'exact',head:true}).eq('user_id',ME.id));return error?null:n};
+  const line=(n,one,many,all)=>n==null?all:n===1?'1 '+one:n.toLocaleString('es-ES')+' '+many;
+  byId('acctDel').onclick=async()=>{dm('');byId('delPass').value='';const L=byId('delList');L.textContent='';
+    const add=t=>{const li=document.createElement('li');li.textContent=t;L.appendChild(li)};
+    add('Tu perfil, tu foto y tu acceso.');const wait=document.createElement('li');wait.textContent='Contando tus cartas y juegos…';L.appendChild(wait);D.showModal();
+    const [c,s,g]=await Promise.all([count('docs',q=>q.eq('coll','cards')),count('sellados',q=>q),count('games',q=>q)].map(p=>p.catch(()=>null)));wait.remove();
+    add(line(c,'carta distinta','cartas distintas','Tus cartas')+', con sus precios y lo que pagaste.');
+    if(s!==0)add(line(s,'producto sellado','productos sellados','Tus productos sellados')+'.');
+    add(line(g,'juego','juegos','Tus juegos')+' de la web de juegos, porque usa esta misma cuenta.')};
+  byId('delCancel').onclick=()=>D.close();
+  D.addEventListener('cancel',e=>{if(busy)e.preventDefault()});D.addEventListener('close',()=>{byId('delPass').value='';if(gone)location.href=BASE});
+  byId('delForm').addEventListener('submit',async e=>{e.preventDefault();if(gone)return D.close();if(busy)return;
+    busy=true;byId('delGo').disabled=byId('delCancel').disabled=true;dm('Eliminando la cuenta…');
+    try{const {data,error}=await sb.functions.invoke('borrar-cuenta',{body:{password:byId('delPass').value}});
+      if(error||!data||!data.ok)throw error||new Error('respuesta');
+      gone=true;const id=ME.id;
+      try{for(const k of Object.keys(localStorage))if(k.endsWith(':'+id))localStorage.removeItem(k)}catch(_){}
+      await sb.auth.signOut({scope:'local'}).catch(()=>{});
+      byId('delAsk').hidden=true;byId('delPass').disabled=true;byId('delCancel').hidden=true;byId('delGo').textContent='Cerrar';byId('delGo').className='pri';byId('delT').textContent='Cuenta eliminada';dm('Tu cuenta y tus datos se han borrado.')}
+    catch(err){console.error(err);const st=err&&err.context&&err.context.status;
+      dm(st===403?'La contraseña no es correcta. No se ha borrado nada.':st===429?'Demasiados intentos. Espera unos minutos y vuelve a probar.':st===401?'Tu sesión ha caducado. Sal, vuelve a entrar e inténtalo otra vez.':
+        st?'No se pudo eliminar la cuenta. Inténtalo de nuevo en unos minutos.':'Se cortó la conexión. Recarga la página para ver si la cuenta sigue ahí.','bad');if(st===403)byId('delPass').select()}
+    finally{busy=false;byId('delGo').disabled=byId('delCancel').disabled=false}})}
 // Friendly messages only: the details stay in the browser console, never on screen.
 function authError(err){const m=String(err&&err.message||'');console.error(err);
-  return /email rate limit/i.test(m)?'Ahora mismo no se pueden enviar más emails de confirmación. Prueba de nuevo dentro de una hora.':
-    /rate limit|too many/i.test(m)?'Demasiados intentos. Espera unos minutos y vuelve a probar.':
+  return /email rate limit/i.test(m)?'Ahora mismo no se pueden enviar más emails. Prueba de nuevo dentro de una hora.':
+    /rate limit|too many|security purposes/i.test(m)?'Demasiados intentos. Espera unos minutos y vuelve a probar.':
     /Invalid login/i.test(m)?'Email o contraseña incorrectos.':
     /confirm/i.test(m)?'Confirma primero tu email con el enlace que te enviamos.':
     /already/i.test(m)?'Ya existe una cuenta con ese email: entra con ella.':
+    /different from the old/i.test(m)?'Esa ya es tu contraseña. Escribe una distinta.':
     /password/i.test(m)?'La contraseña no es válida: usa al menos 8 caracteres, mezclando letras y números.':
     'No se pudo. Inténtalo de nuevo en unos minutos.'}
 {
