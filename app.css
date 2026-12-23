@@ -236,6 +236,8 @@ button.ccard:hover{border:0}
 .ccard.have .cpic{border-color:color-mix(in srgb,var(--ink) 35%,transparent);box-shadow:0 6px 18px rgb(0 0 0/.25)}
 .cn2{display:block;margin-top:5px;font-size:12.500px;font-weight:600;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
 .cm2{display:block;font:400 11.500px var(--mono);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cset{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin-top:2px;font-size:11.500px;line-height:1.3;color:var(--mute);overflow-wrap:anywhere}
+.cpr{display:block;margin-top:3px;font:600 13.500px var(--mono);letter-spacing:-.02em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cpr.none{font:400 12px/1.5 Inter,sans-serif;letter-spacing:0;color:var(--mute)}
 .ccard.have .cm2{color:var(--ink)}
 .ccard:not(.have) .cn2{color:var(--mute);font-weight:500}
 .reshead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:18px 0 10px}.reshead .rh{margin:0}.rh small{font:400 13px var(--mono);color:var(--mute)}

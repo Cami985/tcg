@@ -60,6 +60,7 @@ function logoOf(setId){return resolve('l|'+setId,async()=>{if(window.TCG_LOGO){c
 // A series shows the logo of its most representative set: the one with its name, otherwise the oldest one with a logo
 function seriesLogo(x){return resolve('s|'+x.k,async()=>{const L=[...x.sets].reverse();L.sort((a,b)=>(b[2]===x.k)-(a[2]===x.k));for(const s of L.slice(0,6)){const u=await logoOf(s[0]).p;if(u)return u}return null})}
 function fill(el){const d=el.dataset;let e;
+  if(d.pr){const [s,n]=d.pr.split('|');T.priceTag(s,n).catch(()=>'No disponible').then(t=>{el.textContent=t;el.classList.toggle('none',!/\d/.test(t));const b=el.closest('button');b?.setAttribute('aria-label',b.getAttribute('aria-label')+', '+t)});return}
   if(d.img){const [s,n]=d.img.split('|');e=catImg(s,n,T.setById.get(s)?.[3])}else if(d.logo)e=logoOf(d.logo);
   else if(d.slogo){const x=series().find(x=>x.k===d.slogo);if(!x)return;e=seriesLogo(x)}else return;
   const put=u=>{if(!u||!el.isConnected||el.dataset.done)return;el.dataset.done=1;
@@ -67,7 +68,7 @@ function fill(el){const d=el.dataset;let e;
     const i=new Image();i.referrerPolicy='no-referrer';i.alt='';i.decoding='async';i.onerror=()=>{i.remove();el.classList.remove('has');delete el.dataset.done};i.src=u;el.appendChild(i);el.classList.add('has')};
   if(e.url!==undefined)put(e.url);else e.p.then(put)}
 const lazy=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){lazy.unobserve(e.target);fill(e.target)}},{rootMargin:'300px'});
-const watch=box=>box.querySelectorAll('[data-img],[data-logo],[data-slogo]').forEach(el=>lazy.observe(el));
+const watch=box=>box.querySelectorAll('[data-pr],[data-img],[data-logo],[data-slogo]').forEach(el=>lazy.observe(el));
 const emblem=g=>'<svg viewBox="0 0 32 32" aria-hidden="true">'+T.GLOGO[g]+'</svg>';
 const logoBox=(attr,g)=>'<span class="lg" '+attr+'><span class="lg-ph">'+emblem(g)+'</span></span>';
 // Sentinel that asks for the next batch of a long list
@@ -104,8 +105,8 @@ function drawSearch(){const typed=$('catQ').value.trim(),w=fold(typed).split(/\s
   $('catResults').hidden=!w.length;$('catBrowse').hidden=$('catHint').hidden=!!w.length;if(!w.length){if(resSig){resSig='';moreIO?.disconnect();$('resCards').innerHTML=''}return}
   // Dragon Ball is loaded with the first search; when it arrives this is drawn again
   const wait=(g==='all'||g==='db')&&!dbLoaded();if(wait&&!dbAsked){dbAsked=true;T.loadDb().then(ok=>{if(!ok){dbAsked=false;T.toast('No se pudieron cargar las cartas de Dragon Ball. Revisa la conexión.')}})}
-  let have='';for(const [s,M] of own)for(const [n,e] of M)have+=s+n+e.qty+(T.imgOf(T.priceOf(e.cards[0]))?'i':'');
-  const sig=[typed,g,T.SETS_.length,asia,hash(have)].join('|');if(sig===resSig)return;
+  let have='';for(const [s,M] of own)for(const [n,e] of M)have+=s+n+e.qty+(T.imgOf(T.priceOf(e.cards[0]))?'i':'')+(T.pick(e.cards[0])?.v||'');
+  const sig=[typed,g,T.SETS_.length,asia,$('metric').value,hash(have)].join('|');if(sig===resSig)return;
   const same=resSig.split('|',2).join('|')===sig.split('|',2).join('|'),y=scrollY,had=$('resCards').querySelectorAll('.ccard').length;resSig=sig;
   const has=t=>w.every(x=>t.includes(x)),hs=sets().filter(s=>has(fold(s[1]+' '+s[2]+' '+s[3]+' '+sName(s[3])+' '+s[0]))).slice(0,12);
   const isAsia=x=>/^ct\d+$/.test(x.st[0]),found=T.findCards(typed),hc=(found||[]).filter(x=>asia||!isAsia(x));
@@ -128,7 +129,8 @@ function cardCell(s,r,withSet){const num=String(r[0]),e=own.get(s[0])?.get(num),
     +'<span class="cpic"'+(im?'':' data-img="'+esc(s[0]+'|'+num)+'"')+'><span class="cph"><b'+(short.length>5?' class="long"':'')+'>'+esc(short)+'</b><small>'+esc(T.cut(name,40))+'</small></span>'+(im?'<img src="'+esc(im)+'" alt="" loading="lazy">':'')+'</span>'
     +(e&&e.qty>1?'<span class="qbadge">×'+e.qty+'</span>':'')
     +(e&&withSet?'<span class="obadge">La tienes</span>':'')
-    +'<span class="cn2">'+esc(name)+'</span><span class="cm2">'+esc(withSet?lb+' · '+s[1]:e?(x?fmt(x.v):'Sin precio'):lb)+'</span></button>'}
+    +'<span class="cn2">'+esc(name)+'</span>'+(withSet?'<span class="cset">'+esc(s[1])+'</span><span class="cm2">'+esc(lb)+'</span>'+(e?'<span class="cpr'+(x?'':' none')+'">'+(x?fmt(x.v):'Sin precio')+'</span>':'<span class="cpr none" data-pr="'+esc(s[0]+'|'+num)+'">…</span>')
+      :'<span class="cm2">'+esc(e?(x?fmt(x.v):'Sin precio'):lb)+'</span>')+'</button>'}
 const setBySlug=id=>sets().find(s=>slug(s[0])===id)||T.SETS_.find(s=>slug(s[0])===id&&listOf(s[0]).length);
 function drawSet(){const s=setBySlug(route.id),head=$('setHead'),grid=$('setGrid');$('setSeg').hidden=!s;
   if(!s){setSig='';setH(head,backBtn('catalogo')+'<div class="state">'+(needsDb()&&!dbLoaded()?'Cargando…':'No encuentro ese set.')+'</div>');grid.innerHTML='';return}

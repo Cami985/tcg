@@ -49,8 +49,8 @@ Empieza cuando la persona dueña diga que la va a lanzar, no antes.
 ## Hecho
 
 ### 24 de diciembre de 2026
+- Buscador para consultar cualquier carta (imagen, precio, datos y tiendas) sin añadirla a la colección (#65), con el precio en cada resultado (#68).
 - Los precios de las cartas nuevas se buscan cada 3 horas, en vez de cada hora, para gastar menos minutos de GitHub (#67).
-- Buscador para consultar cualquier carta (imagen, precio, datos y tiendas) sin añadirla a la colección (#65).
 - Bot de Telegram: `/estado` enseña los minutos gastados en GitHub y Cloudflare (#66).
 
 ### 23 de diciembre de 2026
