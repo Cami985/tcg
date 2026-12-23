@@ -36,7 +36,7 @@ Con una cuenta de prueba, en móvil y en ordenador:
 - [ ] Pedir «He olvidado mi contraseña», abrir el enlace del email y entrar con la nueva.
 - [ ] Eliminar una cuenta **de prueba** (nunca una real): con la contraseña mal no borra nada; con la buena, desaparece.
 - [ ] Añadir una carta de cada juego, cambiar su cantidad, deshacer y borrarla. Las fotos de las demás cartas no deben parpadear.
-- [ ] Ver que el número de cartas y el valor total cuadran.
+- [ ] Ver que el número de cartas y el valor total cuadran, y que al cambiar de juego los títulos de Colección dicen cuál es.
 - [ ] Abrir una ficha con precio y otra sin precio.
 - [ ] Guardar lo pagado, un producto sellado y la foto; recargar y comprobar que siguen ahí.
 - [ ] Abrir una colección pública sin cuenta: se ve, no se puede editar, no aparece lo pagado y solo hay Inicio y Colección (tampoco escribiendo `#perfil` o `#catalogo`).

@@ -33,6 +33,7 @@ Los campos para escribir usan 16 px como mínimo: con menos, el iPhone amplía l
 
 - **Barra de arriba:** emblema para cambiar de juego, logo y foto de perfil.
 - **Barra de abajo:** Inicio, Catálogo, +, Colección y Perfil. En colecciones ajenas solo están Inicio y Colección.
+- **Juego elegido (Colección):** emblema y nombre bajo el título de arriba y encima de la lista. El valor total también dice de qué juego es.
 - **Tarjetas:** bordes finos y esquinas muy redondeadas.
 - **Botones:** forma de píldora, con 44 px de alto como mínimo para el dedo.
 - **Acciones de cada carta (Colección):** una sola franja al pie de la carta: comprar, − / + juntos y editar. Iconos del color del texto, sin rojo ni verde.
