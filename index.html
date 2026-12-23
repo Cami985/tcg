@@ -932,6 +932,27 @@ const VLANG={'Español':'es','Francés':'fr','Italiano':'it','Portugués':'pt','
 const CONDS=[['MT','Mint','#17b26a'],['NM','Near Mint','#5ec24a'],['EX','Excellent','#a9c734'],['GD','Good','#eec22b'],['LP','Light Played','#f59a27'],['PL','Played','#ee6c2f'],['PO','Poor','#e0403a']];
 // Only rewrite a block when it changes, so a background refresh does not steal the focus from a link in it.
 const setH=(el,h)=>{if(el._h!==h){el._h=h;el.innerHTML=h}};
+// Like el.innerHTML=h, but only touches what changed: pictures already on screen stay (rebuilding them made the whole
+// list blink on iPhone at every + or −). Elements with data-k are matched by it, the rest by position.
+function patch(el,h){if(el._p===h&&el._f&&el._f===el.firstChild)return;const t=document.createElement('template');t.innerHTML=h;morph(el,t.content);el._p=h;el._f=el.firstChild}
+const kOf=n=>n&&n.nodeType===1?n.getAttribute('data-k'):null;
+function morph(a,b){
+  const K=new Map();for(const n of a.childNodes){const k=kOf(n);if(k!=null)K.set(k,n)}
+  let at=a.firstChild;
+  for(const n of [...b.childNodes]){const k=kOf(n);let o=null;
+    if(k!=null){o=K.get(k);if(o&&o.nodeName!==n.nodeName)o=null;
+      // the card at this place goes further down: move that one, not all the others
+      if(o&&at&&o!==at&&o===at.nextSibling){a.appendChild(at);at=o}}
+    else if(at&&kOf(at)==null&&at.nodeName===n.nodeName)o=at;
+    if(!o){a.insertBefore(n,at);continue}
+    if(k!=null)K.delete(k);
+    if(o===at)at=at.nextSibling;else a.insertBefore(o,at);
+    if(o.nodeType!==1){if(o.data!==n.data)o.data=n.data;continue}
+    // set by the page itself, not by the template: an open shop menu, its position and the labels of the list
+    for(const x of [...o.attributes])if(!n.hasAttribute(x.name)&&x.name!=='data-l'&&!(x.name==='open'&&o.classList.contains('shops'))&&!(x.name==='style'&&o.classList.contains('menu')))o.removeAttribute(x.name);
+    for(const x of n.attributes)if(o.getAttribute(x.name)!==x.value)o.setAttribute(x.name,x.value);
+    morph(o,n)}
+  while(at){const n=at.nextSibling;at.remove();at=n}}
 const signed=(v,pct)=>(v>0.004?'+':'')+eur.format(Math.abs(v)<=0.004?0:v)+(pct!=null&&isFinite(pct)?' ('+(pct>0.05?'+':'')+pct.toLocaleString('es-ES',{maximumFractionDigits:1})+' %)':'');
 const toneOf=v=>v>0.004?'up':v<-0.004?'down':'';
 const dayLbl=d=>new Date(d+'T12:00:00').toLocaleDateString('es-ES',{day:'numeric',month:'short'});
@@ -1198,7 +1219,7 @@ function renderList(){
   const F=[[T[1],'l'],[T[2],'r'],[T[0],'c']].filter(x=>x[0]);
   // the glow behind the fan takes the colours of the most valuable card
   {const amb=$('fanAmb'),im=T[0]&&imgOf(priceOf(T[0].c));amb.hidden=!im;if(im&&amb.getAttribute('src')!==im)amb.src=im}
-  $('fan').innerHTML=F.length?F.map(([r,k])=>{const im=imgOf(priceOf(r.c));return '<div class="fc '+k+'">'+(im?'<img src="'+esc(im)+'" alt="'+esc(r.c.name)+'">':'<span class="ph">'+esc(cut(r.c.name,40))+'</span>')+'<span class="badge">'+esc(fmt(r.val))+'</span></div>'}).join(''):'<div class="empty">'+(loaded?'Aquí verás tus cartas más valiosas en cuanto tengan precio.':'')+'</div>';
+  patch($('fan'),F.length?F.map(([r,k])=>{const im=imgOf(priceOf(r.c));return '<div class="fc '+k+'" data-k="'+esc(r.c.id)+'">'+(im?'<img src="'+esc(im)+'" alt="'+esc(r.c.name)+'">':'<span class="ph">'+esc(cut(r.c.name,40))+'</span>')+'<span class="badge">'+esc(fmt(r.val))+'</span></div>'}).join(''):'<div class="empty">'+(loaded?'Aquí verás tus cartas más valiosas en cuanto tengan precio.':'')+'</div>');
   const CH=R.map(r=>({r,ch:change(r.c)})).filter(x=>x.ch);
   const dl=$('delta');
   if(CH.length){const d=CH.reduce((a,x)=>a+x.ch.d,0),base=CH.reduce((a,x)=>a+x.ch.base,0),from=CH.map(x=>x.ch.from).sort().pop();
@@ -1210,8 +1231,8 @@ function renderList(){
   } else {$('vDelta').textContent=loaded&&R.length?'Aparecerán tras la próxima actualización':'Sin cambios todavía';dl.className='chip';dl.textContent=loaded&&R.length?'El cambio diario aparecerá tras la próxima actualización':'Sin cambios todavía'}
   const mv=(L,empty)=>L.length?L.map(x=>{const c=x.r.c,im=imgOf(priceOf(c));return '<li>'+(im?'<img class="th" src="'+esc(im)+'" alt="">':'<div class="th"></div>')+'<div><div class="nm">'+nm(c.name)+(x.r.q>1?' ×'+x.r.q:'')+'</div><div class="meta">'+esc(c.setName||'Set sin indicar')+'</div></div><div class="dv '+(x.ch.d>0?'up':'down')+'">'+(x.ch.d>0?'+':'')+esc(eur.format(x.ch.d))+'<small>'+esc((x.ch.pct>0?'+':'')+x.ch.pct.toLocaleString('es-ES',{maximumFractionDigits:1})+' %')+'</small></div></li>'}).join(''):'<li class="none">'+empty+'</li>';
   const noYet=CH.length?'':'Aparecerán tras la próxima actualización de precios.';
-  $('ups').innerHTML=mv(CH.filter(x=>x.ch.d>0.004).sort((a,b)=>b.ch.d-a.ch.d).slice(0,4),noYet||'Ninguna ha subido.');
-  $('downs').innerHTML=mv(CH.filter(x=>x.ch.d<-0.004).sort((a,b)=>a.ch.d-b.ch.d).slice(0,4),noYet||'Ninguna ha bajado.');
+  patch($('ups'),mv(CH.filter(x=>x.ch.d>0.004).sort((a,b)=>b.ch.d-a.ch.d).slice(0,4),noYet||'Ninguna ha subido.'));
+  patch($('downs'),mv(CH.filter(x=>x.ch.d<-0.004).sort((a,b)=>a.ch.d-b.ch.d).slice(0,4),noYet||'Ninguna ha bajado.'));
   const q=$('q').value.trim().toLowerCase();
   let L=R.filter(r=>!q||[r.c.name,r.c.setName,r.c.setId,r.c.number,r.c.lang].join(' ').toLowerCase().includes(q));
   const s=$('sort').value,nv=v=>v==null?-Infinity:v;
@@ -1229,7 +1250,7 @@ function renderList(){
   const actsOf=(c,p)=>'<div class="cact">'+shops(c,p)+'<span class="qty"><button class="lnk ico del" data-d="'+esc(c.id)+'" title="'+(c.qty>1?'Quitar una':'Quitar carta')+'" aria-label="'+(c.qty>1?'Quitar una ':'Quitar ')+esc(c.name)+'">'+glyph('M6 12h12')+'</button><button class="lnk ico add" data-p="'+esc(c.id)+'" title="Añadir otra igual" aria-label="Añadir otra '+esc(c.name)+'">'+glyph('M6 12h12M12 6v12')+'</button></span>'+edB(c)+'</div>';
   const block=L=>{if(ls.view!=='list'){
     return '<div class="grid'+(ls.view==='small'?' small':'')+'">'+L.map(r=>{const c=r.c,p=priceOf(c),im=imgOf(p);
-      return '<div class="tile"><button type="button" class="pic" data-v="'+esc(c.id)+'" aria-label="Ver '+esc(c.name)+' en grande">'+(im?'<img src="'+esc(im)+'" alt="'+esc(c.name)+'" loading="lazy">':'<span class="ph">'+esc(cut(c.name,40))+'</span>')
+      return '<div class="tile" data-k="'+esc(c.id)+'"><button type="button" class="pic" data-v="'+esc(c.id)+'" aria-label="Ver '+esc(c.name)+' en grande">'+(im?'<img src="'+esc(im)+'" alt="'+esc(c.name)+'" loading="lazy">':'<span class="ph">'+esc(cut(c.name,40))+'</span>')
       +flagOf(c.lang)+(r.q>1?'<span class="qbadge">×'+r.q+'</span>':'')
       +(r.u!=null?'<span class="badge"'+(r.s==='est'?' title="Precio estimado"':'')+'>'+esc(fmt(r.u))+(r.s==='est'?' <small style="font-weight:400">estimación</small>':'')+(()=>{const ch=change(c);return ch&&Math.abs(ch.u)>0.004?' <span style="color:'+(ch.u>0?'#7be0a2':'#ff9a90')+'">'+(ch.u>0?'▲':'▼')+'</span>':''})()+'</span>':'<span class="badge pend">'+(p?'Sin precio':'Pendiente')+'</span>')+'</button>'
       +'<div class="tn">'+nm(c.name)+'</div><div class="meta">'+esc(c.setName||'Set sin indicar')+(c.number?' · '+esc(c.number):'')+esc(finTag(c))+esc(spTag(c))+'</div>'
@@ -1241,7 +1262,7 @@ function renderList(){
     const cml=r.u!=null&&m!=='trend'&&m!=='avg7'&&p&&p.trend>0?'<div class="meta">Tendencia en Cardmarket: '+esc(fmt(p.trend))+'</div>':'';
     const pc=(r.u!=null?esc(fmt(r.u))+(r.s==='est'?'<div class="meta">Precio estimado</div>':''):'<span class="pend">'+(p?'Sin precio':'Pendiente')+'</span>')+chl+cml;
     const link=linkOf(c,p),im=imgOf(p);
-    return '<tr><td><div class="cw">'+(im?'<button type="button" class="thb" data-v="'+esc(c.id)+'" aria-label="Ver '+esc(c.name)+' en grande"><img class="th" src="'+esc(im)+'" alt="" loading="lazy"></button>':'<div class="th"></div>')+'<div><div class="cn">'+nm(c.name)+'</div><div class="meta">'+esc(c.setName||'Set sin indicar')+(c.number?' · '+esc(c.number):'')+esc(finTag(c))+esc(spTag(c))+'</div>'+(p&&p.ok&&p.cmName?'<div class="meta">Identificada como: '+esc(p.cmName)+'</div>':p&&!p.ok&&p.why?'<div class="meta">'+esc(String(p.why).split(':')[0])+'</div>':'')+'</div></div></td>'
+    return '<tr data-k="'+esc(c.id)+'"><td><div class="cw">'+(im?'<button type="button" class="thb" data-v="'+esc(c.id)+'" aria-label="Ver '+esc(c.name)+' en grande"><img class="th" src="'+esc(im)+'" alt="" loading="lazy"></button>':'<div class="th"></div>')+'<div><div class="cn">'+nm(c.name)+'</div><div class="meta">'+esc(c.setName||'Set sin indicar')+(c.number?' · '+esc(c.number):'')+esc(finTag(c))+esc(spTag(c))+'</div>'+(p&&p.ok&&p.cmName?'<div class="meta">Identificada como: '+esc(p.cmName)+'</div>':p&&!p.ok&&p.why?'<div class="meta">'+esc(String(p.why).split(':')[0])+'</div>':'')+'</div></div></td>'
     +'<td><span class="pill">'+flagOf(c.lang)+esc(c.lang)+'</span><span class="pill">'+esc(c.cond)+'</span></td>'
     +'<td class="r">'+r.q+'</td><td class="r">'+pc+'</td>'
     +'<td class="r"><b>'+(r.val!=null?esc(fmt(r.val)):'—')+'</b></td>'
@@ -1252,7 +1273,7 @@ function renderList(){
       const g=G.get(k);g.rows.push(r);g.v+=r.val||0;g.n+=r.q}
     const closed=new Set(ls.closed||[]);
     return [...G.values()].sort(s==='set'?(a,b)=>a.name.localeCompare(b.name,'es'):(a,b)=>b.v-a.v||a.name.localeCompare(b.name,'es')).map(g=>'<details class="grp" data-k="'+esc(g.k)+'"'+(closed.has(g.k)?'':' open')+'><summary><span><span class="gn">'+esc(g.name)+'</span><span class="meta">'+esc((g.sub?g.sub+' · ':'')+g.n+(g.n===1?' carta':' cartas'))+'</span></span><b class="gv">'+esc(fmt(g.v))+'</b></summary><div class="gb">'+block(g.rows)+'</div></details>').join('')};
-  w.innerHTML=ls.group?groups(L):block(L);
+  patch(w,ls.group?groups(L):block(L));
   const none=R.filter(r=>r.u==null),noCm=none.filter(r=>priceOf(r.c)).length,wait=none.length-noCm;
   $('foot').textContent=(noCm?noCm+(noCm===1?' carta sin precio en Cardmarket no suma en el total. ':' cartas sin precio en Cardmarket no suman en el total. '):'')+(wait?wait+(wait===1?' carta aún pendiente de precio. ':' cartas aún pendientes de precio. '):'')+'Precios en euros, de Cardmarket (índice oficial y TCGdex).';
 }
