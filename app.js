@@ -12,6 +12,7 @@ const hash=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCod
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
 const ICO={back:'<path d="M15 5l-7 7 7 7"/>',next:'<path d="M9 5l7 7-7 7"/>',search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
   cards:'<path d="M12 3.5 21 8l-9 4.500L3 8z"/><path d="M3 12.500 12 17l9-4.500M3 16.500 12 21l9-4.500"/>',box:'<path d="M12 3 20 7v10l-8 4-8-4V7z"/><path d="M4 7l8 4 8-4M12 11v10"/>'};
+const clearX='<button type="button" class="xq" aria-label="Borrar lo escrito"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>';
 const ico=n=>'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+ICO[n]+'</svg>';
 
 /* ---- catalogue data ---- */
@@ -80,7 +81,7 @@ function paged(box,items,size,html,first){moreIO?.disconnect();box.innerHTML='';
 const catIn=$('catIn');
 catIn.innerHTML='<div id="catHead"><h2 class="vtitle">Catálogo</h2><div class="ctabs" role="tablist" aria-label="Qué ver">'
   +'<a role="tab" id="tabCards" href="#catalogo" aria-controls="catCards">'+ico('cards')+'<span>Cartas</span></a><a role="tab" id="tabSealed" href="#sellados" aria-controls="catSealed">'+ico('box')+'<span>Productos sellados</span></a></div></div>'
-  +'<div id="catCards" role="tabpanel"><div id="catList"><label class="search">'+ico('search')+'<input type="search" id="catQ" placeholder="Busca un set o una carta" aria-label="Busca un set o una carta" autocomplete="off"></label><div id="catResults" hidden></div><div id="catBrowse"><section class="mysets" id="mySets" aria-label="Tus sets" hidden></section><nav class="chips" id="serChips" aria-label="Series"></nav><div id="serList"></div></div></div>'
+  +'<div id="catCards" role="tabpanel"><div id="catList"><label class="search">'+ico('search')+'<input type="search" id="catQ" placeholder="Busca un set o una carta" aria-label="Busca un set o una carta" autocomplete="off">'+clearX+'</label><div id="catResults" hidden></div><div id="catBrowse"><section class="mysets" id="mySets" aria-label="Tus sets" hidden></section><nav class="chips" id="serChips" aria-label="Series"></nav><div id="serList"></div></div></div>'
   +'<div id="catSerie" hidden></div><div id="catSet" hidden><div id="setHead"></div><div class="seg3" id="setSeg" role="group" aria-label="Filtrar cartas"><button type="button" data-f="all">Todas</button><button type="button" data-f="have">Tengo</button><button type="button" data-f="miss">Me faltan</button></div><div id="setGrid"></div></div></div>'
   +'<div id="catSealed" role="tabpanel" hidden></div>';
 let route={view:'inicio',sub:'list',id:''},setFilter='all',setSig='';
@@ -230,7 +231,7 @@ function drawSealed(){const box=$('catSealed'),g=T.GAME(),mode=g==='rb'||g==='db
   if(mode==='other'){box.innerHTML='<div class="state">De momento solo hay productos sellados de Pokémon.</div>';return}
   if(mode==='load'){box.innerHTML='<div class="state">Cargando los productos…</div>';loadSealed().then(()=>{sealGame='';if(route.sub==='sealed')drawSealed()}).catch(()=>{box.innerHTML='<div class="state">No se pudieron cargar los productos. <button type="button" id="sealRetry">Reintentar</button></div>';$('sealRetry').onclick=()=>{sealGame='';drawSealed()}});return}
   box.innerHTML='<p class="sealsum" id="sealSum" hidden></p><div class="seg3" id="sealMode" role="group" aria-label="Agrupar"><button type="button" data-m="type">Por tipo</button><button type="button" data-m="serie">Por serie</button></div>'
-    +'<label class="search">'+ico('search')+'<input type="search" id="sealQ" placeholder="Buscar un producto" aria-label="Buscar un producto" autocomplete="off"></label><div class="chips" id="sealChips"></div>'
+    +'<label class="search">'+ico('search')+'<input type="search" id="sealQ" placeholder="Buscar un producto" aria-label="Buscar un producto" autocomplete="off">'+clearX+'</label><div class="chips" id="sealChips"></div>'
     +'<div class="sealbar"><span id="sealCount" role="status"></span><select id="sealSort" aria-label="Ordenar"><option value="new">Más nuevos</option><option value="high">Más caros</option><option value="low">Más baratos</option><option value="name">Nombre</option></select></div>'
     +'<div id="sealGrid" class="pgridS"></div><p class="note">Precios de Cardmarket. Las ilustraciones son dibujos, no fotos del producto.<span id="sealNote" hidden> Lo que marques se guarda solo en este dispositivo.</span></p>';
   $('sealQ').value=sealed.q;$('sealSort').value=sealed.sort;

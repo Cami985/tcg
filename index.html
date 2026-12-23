@@ -83,7 +83,7 @@ h1{font-size:clamp(32px,5vw,48px);margin:0 0 6px}h2{font-size:28px;margin:0 0 14
 .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-bottom:12px}
 input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
 input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
-#q{flex:1 1 220px}
+.qbox{flex:1 1 220px;position:relative;display:flex;min-width:0}#q{flex:1;min-width:0;width:100%;padding-right:48px}
 button{font:600 16px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 button.pri{background:var(--red);border-color:var(--red);color:#fff}
 button.lnk{background:none;border:0;color:var(--blue);padding:0 8px;min-height:36px}
@@ -583,7 +583,7 @@ header.hero{padding-top:max(clamp(24px,4vw,56px),64px)}
   <h2 id="cardsH">Mis cartas</h2>
   <p class="fresh" id="status" role="status" aria-live="polite">Conectando con tu colección…</p>
   <div class="tools">
-    <input id="q" type="search" placeholder="Buscar por nombre, set o número" aria-label="Buscar">
+    <span class="qbox"><input id="q" type="search" placeholder="Buscar por nombre, set o número" aria-label="Buscar"><button type="button" class="xq" aria-label="Borrar lo escrito"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></span>
     <details class="filt" id="filt"><summary><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filtros<span class="fcount" id="fCount" hidden></span></summary><div class="fmenu" id="fMenu"></div></details>
     <div hidden><select id="sort" aria-label="Ordenar">
       <option value="val">Más valiosas</option><option value="name">Nombre A–Z</option><option value="set">Set</option><option value="new">Añadidas recientemente</option>
@@ -1463,6 +1463,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){const o=document.qu
 document.addEventListener('click',e=>{const a=e.target.closest('a.esell'),c=a&&cards.get(a.dataset.es);if(!c)return;
   const t=ebayTitle(c),bad=()=>toast('Escribe este título en eBay: '+t);
   try{const w=navigator.clipboard?.writeText(t);if(w)w.then(()=>toast('Título copiado: pégalo en eBay.'),bad);else bad()}catch(err){bad()}});
+// The X of the search boxes: clears the text and keeps the keyboard open. app.css shows it only when there is text
+document.addEventListener('mousedown',e=>{if(e.target.closest('.xq'))e.preventDefault()});
+document.addEventListener('click',e=>{const b=e.target.closest('.xq');if(!b)return;e.preventDefault();const i=b.previousElementSibling;i.value='';i.dispatchEvent(new Event('input',{bubbles:true}));i.focus({preventScroll:true})});
 let qt;$('q').addEventListener('input',()=>{clearTimeout(qt);qt=setTimeout(render,120)});
 $('sort').onchange=()=>{ls.sort=$('sort').value;saveLs();render()};
 $('grpBtn').setAttribute('aria-pressed',String(!!ls.group));
