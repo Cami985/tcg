@@ -271,3 +271,6 @@ dialog button.sclose{position:absolute;right:12px;top:12px;z-index:2;width:44px;
 #avErr{color:var(--down)}
 
 @media(prefers-reduced-motion:reduce){dialog.sheet[open]{animation:none}}
+
+/* The daily change is shown only in Colección («Variaciones de precio»), not in the home screen */
+#delta{display:none}
