@@ -19,6 +19,10 @@ html:has(dialog[open]),html:has(dialog[open]) body{overflow:hidden}
 .brand img{display:block;height:22px;width:auto;max-width:44vw}
 .brand .logo-l,:root[data-theme=light] .brand .logo-d{display:none}:root[data-theme=light] .brand .logo-l{display:block}
 .avbtn{justify-self:end;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;text-decoration:none;color:var(--ink)}
+.umenu{position:relative;justify-self:end}.umenu>summary{list-style:none;cursor:pointer}.umenu>summary::-webkit-details-marker{display:none}
+.umenu .gmenu{left:auto;right:0;width:min(270px,calc(100vw - 24px))}.umenu .gmenu p{overflow:hidden;text-overflow:ellipsis;text-transform:none;letter-spacing:0;font-size:13px}
+.umenu .gmenu button{grid-template-columns:22px minmax(0,1fr);min-height:50px}.umenu .gmenu svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.umenu .gmenu [data-u=out]{border-top:1px solid rgb(128 128 140/.3);border-radius:0 0 14px 14px;margin-top:4px}
 .av{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;overflow:hidden;background:var(--card);border:1px solid var(--line)}
 .av img{width:100%;height:100%;object-fit:cover}
 .av svg{width:58%;height:58%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
@@ -267,3 +271,6 @@ dialog button.sclose{position:absolute;right:12px;top:12px;z-index:2;width:44px;
 #avErr{color:var(--down)}
 
 @media(prefers-reduced-motion:reduce){dialog.sheet[open]{animation:none}}
+
+/* The daily change is shown only in Colección («Variaciones de precio»), not in the home screen */
+#delta{display:none}
