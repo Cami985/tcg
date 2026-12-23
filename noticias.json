@@ -1,12 +1,18 @@
-{"at":"2026-12-22",
+{"at":"2026-12-23",
 "noticias":[
-{"id":"me-punos","g":"pk","f":"2026-11-19","t":"Puños Fluidos trae las Megaevoluciones Z al JCC Pokémon","x":"La próxima expansión de Megaevolución sale el sábado 6 de febrero. La encabeza Mega-Lucario Z, junto a Mega-Garchomp Z, Mega-Absol Z y Mega-Glimmora. Los torneos de prelanzamiento empiezan el 23 de enero.","s":"The Pokémon Company","u":"https://pokemon.gamespress.com/es/ALERTA-INFORMATIVA-Los-Pokemon-Megaevolucion-Z-debutan-en-la-nueva-exp","top":1},
 {"id":"db-fb13","g":"db","f":"2026-12-19","t":"Bandai presenta Super Awakening, el booster FB13 de Fusion World","x":"Tendrá 133 cartas distintas y sale el 12 de marzo de 2027, en sobres de 12 cartas.","s":"Bandai, web oficial","u":"https://www.dbs-cardgame.com/fw/en/products/01_577.html"},
 {"id":"db-3a","g":"db","f":"2026-12-19","t":"Caja del 3.er aniversario de Fusion World, en enero","x":"Incluye 10 cartas de arte alternativo con estampado metalizado, marcadores, un estuche y una caja para guardar cartas. El precio aún no se ha anunciado.","s":"Bandai, web oficial","u":"https://www.dbs-cardgame.com/fw/en/products/01_580.html"},
+{"g":"db","f":"2026-12-19","t":"Starter Deck EX: The Flash of Super Awakening (FS15)","s":"Bandai","u":"https://www.dbs-cardgame.com/fw/en/products/01_576.html","auto":1,"id":"db-48059e0edc"},
 {"id":"rb-legacy","g":"rb","f":"2026-12-18","t":"Las cartas de Legacy se enseñarán a diario desde el 5 de enero","x":"Riot publica el calendario de adelantos del sexto set de Riftbound: resumen el 4 de enero y cartas nuevas cada día hasta el 16.","s":"Riot Games","u":"https://playriftbound.com/en-us/news/announcements/legacy-preview-season"},
 {"id":"pk-machamp","g":"pk","f":"2026-12-17","t":"Machop, Machoke y Machamp, primeros adelantos de Puños Fluidos en España","x":"Libertad Digital enseña la línea evolutiva de Machamp que llegará con la expansión de febrero.","s":"Libertad Digital","u":"https://www.libertaddigital.com/cultura/2026-12-17/adelantamos-las-nuevas-cartas-de-la-expansion-megaevolucion-punos-fluidos-de-pokemon-7506523/"},
+{"g":"rb","f":"2026-12-17","t":"Best-Ofs for the North American Championship","s":"Riot Games","u":"https://playriftbound.com/en-us/news/announcements/best-ofs-for-the-north-american-championship","auto":1,"id":"rb-1422ea8d50"},
+{"g":"db","f":"2026-12-11","t":"Booster Pack: Reach the God (FB12)","s":"Bandai","u":"https://www.dbs-cardgame.com/fw/en/products/01_477.html","auto":1,"id":"db-1accbe7d9b"},
+{"g":"db","f":"2026-12-10","t":"Message from the Producer vol.6","s":"Bandai","u":"https://www.dbs-cardgame.com/fw/en/news/01_561.html","auto":1,"id":"db-54a4436e2b"},
+{"id":"me-punos","g":"pk","f":"2026-11-19","t":"Puños Fluidos trae las Megaevoluciones Z al JCC Pokémon","x":"La próxima expansión de Megaevolución sale el sábado 6 de febrero. La encabeza Mega-Lucario Z, junto a Mega-Garchomp Z, Mega-Absol Z y Mega-Glimmora. Los torneos de prelanzamiento empiezan el 23 de enero.","s":"The Pokémon Company","u":"https://pokemon.gamespress.com/es/ALERTA-INFORMATIVA-Los-Pokemon-Megaevolucion-Z-debutan-en-la-nueva-exp","top":1},
+{"g":"rb","f":"2026-11-16","t":"Celebrate Convergence Fest at Your Local Game Store!","s":"Riot Games","u":"https://playriftbound.com/en-us/news/announcements/celebrate-convergence-fest-at-american-game-stores","auto":1,"id":"rb-0f1686007f"},
+{"g":"rb","f":"2026-11-13","t":"Radiance Ban List Updates (Effective November 23, 2026)","s":"Riot Games","u":"https://playriftbound.com/en-us/news/announcements/radiance-ban-list-updates-effective-november-23-2026","auto":1,"id":"rb-c258fe53b9"},
 {"id":"pk-delta","g":"pk","f":"2026-11-06","t":"Dominio Delta ya está en las tiendas","x":"La expansión de Mega-Rayquaza ex estrena los Estadios Legendarios, que se forman uniendo dos cartas.","s":"The Pokémon Company","u":"https://pokemon.gamespress.com/es/ALERTA-INFORMATIVA-El-Pokemon-legendario-Mega-Rayquaza-ex-desciende-al","set":"me06"},
-{"id":"rb-2027","g":"rb","f":"2026-08-03","t":"Los sets de Riftbound para 2027: Legacy, The Reckoning y dos más","x":"Legacy sale el 29 de enero y The Reckoning el 30 de abril. Los sets 8 y 9 están previstos para el tercer y el cuarto trimestre.","s":"Riot Games","u":"https://playriftbound.com/en-us/news/announcements/products-and-sets-into-2027/"}
+{"g":"rb","f":"2026-10-12","t":"Preparing for the Radiance Pre-Rift","s":"Riot Games","u":"https://playriftbound.com/en-us/news/announcements/preparing-for-the-radiance-pre-rift","auto":1,"id":"rb-5711ff622b"}
 ],
 "salidas":[
 {"f":"2026-12-18","g":"db","t":"Reach the God (FB12)","k":"Expansión","u":"https://www.dbs-cardgame.com/fw/en/products/01_477.html"},
@@ -16,5 +22,6 @@
 {"f":"2027-02-06","g":"pk","t":"Megaevolución: Puños Fluidos","k":"Expansión","u":"https://pokemon.gamespress.com/es/ALERTA-INFORMATIVA-Los-Pokemon-Megaevolucion-Z-debutan-en-la-nueva-exp"},
 {"f":"2027-02-19","g":"rb","t":"Proving Grounds, 2.ª edición","k":"Mazos de inicio","u":"https://playriftbound.com/en-us/news/announcements/products-and-sets-into-2027/"},
 {"f":"2027-03-12","g":"db","t":"Super Awakening (FB13)","k":"Expansión","u":"https://www.dbs-cardgame.com/fw/en/products/01_577.html"},
+{"f":"2027-03-12","g":"db","t":"The Flash of Super Awakening (FS15)","k":"Mazo de inicio","u":"https://www.dbs-cardgame.com/fw/en/products/01_576.html","auto":1},
 {"f":"2027-04-30","g":"rb","t":"The Reckoning","k":"Expansión","u":"https://playriftbound.com/en-us/news/announcements/products-and-sets-into-2027/"}
 ]}
