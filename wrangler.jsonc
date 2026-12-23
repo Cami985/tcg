@@ -1,0 +1,11 @@
+{
+  // Cloudflare (Workers Static Assets): publica los archivos de la web tal cual, sin compilar.
+  // Qué archivos se publican: .assetsignore.
+  "name": "cartuka",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": ".",
+    // /<usuario> no existe como archivo: responde 404.html, que redirige a /?u=<usuario>.
+    "not_found_handling": "404-page"
+  }
+}

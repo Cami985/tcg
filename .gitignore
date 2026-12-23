@@ -1,3 +1,5 @@
 # Archivos que Python genera solo al ejecutar los scripts: no se guardan en el repositorio.
 __pycache__/
 *.pyc
+# Archivos que genera el programa de Cloudflare al probar en local
+.wrangler/

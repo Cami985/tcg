@@ -20,28 +20,43 @@ Idea aprobada, para hacer más adelante.
   - Guardar el porcentaje elegido en `profiles` (nueva columna; habrá que ejecutar un SQL en Supabase).
   - El email del usuario se obtiene con la clave secreta desde la tarea de GitHub, no desde la web.
 
-## Código privado con Cloudflare Pages (gratis)
+## Código privado con Cloudflare (gratis)
 
-Ya se puede hacer: tcgtracker.es funciona. Pedido por la persona dueña para que no le copien la web (diciembre de 2026).
+Pedido por la persona dueña para que no le copien la web. Plan revisado el 23-12-2026; todavía no se ha movido nada.
 
-- **Objetivo:** que el repositorio (el código, los scripts, el SQL y la documentación) sea privado sin pagar GitHub Pro.
-  La web sigue pública en tcgtracker.es y nadie pierde su cuenta ni sus cartas (los datos están en Supabase, no en GitHub).
-- **Límite honesto:** el HTML, CSS y JS que ve el navegador siempre se pueden descargar desde la web; ser privado evita copiar
-  el repositorio entero (tareas, catálogo, historial), no el aspecto de la página. La protección legal es `LICENSE`
-  («todos los derechos reservados»), que permite pedir la retirada de una copia (DMCA en GitHub y en la mayoría de hostings).
-- **Cómo:** conectar Cloudflare Pages a la cuenta de GitHub, publicar desde el repositorio privado (sin paso de compilación,
-  carpeta raíz) y poner el dominio tcgtracker.es en Cloudflare (cambiar los DNS en Hostinger según indique Cloudflare).
-  Para no cortar la web: primero comprobarla en la dirección `*.pages.dev` y solo después cambiar el dominio.
-- Las rutas /<usuario> dependen de `404.html` (GitHub Pages lo sirve para páginas que no existen): en Cloudflare habrá que
-  comprobarlo o añadir un `_redirects` equivalente (`/:usuario  /?u=:usuario  302`, sin tapar `entrar.html` ni los `.js`).
-- **Minutos de GitHub Actions:** en privado hay 2.000 minutos/mes gratis. Medido en una semana de diciembre de 2026
-  (con muchas pruebas): unos 700/mes, de los que ~270 son la publicación de GitHub Pages, que desaparece con Cloudflare.
-- **Espacio de Actions:** en privado hay 500 MB gratis para «artifacts». Las copias de seguridad ocupan ~4 MB cada una × 30 días
-  (~120 MB, y crece con las imágenes). Si se llena, la copia falla y avisa por Telegram: entonces bajar `retention-days`.
-- **Qué hay que adaptar en el código al pasar a privado:**
-  - `scripts/auditoria.mjs`: la comprobación de «pages build and deployment» → revisar el estado del despliegue de Cloudflare
-    (estado del commit en GitHub o la API de Cloudflare); quitar el botón `publicar:<id>` del bot y de la auditoría.
-  - Bot: el enlace «raw» para publicar la función ya no se abre sin sesión; la persona dueña, con su sesión de GitHub iniciada,
-    abre el archivo y usa «Copy raw file». `/almacenamiento` sigue funcionando (el token del bot ya puede leer `tcg`).
-  - El repositorio `juegos` también es público: decidir si se pasa a privado igual (misma idea, otra web de Cloudflare Pages).
-- Al final: poner el repositorio en privado, quitar el dominio de GitHub Pages y actualizar Supabase (Site URL / Redirect URLs) si cambia algo.
+- **Objetivo:** que los repositorios `tcg` y `juegos` sean privados sin pagar. Al hacerlos privados con el plan gratuito, GitHub
+  apaga GitHub Pages; por eso las webs se mueven antes. Los datos están en Supabase y no se tocan.
+- **Límite honesto:** lo que ve el navegador siempre se puede descargar. Lo que deja de verse es el historial, los scripts, el SQL y
+  la documentación (hoy también se abren en `tcgtracker.es/AGENTS.md`, porque GitHub Pages publica la carpeta entera).
+- **Workers en vez de Pages:** la documentación de Cloudflare recomienda «Workers Static Assets» para webs estáticas nuevas. Misma cuenta y
+  también gratis (archivos sin límite de visitas; 3.000 minutos de publicación al mes).
+- **Configuración:** `wrangler.jsonc` y `.assetsignore` en los dos repositorios. `.assetsignore` es una lista de lo permitido.
+- **No añadas un `_redirects` para `/<usuario>`:** Cloudflare aplica las redirecciones aunque exista el archivo, así que
+  taparía `entrar` y los `.js`. `404.html` ya hace ese trabajo (probado con `wrangler dev`).
+- `entrar.html` pasa a verse como `/entrar` (Cloudflare quita el `.html`); el enlace antiguo sigue valiendo y conserva lo que va tras `#`.
+
+**Orden (cada paso, con el «sí» de la persona dueña):**
+1. Copia de prueba en `*.workers.dev` de las dos webs, conectadas a GitHub. El dominio sigue en GitHub.
+2. Añadir `tcgtracker.es` a Cloudflare con los mismos registros de hoy, en modo «solo DNS»: A `185.199.108.153`, `.109.153`, `.110.153` y `.111.153`;
+   `www` CNAME `cami985.github.io`; MX `0 .`; TXT `v=spf1 -all`; `_dmarc` TXT `v=DMARC1; p=reject`. No hay DNSSEC (sin registro DS).
+3. Cambiar los servidores de nombres en Hostinger (hoy `aurora` y `nebula.dns-parking.com`). La web sigue saliendo de GitHub. Hasta 24 horas.
+4. Pasar `tcgtracker.es` a la copia de Cloudflare; `www` redirige al dominio. Activar «Always Use HTTPS» y desactivar
+   «Email Address Obfuscation» (cambia el HTML). Volver atrás: poner otra vez los registros del paso 2, mientras GitHub Pages siga encendido.
+5. Juegos: `juegos.tcgtracker.es`. Añadirla en Supabase (Redirect URLs) y en `ORIGENES` de `borrar-cuenta`; cambiarla en
+   `privacidad-y-condiciones.html` (también quién publica la web y su fecha) y en `JUEGOS` de `scripts/auditoria.mjs`. En la dirección nueva hay que volver a iniciar sesión.
+6. Unos días después, adaptar las tareas (abajo) y poner los repositorios en privado. Desde ahí, volver atrás exige hacerlos públicos otra vez.
+   `cami985.github.io/tcg/` y `/juegos/` dejan de funcionar, salvo que un repositorio público pequeño (`cami985.github.io`) redirija.
+
+**Minutos de GitHub Actions** (2.000 al mes gratis, para todos los repositorios privados juntos; cada ejecución se redondea al minuto).
+Medido del 17 al 23-12-2026, solo tareas programadas: `tcg` ~40 al día (~1.200 al mes) y `juegos` ~25 al día (~750 al mes). Total ~1.950, sin contar las
+lanzadas a mano: **no cabe con margen**. La tarea de cada hora de `juegos` no hace nada mientras falten las claves de eBay:
+pausarla deja el total en ~1.200. Al ponerlas, cada 3 horas bastaría (~250 al mes). Si se agotan, se paran precios y copias hasta el mes siguiente.
+
+**Espacio de Actions** (500 MB gratis): cada copia de seguridad ocupa ya ~10 MB (~300 MB en 30 días, y crece). Antes de llegar, bajar `retention-days`.
+
+**Qué hay que adaptar antes de hacerlos privados:**
+- `scripts/auditoria.mjs`: quitar «pages build and deployment» y el botón `publicar:<id>` (también en el bot); cambiar los avisos que mandan a
+  Settings → Pages; añadir una comprobación de que `/AGENTS.md` no se publica. Las partes que leen el repositorio `juegos` (ejecuciones y claves
+  secretas) dejarán de poder: el token automático solo ve su propio repositorio. Pasarlas a una tarea dentro de `juegos`.
+- Bot: el token `GITHUB_TOKEN` solo ve `tcg`, así que `/almacenamiento` dirá «no se pudo consultar» para `juegos`. El enlace «raw» para publicar funciones pide sesión.
+- Quitar el archivo `CNAME` y actualizar `AGENTS.md`, `ARQUITECTURA.md` y `SEGURIDAD.md`.
