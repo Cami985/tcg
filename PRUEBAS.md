@@ -28,6 +28,8 @@ El informe completo llega los lunes por Telegram. Otros días solo avisa si hay 
 
 ## Antes de publicar un cambio
 
+Si se toca `scripts/noticias.py`: `python3 scripts/test_noticias.py` (sin red).
+
 Con una cuenta de prueba, en móvil y en ordenador:
 
 - [ ] Entrar, salir y volver a entrar.

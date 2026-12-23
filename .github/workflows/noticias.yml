@@ -1,0 +1,54 @@
+name: Noticias
+
+# Cada 3 días renueva las noticias y próximas salidas del inicio (noticias.json), sin IA.
+# Solo guarda título, fecha, fuente y enlace. Lo escrito a mano se respeta. Si una fuente falla, las demás se guardan.
+on:
+  schedule:
+    - cron: "37 4 */3 * *"   # cada 3 días, ~05:37 (Madrid, invierno); a fin de mes puede pasar solo 1 día
+  workflow_dispatch:
+
+concurrency:
+  group: noticias
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  noticias:
+    if: github.repository == 'Cami985/tcg'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Actualizar las noticias
+        run: |
+          set -o pipefail
+          python -I scripts/noticias.py | tee resumen.txt
+      - name: Subir los cambios
+        # Also after a failed source: what the others found is still saved (the job stays red).
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+        run: |
+          if git diff --quiet -- noticias.json; then echo "Sin cambios"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add noticias.json
+          git commit -m "Noticias y próximas salidas" -m "$(cat resumen.txt 2>/dev/null)"
+          git pull --rebase
+          git push
+      - name: Avisar por Telegram si las noticias han fallado
+        if: failure() && github.ref == 'refs/heads/main' && env.TELEGRAM_TOKEN != '' && env.TELEGRAM_CHAT_ID != ''
+        env:
+          URL_RUN: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          texto=$(printf '⚠️ La actualización de las noticias ha fallado (o una de sus fuentes).\n\nLo que sí se pudo actualizar se ha guardado igualmente.\nSi vuelve a fallar, pásale este enlace a tu agente:\n%s' "$URL_RUN")
+          curl -sS -o /dev/null -w "Telegram: HTTP %{http_code}\n" --fail-with-body \
+            "https://api.telegram.org/bot${TELEGRAM_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" --data-urlencode "text=${texto}" \
+            -d disable_web_page_preview=true

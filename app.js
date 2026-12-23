@@ -318,7 +318,7 @@ function drawNews(){const top=$('newsTop'),rest=$('newsRest');
   const now=new Date(),today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
   const S=mine(news.dates).map(s=>[s,Math.round((Date.parse(s.f)-today)/864e5)]).filter(x=>x[1]>=-14).sort((a,b)=>a[0].f.localeCompare(b[0].f)),more=L.filter(n=>n!==lead);
   setH(rest,'<div class="in"><section aria-labelledby="relH"><h2 class="sech" id="relH">Próximas salidas</h2>'
-    +(S.length?'<ol class="rel" tabindex="0" aria-label="Calendario de salidas">'+S.map(relItem).join('')+'</ol><p class="note">Fechas oficiales; pueden variar según el país.</p>':'<p class="note">No hay salidas anunciadas'+esc(of)+' por ahora.</p>')+'</section>'
+    +(S.length?'<ol class="rel" tabindex="0" aria-label="Calendario de salidas">'+S.map(relItem).join('')+'</ol><p class="note">Fechas anunciadas; pueden variar según el país.</p>':'<p class="note">No hay salidas anunciadas'+esc(of)+' por ahora.</p>')+'</section>'
     +'<section aria-labelledby="moreH"><h2 class="sech" id="moreH">Más noticias</h2>'+(more.length?'<div class="nlist">'+more.map(newsItem).join('')+'</div>':'<p class="note">No hay '+(lead?'más ':'')+'noticias'+esc(of)+' por ahora.</p>')
     +(news.at?'<p class="note nfoot">Noticias revisadas el '+esc(longDay(news.at))+'</p>':'')+'</section></div>')}
 
