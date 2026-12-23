@@ -92,6 +92,13 @@ html:has(dialog[open]),html:has(dialog[open]) body{overflow:hidden}
 .sech{margin:0 0 14px;font-size:24px}
 .rel{display:flex;list-style:none;margin:0;padding:0 0 4px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
 .rel::-webkit-scrollbar{display:none}
+.relhead{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin-bottom:8px}.relhead .sech{margin:0}
+.relnav{display:flex;gap:8px}.relnav[hidden]{display:none}
+button.relgo{display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:50%}
+.relgo svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.relgo[aria-disabled=true]{opacity:.35;cursor:default}
+/* the right edge fades while there are later dates */
+.rel.more{-webkit-mask-image:linear-gradient(to left,transparent,#000 32px);mask-image:linear-gradient(to left,transparent,#000 32px)}
 .rel li{position:relative;flex:0 0 164px;scroll-snap-align:start;border-top:1px solid var(--line);margin-top:6px}
 .rel li::before{content:"";position:absolute;left:0;top:-5px;width:9px;height:9px;border-radius:50%;background:var(--mute)}
 .rel li.now::before{background:var(--up);box-shadow:0 0 0 4px color-mix(in srgb,var(--up) 22%,transparent)}
