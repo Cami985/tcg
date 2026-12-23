@@ -1,0 +1,76 @@
+# Progreso de Cartuka
+
+Qué está hecho, qué falta y qué se ha dejado para más adelante. **Actualizado: 23 de diciembre de 2026.**
+
+Entre paréntesis va el número de la propuesta de cambio en GitHub (por ejemplo, #37 es https://github.com/Cami985/tcg/pull/37).
+
+## En una mirada
+
+- **La web funciona:** https://tcgtracker.es. La última revisión automática (23-12, 21:51 hora española) salió «Todo correcto».
+- **El rediseño como Cartuka está publicado** desde el 23 de diciembre, y no queda ningún cambio a medias en GitHub.
+- **Aún no se ha abierto al público general.** No hay fecha.
+
+## Falta comprobar a mano
+
+Está publicado, pero la revisión automática no puede verlo. Marca con `[x]` lo que ya esté visto.
+
+- [ ] En el iPhone: la portada se abre sin teclado y sin ofrecer la contraseña (#48).
+- [ ] En el iPhone: las cartas no parpadean al añadir o quitar (#45).
+- [ ] En el iPhone: Cartuka instalada como app se ve bien (#58).
+- [ ] Al crear una cuenta de verdad sale «¡Cuenta creada!» y llega el email (#60).
+- [ ] El email de «He olvidado mi contraseña» llega y deja poner una nueva (#40).
+- [ ] El menú de arriba en ordenador se ve bien en Safari y en Firefox (#62).
+
+## Pendiente
+
+- [ ] **Contraseña de 8 caracteres como mínimo en Supabase** (donde se guardan las cuentas). La web ya lo pide; falta confirmarlo en su panel.
+- [ ] **Web de juegos:** claves de eBay para el precio estimado de los precintados. El programa ya está hecho. Pasos en el
+  [`PENDIENTE.md` de juegos](https://github.com/Cami985/juegos/blob/main/PENDIENTE.md).
+
+## Antes de abrirla al público
+
+Empieza cuando la persona dueña diga que la va a lanzar, no antes.
+
+- [ ] Revisión a fondo con varios agentes a la vez. Áreas propuestas: seguridad y datos, móvil y navegadores, textos y parte legal, velocidad.
+- [ ] Servicio propio para los emails de las cuentas (propuesto: Resend). El incluido en Supabase envía muy pocos por hora.
+- [ ] Permisos para usar las imágenes de las cartas: los de Pokémon y Bandai están sin comprobar.
+- [ ] Comprobar que no haya marcas ni logos registrados parecidos a «Cartuka».
+
+## Para más adelante
+
+- **GitHub privado** (cartas y juegos). Aprobado, sin empezar. Antes hay que mover la web a Cloudflare Pages, otro alojamiento gratuito.
+  Detalles en `PENDIENTE.md`.
+- **Avisos por email cuando una carta sube de precio.** Idea aprobada, sin empezar. Detalles en `PENDIENTE.md`.
+- **App en App Store y Google Play.** Sin decidir. De momento la web se puede instalar en el móvil.
+
+## Hecho
+
+### 23 de diciembre de 2026
+- Rediseño con aspecto de app, nombre y logo de Cartuka (#37), con ajustes posteriores (#38, #39, #43, #45, #46).
+- Recuperar contraseña y eliminar cuenta (#40).
+- Sección de arte con obras de uso permitido (#41).
+- Noticias y próximas salidas que se renuevan solas cada 3 días (#42), con flechas para ver todas las fechas (#59).
+- Enlaces a eBay en cada carta para comprar y vender (#44).
+- Portada animada para quien no ha entrado (#47, #48).
+- Colección: juego elegido a la vista y botones para borrar búsquedas y filtros (#49, #50, #51).
+- Páginas legales (#53 a #57). Son un borrador que no ha revisado un abogado.
+- Arreglos de la revisión de 20 puntos: compartir enlaces, letras propias y página de error (#55).
+- La web se puede instalar en el móvil (#58).
+- Pantalla «¡Cuenta creada!» y errores visibles al registrarse (#60).
+- Menú arriba en ordenador (#62).
+- Documentos del proyecto (#36).
+
+### Del 16 al 22 de diciembre de 2026
+- Revisión automática de la web (#1), primero semanal y después diaria (#32), que también mira la web de juegos (#20).
+- Bot de Telegram con avisos y órdenes (#7, #8, #10, #21).
+- Copia de seguridad diaria y cifrada (#13).
+- Mejoras de seguridad (#6, #13, #34) y licencia «todos los derechos reservados» (#22).
+- Colecciones japonesas y asiáticas, y casillas Holo y Holo reverse.
+- Carta ampliada con efecto 3D y arreglos en el móvil (#26 a #30).
+
+## Cómo mantener este archivo
+
+- Con cada cambio publicado: añádelo a «Hecho», quita lo que ya no falte y cambia la fecha de arriba.
+- Pasa algo a «Hecho» solo si está publicado. Si falta verlo en un móvil o con una cuenta real, apúntalo también en «Falta comprobar a mano».
+- Aquí va el resumen; las explicaciones largas de las ideas van en `PENDIENTE.md`.
+- El repositorio es público: nada de emails personales, datos de usuarios, claves ni fallos de seguridad sin arreglar.
