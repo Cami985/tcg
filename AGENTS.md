@@ -119,7 +119,7 @@ Web **estática, sin paso de compilación**, publicada con **GitHub Pages** desd
 
 | Workflow | Cuándo | Qué hace |
 |---|---|---|
-| `precios.yml` («Precios») | Cada día ~06:17 (completa) y cada hora (solo cartas nuevas) | `scripts/sync.py` + `scripts/refresh_prices.py`: precios de Cardmarket (guía oficial; Dragon Ball usa la guía 13 y la imagen de CardTrader), TCGdex, TCGplayer (en euros con el cambio del BCE) y CardTrader. Una vez al mes hace un commit pequeño (`.ultima-actualizacion`) para que GitHub no pause las tareas programadas. Lee las cartas por páginas de 1.000 (límite de Supabase); si una fuente falla, la carta conserva su precio anterior. Si falla en `main`, avisa por Telegram con botón para repetir. |
+| `precios.yml` («Precios») | Cada día ~06:17 (completa) y cada 3 horas (solo cartas nuevas) | `scripts/sync.py` + `scripts/refresh_prices.py`: precios de Cardmarket (guía oficial; Dragon Ball usa la guía 13 y la imagen de CardTrader), TCGdex, TCGplayer (en euros con el cambio del BCE) y CardTrader. Una vez al mes hace un commit pequeño (`.ultima-actualizacion`) para que GitHub no pause las tareas programadas. Lee las cartas por páginas de 1.000 (límite de Supabase); si una fuente falla, la carta conserva su precio anterior. Si falla en `main`, avisa por Telegram con botón para repetir. |
 | `catalogo.yml` («Catálogo») | Lunes ~04:23 | `scripts/catalogo.py`: añade sets y cartas nuevos (Pokémon de TCGdex, Riftbound de dotgg, Dragon Ball de CardTrader con `CARDTRADER_TOKEN`). Al catálogo solo añade, nunca cambia ni borra. Después `scripts/app_datos.py` renueva `catalogo.json` y `sellados.json`, y `scripts/consulta.py` los de `vendor/consulta/`. Si falla una parte, guarda las demás, sale en rojo y avisa por Telegram (en `main`). |
 | `noticias.yml` («Noticias») | Cada 3 días ~05:37 y a mano | `scripts/noticias.py`: añade a `noticias.json` lo nuevo de sus fuentes, respetando el `robots.txt` de cada web, y quita lo caducado. Si falla una fuente, guarda lo de las demás, sale en rojo y avisa por Telegram (en `main`). |
 | `auditoria.yml` («Auditoría semanal») | Cada día ~08:23 y a mano | Ver «Auditoría». El informe completo (issue y Telegram) sale los lunes, a mano y con `/auditoria`; los demás días solo avisa por Telegram si hay errores. |
@@ -166,7 +166,7 @@ Si se lanza desde una rama que no es `main`, no publica nada: sirve para probar 
 
 ## Bot de Telegram (`supabase/functions/telegram-bot/index.ts`)
 
-Edge Function de Supabase (Deno), sin IA. Órdenes: `/auditoria` (lanza el workflow de auditoría), `/estado` (último informe),
+Edge Function de Supabase (Deno), sin IA. Órdenes: `/auditoria` (lanza el workflow de auditoría), `/estado` (último informe y, encima, los minutos del mes: GitHub Actions, de 2.000, y publicaciones en Cloudflare, de 3.000; son estimaciones propias que suman la duración de cada tarea y cada publicación de `tcg` y `juegos`),
 `/usuarios` (cuentas y actividad, separando cartas y juegos), `/almacenamiento` (base de datos por web, imágenes y tamaño de los
 repositorios `tcg` y `juegos`), `/copia` (última copia de seguridad, tamaño y cuántas hay guardadas; con botón si falló) y `/ayuda`. Cada lunes llega solo el informe de la auditoría, y cualquier otro día si encuentra errores.
 También avisa de cada registro nuevo (con el email enmascarado, por ejemplo `c***@g***.com`), una sola vez por cuenta: la marca `aviso_registro` va en el `app_metadata` de la cuenta, que solo cambia la clave secreta.
@@ -176,7 +176,8 @@ También avisa de cada registro nuevo (con el email enmascarado, por ejemplo `c*
 - **Seguridad:** solo responde al chat `TELEGRAM_CHAT_ID`, y solo acepta llamadas de Telegram con la cabecera
   `X-Telegram-Bot-Api-Secret-Token` igual al **sha256 (hex) del token del bot**. El workflow la configura con `setWebhook`.
   «Verify JWT» está **desactivado** en esta función: Telegram no manda JWT.
-- **Secretos de la función** (Supabase → Edge Functions → Secrets): `TELEGRAM_TOKEN`, `TELEGRAM_CHAT_ID` y `GITHUB_TOKEN`
+- **Secretos de la función** (Supabase → Edge Functions → Secrets): `TELEGRAM_TOKEN`, `TELEGRAM_CHAT_ID`, `CLOUDFLARE_TOKEN` (opcional: token de **usuario** de Cloudflare,
+  no de cuenta, solo con «Workers Builds Configuration: Read», para `/estado`) y `GITHUB_TOKEN`
   (token *fine-grained* de GitHub con «Actions: read and write» solo en `tcg`, para `/auditoria`; con la caducidad que se eligió al crearlo; recomendado 1 año).
   `SUPABASE_URL` y la clave secreta las pone Supabase solo.
 - **Publicar cambios:** no hay CLI ni clave de administración. La persona dueña pega el código en Supabase → Edge Functions →

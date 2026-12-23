@@ -639,7 +639,7 @@ header.hero{padding-top:max(clamp(24px,4vw,56px),64px)}
 <section class="band upd" data-screen="perfil"><div class="in"><details class="more"><summary>Más información</summary><p class="note" id="foot"></p><div class="cols updb">
   <div>
     <h2>Precios</h2>
-    <p>El valor de tu colección es siempre el de Cardmarket, el mayor mercado europeo: sale de su índice oficial de precios (su “Price Guide”, también a través de TCGdex) y se actualiza solo cada día. CardTrader y TCGplayer (pasado a euros con el cambio del Banco Central Europeo) se muestran únicamente para comparar. Cuando añades una carta, su precio y su imagen aparecen en una hora como mucho.</p>
+    <p>El valor de tu colección es siempre el de Cardmarket, el mayor mercado europeo: sale de su índice oficial de precios (su “Price Guide”, también a través de TCGdex) y se actualiza solo cada día. CardTrader y TCGplayer (pasado a euros con el cambio del Banco Central Europeo) se muestran únicamente para comparar. Cuando añades una carta, su precio y su imagen aparecen en unas horas.</p>
   </div>
   <div>
     <h2>Qué hay que saber</h2>
@@ -1101,7 +1101,7 @@ function fillView(){const v=$('viewDlg'),c=sheetCard(v.dataset.c);if(!c)return;
       else if(p.ok)h+='<p class="vnote">'+(p.foil?'Es el precio de la versión foil (brillante). ':'')+(p.at?'Precios del '+esc(dayLbl(p.at))+(p.live?'.':'; se renuevan cada semana.'):'')+' No distinguen idioma ni estado.</p>'}
     else if(no.length)h+='<p class="vnote">No está en '+esc(no.join(' ni en '))+'.</p>'}
   else if(c.look)h='<p class="vnote">Buscando el precio…</p>';
-  else{const r=ebayRow(c);h='<p class="vnote">Los precios llegarán en menos de una hora.</p><div class="vshops"><a href="'+esc(r[1])+'" target="_blank" rel="noopener"><span>'+esc(r[0])+'<small>'+esc(r[3])+'</small></span><b>Ver</b></a>'+sellLink(c)+'</div>'}
+  else{const r=ebayRow(c);h='<p class="vnote">Los precios llegarán en unas horas.</p><div class="vshops"><a href="'+esc(r[1])+'" target="_blank" rel="noopener"><span>'+esc(r[0])+'<small>'+esc(r[3])+'</small></span><b>Ver</b></a>'+sellLink(c)+'</div>'}
   setH($('vShops'),h);
   setH($('vCond'),p?condHtml(c,p,x):'<p class="vnote">Se calculará cuando llegue su precio.</p>');
   $('vInfoP').hidden=!c.look;setH($('vInfo'),c.look?lookInfo(c):'');
@@ -1511,13 +1511,13 @@ $('form').addEventListener('submit',async e=>{
   if(same&&prev.quick)doc.quick=prev.quick;
   try{await ref.set(doc);ls.lang=doc.lang;saveLs();$('dlg').close();
     if(same){toast('Carta actualizada.');return}
-    if(doc.special){toast('Carta especial guardada. Se comprobará en Cardmarket y tendrá su nombre oficial y su precio en menos de una hora.');kick();return}
+    if(doc.special){toast('Carta especial guardada. Se comprobará en Cardmarket y tendrá su nombre oficial y su precio en unas horas.');kick();return}
     toast(prev?'Carta actualizada. Buscando su precio…':'Carta añadida. Buscando su precio…');kick();
-    if(doc.game!=='pk'){toast((prev?'Carta actualizada.':'Carta añadida.')+' Su precio y su imagen llegarán en menos de una hora.');return}
+    if(doc.game!=='pk'){toast((prev?'Carta actualizada.':'Carta añadida.')+' Su precio y su imagen llegarán en unas horas.');return}
     const q=await quickPrice(doc).catch(()=>null);
     if(q){await ref.set({...doc,quick:q});const v=q.avg7||q.trend||q.avg30||q.avg;
-      toast(v?'Precio encontrado: '+fmt(v)+(q.avg7?' (media 7 días)':'')+'. Las demás tiendas se añaden en menos de una hora.':'Imagen encontrada. Su precio llegará en menos de una hora.')}
-    else toast('No se encontró al momento: su precio y su imagen llegarán en menos de una hora.')}
+      toast(v?'Precio encontrado: '+fmt(v)+(q.avg7?' (media 7 días)':'')+'. Las demás tiendas se añaden en unas horas.':'Imagen encontrada. Su precio llegará en unas horas.')}
+    else toast('No se encontró al momento: su precio y su imagen llegarán en unas horas.')}
   catch(err){$('fErr').textContent=err&&err.code==='quota_exceeded'?'Se ha llenado el almacenamiento: borra alguna carta.':'No se pudo guardar. Inténtalo de nuevo.'}
 });
 $('listWrap').addEventListener('click',async e=>{
