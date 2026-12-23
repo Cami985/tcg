@@ -6,8 +6,10 @@
 .lmode body>:is(.apptop,.tabbar){display:none!important}
 html:not(.lmode) body{padding-bottom:calc(var(--tab-h) + var(--tab-gap) + 14px)}
 html:has(dialog[open]),html:has(dialog[open]) body{overflow:hidden}
-:root[data-view=inicio] body>[data-screen]:not([data-screen=inicio]),:root[data-view=catalogo] body>[data-screen]:not([data-screen=catalogo]),
-:root[data-view=coleccion] body>[data-screen]:not([data-screen=coleccion]),:root[data-view=perfil] body>[data-screen]:not([data-screen=perfil]){display:none!important}
+:root[data-view=inicio] body>[data-screen]:not([data-screen~=inicio]),
+:root[data-view=arte] body>[data-screen]:not([data-screen~=arte]),
+:root[data-view=catalogo] body>[data-screen]:not([data-screen~=catalogo]),:root[data-view=coleccion] body>[data-screen]:not([data-screen~=coleccion]),
+:root[data-view=perfil] body>[data-screen]:not([data-screen~=perfil]){display:none!important}
 
 /* Top bar */
 .apptop{position:sticky;top:0;z-index:20;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;height:var(--top-h);padding:env(safe-area-inset-top) max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left))}
@@ -111,6 +113,30 @@ html:has(dialog[open]),html:has(dialog[open]) body{overflow:hidden}
   .nitem a{grid-template-columns:minmax(0,1fr);grid-template-areas:"thumb" "kick" "title" "text" "src"}.nthumb{aspect-ratio:16/9;margin-bottom:4px}
   .rel li{flex-basis:200px}}
 .nfoot{padding-top:14px;border-top:1px solid var(--line)}
+
+/* Home switch «Noticias | Arte», kept low so it does not push the news down */
+.homenav{padding-block:6px 0}
+.homenav>.in{display:flex;justify-content:center;border-bottom:1px solid var(--line)}
+.homenav a{flex:1;max-width:200px;display:flex;align-items:center;justify-content:center;min-height:44px;color:var(--mute);text-decoration:none;font-weight:500;font-size:14px;border-bottom:3px solid transparent;margin-bottom:-1px}
+.homenav a[aria-current=page]{color:var(--ink);border-bottom-color:var(--acc);font-weight:600}
+.homenav a:focus-visible,.artcard:focus-visible,.artlink a:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+
+/* Art gallery: a mosaic that keeps the proportions of each work */
+.artview{padding-top:18px}
+.artview .vtitle{margin-bottom:6px}
+.artintro{margin:0 0 14px;max-width:640px;color:var(--mute);font-size:15px}
+.artgrid{columns:2;column-gap:12px}
+@media(min-width:760px){.artgrid{columns:3;column-gap:16px}}
+@media(min-width:1100px){.artgrid{columns:4}}
+button.artcard{display:block;width:100%;height:auto;margin:0 0 12px;padding:0;border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);overflow:hidden;break-inside:avoid;text-align:left;font-weight:400;line-height:1.35}
+.artcard img{display:block;width:100%;height:auto}
+.artcard span{display:block;padding:0 12px;overflow-wrap:anywhere}
+.artcard .at{padding-top:10px;font:600 14px/1.3 "Space Grotesk",sans-serif}
+.artcard .aa{margin-top:2px;font-size:12px;color:var(--mute)}
+.artcard .al{padding-bottom:12px;font-size:12px;color:var(--mute)}
+#artDlg .shbody{padding-top:64px}
+.artbig{display:block;height:auto;max-width:100%;border-radius:14px}
+.artlink a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink)}
 
 /* Collection: when prices were last updated */
 #cardsH{margin-bottom:6px}

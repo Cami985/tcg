@@ -322,6 +322,35 @@ function drawNews(){const top=$('newsTop'),rest=$('newsRest');
     +'<section aria-labelledby="moreH"><h2 class="sech" id="moreH">Más noticias</h2>'+(more.length?'<div class="nlist">'+more.map(newsItem).join('')+'</div>':'<p class="note">No hay '+(lead?'más ':'')+'noticias'+esc(of)+' por ahora.</p>')
     +(news.at?'<p class="note nfoot">Noticias revisadas el '+esc(longDay(news.at))+'</p>':'')+'</section></div>')}
 
+/* ---- art: works by other people, free licence or public domain (arte.json, written by hand) ---- */
+const okArt=o=>o&&o.t&&o.a&&o.lic&&typeof o.u==='string'&&o.u.startsWith('https://')&&/^img\/arte\/[a-z0-9-]+\.webp$/.test(o.img)&&o.w>0&&o.h>0&&(!o.licu||String(o.licu).startsWith('https://'));
+const ART_G=[['','Todo'],['fantasia','Fantasía'],['clasico','Clásicos']];
+let works=null,worksBad=false,worksP=null,artG='';
+function loadArt(){return worksP||(worksP=fetch('arte.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})
+  .then(j=>{works=(j.obras||[]).filter(okArt)}).catch(()=>{worksBad=true}).then(schedule))}
+const artImg=(o,attr)=>'<img src="'+esc(o.img)+'" alt="'+esc(o.t+', de '+o.a)+'" width="'+(+o.w)+'" height="'+(+o.h)+'" decoding="async"'+attr+'>';
+const artCard=o=>'<button type="button" class="artcard" data-art="'+works.indexOf(o)+'">'+artImg(o,' loading="lazy"')+'<span class="at">'+esc(o.t)+'</span><span class="aa">'+esc(o.a)+'</span><span class="al">'+esc(o.lic)+'</span></button>';
+const artIn=$('artIn');
+artIn.innerHTML='<h2 class="vtitle" id="artH">Arte</h2><p class="artintro">Obras de artistas que se pueden compartir: con licencia libre o de dominio público. No son arte oficial de Pokémon, Riftbound ni Dragon Ball.</p>'
+  +'<div class="chips" id="artChips" role="group" aria-label="Filtrar obras">'+ART_G.map(([k,t])=>'<button type="button" data-g="'+k+'" aria-pressed="'+!k+'">'+t+'</button>').join('')+'</div><div id="artList"></div>';
+function drawArt(){const box=$('artList');
+  if(worksBad){setH(box,'<div class="state">No se pudieron cargar las obras. Revisa la conexión. <button type="button" id="artRetry">Reintentar</button></div>');return}
+  if(!works){setH(box,'<div class="state">Cargando las obras…</div>');loadArt();return}
+  $('artChips').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.g===artG)));
+  const L=works.filter(o=>!artG||o.g===artG);
+  setH(box,L.length?'<div class="artgrid">'+L.map(artCard).join('')+'</div>':'<div class="state">Todavía no hay obras aquí.</div>')}
+const artDlg=sheet('artDlg','artT');
+function openArt(o){
+  artDlg.innerHTML=closeX+'<div class="shbody">'+artImg(o,' class="artbig" style="width:min(100%,'+(60*o.w/o.h).toFixed(1)+'dvh)"')
+    +'<h2 id="artT" tabindex="-1" autofocus>'+esc(o.t)+'</h2><p class="note">'+esc([o.a,o.f].filter(Boolean).join(' · '))+'</p>'+(o.x?'<p>'+esc(o.x)+'</p>':'')
+    +'<p class="note artlink">Licencia: '+(o.licu?'<a'+out(o.licu)+'>'+esc(o.lic)+'</a>':esc(o.lic))+'</p>'+(o.s||o.mod?'<p class="note">'+esc([o.s&&'Fuente: '+o.s+'.',o.mod].filter(Boolean).join(' '))+'</p>':'')
+    +'<a class="pri wide"'+out(o.u)+'>Ver la obra original ↗</a></div>';
+  artDlg.showModal()}
+artIn.addEventListener('click',e=>{
+  if(e.target.closest('#artRetry')){worksBad=false;worksP=null;drawArt();return}
+  const chip=e.target.closest('#artChips [data-g]');if(chip){artG=chip.dataset.g;drawArt();return}
+  const b=e.target.closest('[data-art]');if(b&&works[b.dataset.art])openArt(works[b.dataset.art])});
+
 /* ---- home: the sets closest to being complete ---- */
 function drawHome(){const L=sets().filter(s=>own.get(s[0])?.size).map(s=>[s,progress([s])]).sort((a,b)=>b[1].pct-a[1].pct||b[1].have-a[1].have).slice(0,4);
   $('homeSets').hidden=!L.length;const box=$('homeSetsIn');
@@ -406,10 +435,12 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&uMenu.open){uMenu.o
 function parse(){const h=location.hash.slice(1);let m;
   if(h==='catalogo')return{view:'catalogo',sub:'list',id:''};
   if(h==='sellados')return{view:'catalogo',sub:'sealed',id:''};
+  if(h==='arte')return{view:'arte',sub:'',id:''};
   if(m=h.match(/^(serie|set)-([a-z0-9-]+)$/))return{view:'catalogo',sub:m[1],id:m[2]};
   return{view:h==='coleccion'||h==='perfil'?h:'inicio',sub:'',id:''}}
 function draw(){if(!T.booted)return;computeOwn();const v=route.view;
   if(v==='inicio'){loadMeta();drawNews();drawHome()}
+  else if(v==='arte')drawArt();
   else if(v==='perfil')drawProfile();
   else if(v==='catalogo'){loadMeta();if(needsDb()&&!dbLoaded())T.loadDb();const sealedOn=route.sub==='sealed',inner=route.sub==='serie'||route.sub==='set';
     $('catHead').hidden=inner;$('catCards').hidden=sealedOn;$('catSealed').hidden=!sealedOn;
@@ -425,7 +456,10 @@ function apply(){const h=location.hash.slice(1)||'inicio';if(cur===h)return;if(c
   const prev=route;route=parse();root.dataset.view=route.view;
   if(route.sub==='set'&&prev.id!==route.id){setFilter='all';setSig=''}
   if(route.sub!==prev.sub){moreIO?.disconnect();setSig='';sealGame=''}
-  document.querySelectorAll('.tabbar [data-tab]').forEach(a=>a.dataset.tab===route.view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  const mark=(sel,on)=>document.querySelectorAll(sel).forEach(a=>on(a)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  // Art lives inside Inicio: its bottom tab stays marked
+  mark('.tabbar [data-tab]',a=>a.dataset.tab===(route.view==='arte'?'inicio':route.view));
+  mark('.homenav a',a=>a.getAttribute('href')==='#'+route.view);
   for(const d of document.querySelectorAll('dialog[open]'))d.close();
   draw();if(!first)scrollTo(0,pos.get(h)||0)}
 addEventListener('hashchange',apply);

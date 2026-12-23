@@ -17,7 +17,7 @@ Abrirla al público general es una posibilidad, no una decisión tomada.
 
 | Pantalla | Para qué sirve |
 |---|---|
-| Inicio | Noticias, valor total, las tres cartas más valiosas, variaciones de precio y próximas salidas |
+| Inicio | Noticias, valor total, las tres cartas más valiosas, variaciones de precio y próximas salidas. En «Arte», obras de otros artistas con licencia libre o de dominio público |
 | Catálogo | Ver series y sets, qué cartas tienes y cuáles te faltan. También productos sellados (cajas, sobres, latas) de Pokémon |
 | Botón + | Añadir una carta: set, número, idioma, estado y cantidad |
 | Colección | Tus cartas, con buscador, filtros y orden |
