@@ -313,6 +313,15 @@ const newsItem=n=>'<article class="nitem"><a'+out(n.u)+'><span class="nthumb">'+
 function relItem([s,k]){const when=k<0?'Ya a la venta':k===0?'hoy':k===1?'mañana':'faltan '+k+' días';
   return '<li'+(k<=0?' class="now"':'')+'><a'+out(s.u)+'><time datetime="'+s.f+'"><b>'+Number(s.f.slice(8))+'</b><span>'+esc(dayTxt(s.f,{month:'short'}).replace('.',''))+(s.f.slice(0,4)!==String(new Date().getFullYear())?' '+s.f.slice(0,4):'')+'</span></time>'
     +gTag(s.g)+'<strong>'+esc(s.t)+'</strong><small>'+esc(s.k||'')+'</small><em>'+when+'</em></a></li>'}
+const relArrow=(d,t)=>'<button type="button" class="relgo" data-rel="'+d+'" aria-label="'+t+'" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(d<0?'M15 5l-7 7 7 7':'M9 5l7 7-7 7')+'"/></svg></button>';
+/* The arrows and the fade on the right only show while there are dates out of sight */
+function relEnds(l){const max=l.scrollWidth-l.clientWidth,back=l.scrollLeft>2,on=l.scrollLeft<max-12;l.classList.toggle('more',on);
+  l.parentNode.querySelector('.relnav').hidden=max<=2;l.parentNode.querySelectorAll('.relgo').forEach(b=>b.setAttribute('aria-disabled',String(!(b.dataset.rel<0?back:on))))}
+const relSize=new ResizeObserver(E=>{for(const e of E)relEnds(e.target)});
+function relSetup(rest){relSize.disconnect();const l=rest.querySelector('.rel');if(!l)return;
+  l.addEventListener('scroll',()=>relEnds(l),{passive:true});relSize.observe(l);
+  rest.querySelector('.relnav').onclick=e=>{const b=e.target.closest('.relgo');if(!b||b.getAttribute('aria-disabled')==='true')return;
+    const w=l.firstElementChild.offsetWidth;l.scrollBy({left:b.dataset.rel*w*Math.max(1,Math.floor(l.clientWidth/w)),behavior:calm.matches?'auto':'smooth'})}}
 function drawNews(){const top=$('newsTop'),rest=$('newsRest');
   if(newsBad){top.hidden=rest.hidden=true;return}
   if(!news){loadNews();return}
@@ -321,10 +330,11 @@ function drawNews(){const top=$('newsTop'),rest=$('newsRest');
   top.hidden=!lead;if(lead&&setH(top,leadHtml(lead)))watch(top);
   const now=new Date(),today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
   const S=mine(news.dates).map(s=>[s,Math.round((Date.parse(s.f)-today)/864e5)]).filter(x=>x[1]>=-14).sort((a,b)=>a[0].f.localeCompare(b[0].f)),more=L.filter(n=>n!==lead);
-  setH(rest,'<div class="in"><section aria-labelledby="relH"><h2 class="sech" id="relH">Próximas salidas</h2>'
+  const fresh=setH(rest,'<div class="in"><section aria-labelledby="relH"><div class="relhead"><h2 class="sech" id="relH">Próximas salidas</h2>'+(S.length?'<div class="relnav" hidden>'+relArrow(-1,'Fechas anteriores')+relArrow(1,'Más fechas')+'</div>':'')+'</div>'
     +(S.length?'<ol class="rel" tabindex="0" aria-label="Calendario de salidas">'+S.map(relItem).join('')+'</ol><p class="note">Fechas anunciadas; pueden variar según el país.</p>':'<p class="note">No hay salidas anunciadas'+esc(of)+' por ahora.</p>')+'</section>'
     +'<section aria-labelledby="moreH"><h2 class="sech" id="moreH">Más noticias</h2>'+(more.length?'<div class="nlist">'+more.map(newsItem).join('')+'</div>':'<p class="note">No hay '+(lead?'más ':'')+'noticias'+esc(of)+' por ahora.</p>')
-    +(news.at?'<p class="note nfoot">Noticias revisadas el '+esc(longDay(news.at))+'</p>':'')+'</section></div>')}
+    +(news.at?'<p class="note nfoot">Noticias revisadas el '+esc(longDay(news.at))+'</p>':'')+'</section></div>');
+  if(fresh)relSetup(rest)}
 
 /* ---- art: works by other people, free licence or public domain (arte.json, written by hand) ---- */
 const okArt=o=>o&&o.t&&o.a&&o.lic&&typeof o.u==='string'&&o.u.startsWith('https://')&&/^img\/arte\/[a-z0-9-]+\.webp$/.test(o.img)&&o.w>0&&o.h>0&&(!o.licu||String(o.licu).startsWith('https://'));
