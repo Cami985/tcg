@@ -408,6 +408,22 @@ function openCrop(img,url){
   crop.addEventListener('close',()=>URL.revokeObjectURL(url),{once:true})}
 $('avDel').onclick=async()=>{avErr('');if(await photoSave(null))drawAvatar();else avErr('No se pudo quitar la foto. Prueba otra vez.')};
 
+/* ---- install on the phone (app.webmanifest) ---- */
+// Android browsers may offer their own install dialog (beforeinstallprompt); iPhone and iPad never do, so they get the steps
+const installed=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1,ANDROID=/Android/.test(navigator.userAgent);
+let offer=null;
+const canInstall=()=>!installed()&&(IOS||ANDROID);
+addEventListener('beforeinstallprompt',e=>{if(!ANDROID)return;e.preventDefault();offer=e});
+addEventListener('appinstalled',()=>{offer=null;T.toast('Cartuka ya está en tu pantalla de inicio.')});
+const inst=sheet('instDlg','instT');
+const STEPS=IOS?['Abre esta página en <b>Safari</b>.','Toca <b>Compartir</b>, el cuadrado con una flecha hacia arriba. Si no lo ves, está dentro del botón <b>···</b>.','Elige <b>Añadir a pantalla de inicio</b>. Quizá tengas que bajar o tocar <b>Ver más</b>.','Si sale la opción de abrirla como app, déjala activada. Toca <b>Añadir</b>.']
+  :['Abre esta página en <b>Chrome</b>.','Toca el menú <b>⋮</b>, arriba a la derecha.','Elige <b>Instalar aplicación</b> o <b>Añadir a pantalla de inicio</b> y confirma.'];
+function install(){if(offer){const o=offer;offer=null;o.prompt().catch(()=>steps());return}steps()}
+function steps(){inst.innerHTML=closeX+'<div class="shbody"><img class="insticon" src="img/icono-192.png" alt="" width="76" height="76"><h2 id="instT" tabindex="-1" autofocus>Instala Cartuka</h2><p class="note">Tendrás su icono y se abrirá a pantalla completa, como una app. Es gratis.</p>'
+    +'<ol class="steps">'+STEPS.map(t=>'<li><span>'+t+'</span></li>').join('')+'</ol><p class="note">La primera vez quizá tengas que volver a entrar en tu cuenta. Necesita internet.</p></div>';
+  inst.showModal()}
+
 /* ---- quick menu of the picture in the top bar ---- */
 const uMenu=$('userMenu'),uSum=uMenu.querySelector('summary');
 const UI={alias:'<circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/>',
@@ -415,10 +431,12 @@ const UI={alias:'<circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-
   conf:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
   theme:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',join:'<circle cx="10" cy="8.5" r="4"/><path d="M3 20c.8-4 3.500-5.500 7-5.500 1.200 0 2.300.2 3.200.6M18 14v6M15 17h6"/>',
   mine:'<rect x="8" y="5" width="11" height="15" rx="2"/><path d="M5 17.500 3.600 8.200a2 2 0 0 1 1.300-2.200"/>',
+  inst:'<rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M12 7.5v7M9 12l3 3 3-3"/>',
   out:'<path d="M14 4H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h8M10 12h11M17 8l4 4-4 4"/>'};
 function drawMenu(){const me=T.me;$('umWho').textContent=me?(T.prof?.slug?'@'+T.prof.slug:me.email||'Tu cuenta'):'Visitante';
   const L=ro()?[...(me?[['mine','Ir a mi colección']]:[]),['theme','Tema claro / oscuro'],...(me?[['out','Salir']]:[['join','Crear cuenta'],['out','Entrar']])]
     :me?[['alias','Cambiar alias'],['photo','Cambiar foto de perfil'],['conf','Configuración'],['out','Salir']]:[['conf','Configuración'],['out','Entrar']];
+  if(canInstall())L.splice(-1,0,['inst','Instalar en el móvil']);
   uMenu.querySelectorAll('button').forEach(b=>b.remove());
   uMenu.querySelector('.gmenu').insertAdjacentHTML('beforeend',L.map(([k,t])=>'<button type="button" data-u="'+k+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+UI[k]+'</svg><span>'+t+'</span></button>').join(''))}
 uMenu.addEventListener('toggle',()=>{if(uMenu.open)$('gamePick').open=false});
@@ -430,6 +448,7 @@ uMenu.addEventListener('click',e=>{const k=e.target.closest('[data-u]')?.dataset
   else if(k==='out')$('acctBtn').click();
   else if(k==='theme')document.querySelector('.themeBtn').click();
   else if(k==='join')openLogin(true);
+  else if(k==='inst')install();
   else if(k==='mine')location.href=BASE;
   else if(route.view==='perfil')$('setBox').scrollIntoView({block:'center'});
   else{pos.delete('perfil');location.hash='perfil';addEventListener('hashchange',()=>$('setBox').scrollIntoView({block:'center'}),{once:true})}});
