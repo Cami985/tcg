@@ -20,6 +20,8 @@ Ideas aprobadas para más adelante: `PENDIENTE.md`.
 
 ## Qué es
 
+La web se llama **Cartuka** (antes TCG Tracker); el dominio sigue siendo tcgtracker.es.
+
 Web para guardar colecciones de cartas **Pokémon**, **Riftbound** y **Dragon Ball Super** (Masters y Fusion World) con su valor de mercado. Varios usuarios (la persona dueña y
 sus amigos); cada uno gestiona su colección, y una colección pública se ve en solo lectura con su nombre de usuario exacto.
 
@@ -35,6 +37,9 @@ Web **estática, sin paso de compilación**, publicada con **GitHub Pages** desd
 | Archivo | Qué es |
 |---|---|
 | `index.html` | Toda la web: HTML, CSS y JS en un solo archivo (colección, filtros, buscador, alta/edición de cartas, perfil, cuenta). Incluye el tema claro/oscuro (sigue al sistema si no se ha elegido; se guarda en `localStorage`, clave `tcg-theme`) y el selector de estilo 🎨 (Grafito, Pokémon, TCG y Dragon Ball; la persona dueña no quiere más de 2 o 3 extra). En el desplegable de precios, CardTrader sale como «ofertas desde», por idioma y estado; el precio principal es el de Cardmarket. |
+| `app.js`, `app.css` | Aspecto de app: barra superior (juego, logo, foto), pestañas de abajo, noticias, catálogo por series, productos sellados y perfil. Direcciones `#inicio`, `#catalogo`, `#serie-…`, `#set-…`, `#sellados`, `#coleccion`, `#perfil`. Usa lo que `index.html` expone en `window.TCG`. |
+| `noticias.json` | Noticias y próximas salidas del inicio. **Se escribe a mano** (sin IA automática): hechos comprobados con enlace a la fuente, textos propios y ninguna imagen ajena. Al revisarlo, cambia `at`; la auditoría avisa si pasan 45 días. |
+| `catalogo.json`, `sellados.json` | Año, imágenes y logo de cada set (TCGdex) y productos sellados de Pokémon con su precio (listas oficiales de Cardmarket). Los genera `scripts/app_datos.py` cada semana. |
 | `entrar.html` | Página de inicio de sesión y registro (email y contraseña). |
 | `404.html` | GitHub Pages no tiene la página `/<usuario>`: este 404 redirige a `/?u=<usuario>` y la web vuelve a mostrar `/<usuario>`. Funciona en el dominio propio (`/`) y en github.io (`/tcg/`). |
 | `config.js` | URL de Supabase y **clave pública** (publishable). Son públicas a propósito: la seguridad está en las reglas de la base de datos. |
@@ -59,6 +64,9 @@ Web **estática, sin paso de compilación**, publicada con **GitHub Pages** desd
   - `docs` (`user_id`, `coll`, `id`, `data` jsonb): `coll` es `cards` (cartas, las escribe el usuario), `prices` y `meta`
     (precios e histórico, los escribe la tarea de precios con la clave secreta). Cada carta lleva `reverse` y `holo`
     (acabado Holo reverse / Holo, casillas del formulario, solo Pokémon): cambian el precio que se busca.
+  - `compras` (`user_id`, `card_id`, `paid`: lo que se pagó por cada carta), `sellados` (`user_id`, `producto` de Cardmarket, `qty`) y
+    `avatares` (`user_id`, `foto`: JPEG pequeño en base64). Las dos primeras solo las ve su dueño, aunque la colección sea pública; la foto
+    también quien abre esa colección pública. Si las tablas no existen, la web funciona: foto y sellados se quedan en el dispositivo y se suben al crearlas.
   - `games`: es de la **web de juegos**, no de esta. No la toques desde aquí. Sus límites (2.000 juegos y unos 40 MB de fotos por
     usuario, porque las dos webs comparten los 500 MB) están en `supabase/limites.sql` del repositorio `juegos`.
   - Bucket de Storage `img` (público, solo lectura): imágenes de las cartas; solo la tarea automática sube archivos.
@@ -75,17 +83,18 @@ Web **estática, sin paso de compilación**, publicada con **GitHub Pages** desd
   6. `supabase/limites.sql` (después de `validacion.sql`): máximo 20.000 cartas por usuario, id de carta de hasta 100 caracteres
      (solo letras sin acento, números, `-` y `_`; `scripts/sync.py` aplica la misma regla con `ID_OK` y descarta las demás)
      y nombre de usuario con las mismas reglas que la web (restricciones `NOT VALID`: no se revisan las filas que ya existen).
-- **Si cambias la estructura de la base de datos,** añade o modifica un `.sql` en `supabase/` y dile a la persona dueña que lo ejecute.
-  No puedes ejecutar SQL desde fuera: no hay clave de administración de la cuenta de Supabase.
+  7. `supabase/cartuka.sql` (después de los anteriores): tablas `compras`, `sellados` y `avatares`. Solo añade.
+- **Si cambias la estructura de la base de datos,** añade o modifica un `.sql` en `supabase/`. La persona dueña ha pedido que lo ejecute
+  el agente si tiene conectado Supabase: explica antes el cambio en una frase, espera su «sí», ejecútalo y compruébalo. Sin esa conexión, lo ejecuta ella.
 
 ## Tareas automáticas (GitHub Actions, `.github/workflows/`)
 
 | Workflow | Cuándo | Qué hace |
 |---|---|---|
 | `precios.yml` («Precios») | Cada día ~06:17 (completa) y cada hora (solo cartas nuevas) | `scripts/sync.py` + `scripts/refresh_prices.py`: precios de Cardmarket (guía oficial; Dragon Ball usa la guía 13 y la imagen de CardTrader), TCGdex, TCGplayer (en euros con el cambio del BCE) y CardTrader. Una vez al mes hace un commit pequeño (`.ultima-actualizacion`) para que GitHub no pause las tareas programadas. Lee las cartas por páginas de 1.000 (límite de Supabase); si una fuente falla, la carta conserva su precio anterior. Si falla en `main`, avisa por Telegram con botón para repetir. |
-| `catalogo.yml` («Catálogo») | Lunes ~04:23 | `scripts/catalogo.py`: añade sets y cartas nuevos (Pokémon de TCGdex, Riftbound de dotgg, Dragon Ball de CardTrader con `CARDTRADER_TOKEN`). Solo añade, nunca cambia ni borra. Si falla una parte, guarda las demás, sale en rojo y avisa por Telegram (en `main`). |
+| `catalogo.yml` («Catálogo») | Lunes ~04:23 | `scripts/catalogo.py`: añade sets y cartas nuevos (Pokémon de TCGdex, Riftbound de dotgg, Dragon Ball de CardTrader con `CARDTRADER_TOKEN`). Al catálogo solo añade, nunca cambia ni borra. Después `scripts/app_datos.py` renueva `catalogo.json` y `sellados.json`. Si falla una parte, guarda las demás, sale en rojo y avisa por Telegram (en `main`). |
 | `auditoria.yml` («Auditoría semanal») | Cada día ~08:23 y a mano | Ver «Auditoría». El informe completo (issue y Telegram) sale los lunes, a mano y con `/auditoria`; los demás días solo avisa por Telegram si hay errores. |
-| `copia.yml` («Copia de seguridad») | Cada día ~03:41 y a mano | `scripts/copia.py`: copia de `profiles`, `docs`, `games`, las cuentas (sin contraseñas) y las imágenes del bucket `img`, **cifrada** con `BACKUP_PASSWORD` (el repositorio es público). Se guarda 30 días como «artifact» de la ejecución. Para abrirla: `openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in copia-FECHA.tar.gz.enc \| tar xz`. Supabase gratis no hace copias propias. Para restaurarla: `scripts/restaurar.py` (por defecto solo simula; escribe con `--aplicar`; ver `--help`). Si falla en `main`, avisa al momento por Telegram con un botón para repetirla. |
+| `copia.yml` («Copia de seguridad») | Cada día ~03:41 y a mano | `scripts/copia.py`: copia de `profiles`, `docs`, `compras`, `sellados`, `avatares`, `games`, las cuentas (sin contraseñas) y las imágenes del bucket `img`, **cifrada** con `BACKUP_PASSWORD` (el repositorio es público). Se guarda 30 días como «artifact» de la ejecución. Para abrirla: `openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in copia-FECHA.tar.gz.enc \| tar xz`. Supabase gratis no hace copias propias. Para restaurarla: `scripts/restaurar.py` (por defecto solo simula; escribe con `--aplicar`; ver `--help`). Si falla en `main`, avisa al momento por Telegram con un botón para repetirla. |
 | `bot-telegram.yml` («Configurar bot de Telegram») | Solo a mano | Conecta el bot con la función de Supabase y pone el menú de órdenes. Con «Solo comprobar» no cambia nada: muestra el estado de la conexión y hace una prueba. |
 
 **Secretos del repositorio** (Settings → Secrets and variables → Actions). Solo se listan los nombres:
@@ -101,14 +110,15 @@ Web **estática, sin paso de compilación**, publicada con **GitHub Pages** desd
 
 Sin IA. Se ejecuta con Node y Playwright en GitHub Actions contra la web publicada (`https://tcgtracker.es/`):
 1. Sintaxis de los JS (`node --check`) y de los Python (`py_compile`).
-2. Coherencia del catálogo: sets repetidos o mal formados, cartas de sets que no existen y sets sin cartas.
+2. Coherencia del catálogo: sets repetidos o mal formados, cartas de sets que no existen y sets sin cartas. También noticias, `catalogo.json` y `sellados.json` (formato y antigüedad).
 3. Navegador: portada (ordenador y móvil), `entrar.html` y la colección `carles` (cambiable con la variable `USUARIO`).
+   En la colección abre además cada pestaña (`VISTAS`), en ordenador y móvil: si cambias esas partes de `app.js`, actualiza sus selectores.
    Busca errores de JS, peticiones fallidas, imágenes rotas y scroll horizontal. El 404 inicial de `/<usuario>` es esperado.
 4. Ejecuciones en `main` (las de prueba desde una rama no cuentan) de los últimos 7 días de «Precios», del despliegue de Pages, de «Catálogo» y de «Copia de seguridad».
    Un fallo cuenta como error solo si la última ejecución también falló.
 5. 🔒 Seguridad como visitante anónimo, solo con la clave pública: no se leen emails, no se listan perfiles, `profile_by_slug`
    no acepta comodines, sin nombre no se leen cartas, sin sesión no se escribe ni se sube nada, `bot_estadisticas` no es
-   accesible, la web no contiene claves secretas y la confirmación por email sigue activa. Además: `http://` redirige a
+   accesible, `compras`, `sellados` y `avatares` no se leen ni se escriben, la web no contiene claves secretas y la confirmación por email sigue activa. Además: `http://` redirige a
    `https://` y ninguna página carga nada por `http://`, y no hay claves secretas en ningún archivo del repositorio.
 6. Versión de `vendor/supabase.js` frente a la última publicada (aviso si hay una nueva).
 7. **Web de juegos** (https://cami985.github.io/juegos/, repositorio `Cami985/juegos`): que carga sin errores (ordenador y móvil),

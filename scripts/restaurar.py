@@ -1,6 +1,6 @@
 """Restore tool for the backup made by scripts/copia.py (see .github/workflows/copia.yml).
 
-Reads the ALREADY DECRYPTED backup folder (datos.json + imagenes/) and puts profiles and docs rows (and,
+Reads the ALREADY DECRYPTED backup folder (datos.json + imagenes/) and puts profiles, docs, compras, sellados and avatares rows (and,
 optionally, the card pictures) back into Supabase. By default it only shows what it would do (dry run).
 Accounts (auth) are never touched. The other site's table `games` is only touched with --incluir-games.
 
@@ -12,7 +12,8 @@ from pathlib import Path
 
 DEFAULT_URL = "https://ldjxonmaqorxgfcrdpfn.supabase.co"
 BATCH = 200
-CONFLICT = {"profiles": "user_id", "docs": "user_id,coll,id", "games": "id"}
+CONFLICT = {"profiles": "user_id", "docs": "user_id,coll,id", "compras": "user_id,card_id",
+            "sellados": "user_id,producto", "avatares": "user_id", "games": "id"}
 KEY = ""
 URL = DEFAULT_URL
 
@@ -69,10 +70,12 @@ def main(argv=None):
         return 1
     tablas = copia.get("tablas", {})
     plan = {}
-    for nombre in ("profiles", "docs") + (("games",) if a.incluir_games else ()):
+    for nombre in ("profiles", "docs", "compras", "sellados", "avatares") + (("games",) if a.incluir_games else ()):
         rows = tablas.get(nombre, [])
         if a.usuario and nombre != "games":
             rows = [r for r in rows if r.get("user_id") == a.usuario]
+        if nombre == "compras":  # coll is a generated column: the database does not accept it
+            rows = [{k: v for k, v in r.items() if k != "coll"} for r in rows]
         plan[nombre] = rows
     imgs = []
     if a.imagenes:
@@ -105,7 +108,7 @@ def main(argv=None):
         print("Falta la variable SUPABASE_SECRET_KEY (la clave secreta de Supabase).")
         return 1
     fallos = 0
-    for nombre in ("profiles", "docs", "games"):  # profiles first: docs depend on the user
+    for nombre in CONFLICT:  # in this order: compras depends on the cards in docs
         if nombre in plan and plan[nombre]:
             try:
                 upsert(nombre, plan[nombre])

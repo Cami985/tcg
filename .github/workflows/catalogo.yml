@@ -1,7 +1,8 @@
 name: Catálogo
 
 # Cada semana añade a la web los sets y cartas nuevos (Pokémon desde TCGdex, Riftbound desde dotgg y Dragon Ball desde CardTrader).
-# Solo añade: no cambia ni borra nada de lo que ya hay. Si no hay nada nuevo, no hace ningún commit.
+# También renueva los datos de las pestañas de la web: catalogo.json (años, imágenes y logos) y sellados.json (productos sellados y precios).
+# En el catálogo solo añade: no cambia ni borra nada de lo que ya hay. Si no hay nada nuevo, no hace ningún commit.
 on:
   schedule:
     - cron: "23 3 * * 1"   # lunes ~04:23 (Madrid, invierno)
@@ -32,15 +33,18 @@ jobs:
         run: |
           set -o pipefail
           python -I scripts/catalogo.py | tee resumen.txt
+      - name: Actualizar los años, logos y productos sellados
+        if: ${{ !cancelled() }}
+        run: python -I scripts/app_datos.py
       - name: Subir los cambios
         # Also after a failed part: the parts that worked are still saved (the job stays red).
         if: ${{ !cancelled() }}
         run: |
-          if git diff --quiet -- sets.js cards.js rb.js db.js pka.js && [ -z "$(git status --porcelain -- db.js pka.js)" ]; then echo "Sin cambios"; exit 0; fi
+          if git diff --quiet -- sets.js cards.js rb.js db.js pka.js catalogo.json sellados.json && [ -z "$(git status --porcelain -- db.js pka.js)" ]; then echo "Sin cambios"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add sets.js cards.js rb.js db.js pka.js
-          git commit -m "Catálogo: sets y cartas nuevos" -m "$(cat resumen.txt 2>/dev/null)"
+          git add sets.js cards.js rb.js db.js pka.js catalogo.json sellados.json
+          git commit -m "Catálogo: sets, cartas y productos sellados" -m "$(cat resumen.txt 2>/dev/null)"
           git pull --rebase
           git push
       - name: Avisar por Telegram si el catálogo ha fallado
