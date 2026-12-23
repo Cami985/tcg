@@ -1,6 +1,18 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cartuka</title>
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#09090b;color:#8b8b94;font:15px Inter,system-ui,sans-serif}</style>
+<meta property="og:site_name" content="Cartuka"><meta property="og:title" content="Cartuka"><meta property="og:description" content="Guarda tus cartas de Pokémon, Riftbound y Dragon Ball, mira cuánto valen hoy y enseña tu colección a quien quieras.">
+<meta property="og:image" content="https://tcgtracker.es/img/compartir.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<style>
+:root{color-scheme:dark;--bg:#09090b;--ink:#f2f2f4;--mute:#8b8b94}
+:root[data-theme=light]{color-scheme:light;--bg:#f5f5f7;--ink:#131316;--mute:#5d5e66}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;text-align:center}
+main{padding:24px 16px}img{width:190px;max-width:100%;height:auto}
+h1{font:600 clamp(30px,8vw,44px)/1.15 "Space Grotesk",system-ui,sans-serif;letter-spacing:-.03em;margin:28px 0 10px}
+p{color:var(--mute);max-width:360px;margin:0 auto 24px}
+a{display:inline-flex;align-items:center;min-height:44px;padding:0 24px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:600;text-decoration:none}
+a:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+</style>
+<script>(function(){var t=null;try{t=localStorage.getItem("tcg-theme")}catch(e){}if(t!=="light"&&t!=="dark")t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";if(t==="light")document.documentElement.dataset.theme="light"})()</script>
 <script>
 // GitHub Pages has no page for <site>/<user>: send it to <site>/?u=<user>; the page then shows <site>/<user> again.
 // <site> is "/" on the own domain (tcgtracker.es) and "/<repo>/" on the old github.io address.
@@ -9,5 +21,9 @@
   home=gh?(location.pathname.match(/^\/[^\/]+\//)||['/'])[0]:'/';
   var u=null;if(m&&!/\.[a-z0-9]+$/i.test(m[2])){try{u=decodeURIComponent(m[2])}catch(e){u=null}}
   if(u!==null)location.replace(m[1]+'?u='+encodeURIComponent(u)+location.hash);
-  else document.addEventListener('DOMContentLoaded',function(){document.body.innerHTML='<p>Esta página no existe. <a style="color:#f2f2f4" href="'+home+'">Ir al inicio</a></p>'})})();
+  // Not a user address: a real "not found" page. Paths start at home because this can be served from any folder.
+  else document.addEventListener('DOMContentLoaded',function(){document.title='Página no encontrada · Cartuka';
+    var f=document.createElement('link');f.rel='stylesheet';f.href=home+'vendor/fonts/fonts.css';document.head.appendChild(f);
+    var logo=document.documentElement.dataset.theme==='light'?'logo-claro.svg':'logo-oscuro.svg';
+    document.body.innerHTML='<main><img src="'+home+'img/'+logo+'" alt="Cartuka" width="485" height="100"><h1>Esta página no existe</h1><p>Puede que el enlace esté mal escrito o que la página se haya movido.</p><a href="'+home+'">Ir al inicio</a></main>'})})();
 </script></head><body></body></html>

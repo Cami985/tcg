@@ -18,7 +18,7 @@
 .lbox .sub{margin:0 0 26px}.lbtns{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:30px}.lbtns button{flex:1 1 150px}
 .lsearch{border-top:1px solid var(--line);padding-top:22px}.lsearch h2{font-size:20px;margin:0 0 4px}.lsearch p{margin:0 0 12px;color:var(--mute);font-size:14px}
 .lrow{position:relative;display:flex;gap:8px}.lrow input{flex:1}.lrow input[aria-invalid=true]{border-color:var(--down)}.lsearch .umsg{min-height:1.3em;margin:8px 0 0 16px;font-size:14px;color:var(--down)}
-.lfacts{list-style:none;margin:0;padding:16px 0 0;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:center;gap:6px 36px;color:var(--mute);font-size:14px;text-align:center}
+.lfacts{list-style:none;margin:0;padding:16px 0 0;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:center;gap:6px 36px;color:color-mix(in srgb,var(--ink) 78%,var(--bg));font-size:14px;text-align:center}
 @media(max-width:899px){
   #landing{padding-top:calc(64px + env(safe-area-inset-top))}
   .ldemo{order:-1}

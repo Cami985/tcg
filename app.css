@@ -342,3 +342,10 @@ td.acts .cact{width:176px;margin-inline-start:auto;border:1px solid var(--line);
 .legal p{margin:4px 0 0;font-size:13px}#lLegal{margin:0}#lLegal a{color:var(--ink)}
 @media(max-width:700px){html:not(.lmode) .legal p{max-width:250px;margin-inline:auto}}/* clear of the "back to top" button */
 .lmode .legal{border-top:0;padding-top:0}
+
+/* A user name with no public collection: only the notice */
+.nfound{text-align:center}.nfound[hidden]{display:none}
+.nfound h2{margin:24px 0 10px;font:600 30px/1.15 "Space Grotesk",sans-serif;letter-spacing:-.03em;overflow-wrap:anywhere}
+.nfound p{max-width:440px;margin:0 auto 22px;color:var(--mute);overflow-wrap:anywhere}.nfound b{color:var(--ink)}
+.nfound a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:600;text-decoration:none}
+html.nf header.mine,html.nf section.pulse,html.nf body>main{display:none!important}

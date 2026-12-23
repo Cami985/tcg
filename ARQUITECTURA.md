@@ -32,10 +32,13 @@ Si una fuente falla, se conserva el precio anterior.
 | Barras, Inicio, Catálogo, sellados, Perfil | `app.js` y `app.css` |
 | Entrada y registro | `entrar.html` |
 | Textos legales | `privacidad-y-condiciones.html` |
+| Letras | `vendor/fonts/` |
+| Página no encontrada | `404.html` |
+| Buscadores e instalación en el móvil | `robots.txt`, `sitemap.xml`, `app.webmanifest` |
 | Listas de cartas | `sets.js`, `cards.js`, `rb.js`, `db.js`, `pka.js` (casi siempre las amplía la tarea «Catálogo») |
 | Años y logos de los sets, productos sellados | `catalogo.json` y `sellados.json`; los renueva la tarea «Catálogo» con `scripts/app_datos.py` |
 | Noticias y próximas salidas | `noticias.json`: tarea «Noticias» cada 3 días (`scripts/noticias.py`) y a mano, con enlace a la fuente |
-| Obras de la sección «Arte» | `arte.json`, a mano y con la licencia comprobada; imágenes en `img/arte/` |
+| Obras de la sección «Arte» | `arte.json`, a mano y con la licencia comprobada; imágenes en `img/arte/` y miniaturas en `img/arte/mini/` |
 | Tareas automáticas | `scripts/`, con su horario en `.github/workflows/` |
 | Tablas y permisos | `supabase/*.sql` |
 | Bot | `supabase/functions/telegram-bot/index.ts` |

@@ -3,7 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Cartuka</title>
+<title>Cartuka · Tu colección de cartas y su valor</title>
+<meta name="description" content="Guarda tus cartas de Pokémon, Riftbound y Dragon Ball, mira cuánto valen hoy y enseña tu colección a quien quieras.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Cartuka"><meta property="og:locale" content="es_ES">
+<meta property="og:title" content="Cartuka · Tu colección de cartas y su valor"><meta property="og:description" content="Guarda tus cartas de Pokémon, Riftbound y Dragon Ball, mira cuánto valen hoy y enseña tu colección a quien quieras."><meta property="og:url" content="https://tcgtracker.es/">
+<meta property="og:image" content="https://tcgtracker.es/img/compartir.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Cartuka: guarda tus cartas y mira cuánto valen hoy">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="app.webmanifest">
 <link rel="icon" href="img/icono.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="img/icono-180.png">
 <meta name="theme-color" content="#09090b">
 <script>/* Theme: the saved choice; if none (e.g. the iPhone home-screen app, which has its own storage), the phone's setting. */
@@ -13,9 +19,8 @@ if(/[#&](type=recovery|error_code=otp_expired)(&|$)/.test(location.hash))locatio
 if(t!=="light"&&t!=="dark")t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";
 var st=null;try{st=localStorage.getItem("tcg-style")}catch(e){}document.documentElement.dataset.style=["pokemon","tcg","dbz"].indexOf(st)>=0?st:"graphite";
 document.documentElement.dataset.theme=t;var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="light"?"#ececf0":"#050506"})()</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="preload" href="vendor/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="vendor/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="vendor/fonts/fonts.css">
 <style>
 /* VOICE: a collector's ledger, cheerful but exact about money.
    IDEA: the back of a Pokémon card (deep blue, a field of card backs, yellow lettering) framing a poster of the art.
@@ -541,7 +546,7 @@ header.hero{padding-top:max(clamp(24px,4vw,56px),64px)}
     <span class="rbtag">Pokémon · Riftbound · Dragon Ball</span>
     <h1>Cartuka</h1>
     <p class="sub">Guarda tus cartas, mira cuánto valen hoy y enseña tu colección a quien quieras.</p>
-    <div class="lbtns"><button type="button" class="solid" id="lIn">Entrar</button><button type="button" id="lUp">Crear cuenta</button></div>
+    <div class="lbtns"><button type="button" class="solid" id="lUp">Crear cuenta</button><button type="button" id="lIn">Entrar</button></div>
     <div class="lsearch"><h2>Buscar una colección</h2><p>Escribe el alias exacto de la persona que buscas.</p>
       <form class="lrow" id="uForm" autocomplete="off"><input id="uQ" name="coleccion" type="search" placeholder="Alias exacto" aria-label="Colección que buscas" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search" data-1p-ignore data-lpignore="true" readonly><button type="submit">Ver</button></form><p class="umsg" id="uMsg" role="alert"></p></div>
   </div>
@@ -562,11 +567,13 @@ header.hero{padding-top:max(clamp(24px,4vw,56px),64px)}
 
 <section class="band artview" id="artView" data-screen="arte" aria-labelledby="artH"><div class="in" id="artIn"></div></section>
 
+<section class="band nfound" id="nFound" data-screen="coleccion" hidden><div class="in"><h2>No encontramos esa colección</h2><p id="nfText"></p><a id="nfHome" href="./">Volver al inicio</a></div></section>
+
 <header class="band mine" data-screen="coleccion"><div class="in minegrid">
   <div class="minehead"><p class="who" id="whoLine"></p><h2 id="mineH">Tu colección</h2><p class="gnow" id="mineG"></p></div>
   <div class="podium">
     <div class="glow" aria-hidden="true"><img id="fanAmb" alt="" hidden></div>
-    <div class="fan" id="fan" aria-label="Tus tres cartas más valiosas"></div>
+    <div class="fan" id="fan" role="group" aria-label="Tus tres cartas más valiosas"></div>
   </div>
   <div class="mineinfo">
     <div class="lbl" id="metricLbl">Valor en Cardmarket (media 7 días)</div>
@@ -748,13 +755,15 @@ let MYPROF=null;
 async function findUser(v){const r=await sb.rpc('profile_by_slug',{s:v});if(!r.error)return (r.data||[])[0]||null;
   const {data,error}=await sb.from('profiles').select('user_id,slug').eq('slug',v).maybeSingle();if(error)throw error;return data||null}
 async function openDb(){
+  // Someone's collection (/<user> or ?u=) stays out of search engines. Added before any request, so it is there even if one fails.
+  if(WANT){const m=document.createElement('meta');m.name='robots';m.content='noindex';document.head.append(m)}
   wireAcct();
   const {data:{session}}=await sb.auth.getSession();ME=session?session.user:null;
   if(ME){const {data,error}=await sb.from('profiles').select('slug,public').eq('user_id',ME.id).maybeSingle();if(error)throw error;MYPROF=data||null}
   const want=WANT;
   byId('acctWho').textContent=ME?(MYPROF&&MYPROF.slug?'@'+MYPROF.slug:(ME.email||'')):'';byId('acctBtn').textContent=ME?'Salir':'Entrar';
   byId('acctBtn2').hidden=byId('acctDel').hidden=!ME;if(ME&&!(MYPROF&&MYPROF.slug)){byId('acctBtn2').textContent='Elige tu usuario';byId('acctBtn2').classList.add('need')}
-  if(!want&&!ME){document.documentElement.classList.add('lmode');byId('landing').hidden=false;wireLanding();return 'landing'}
+  if(!want&&!ME){document.documentElement.classList.add('lmode');byId('landing').hidden=false;document.title=document.querySelector('meta[property="og:title"]').content;wireLanding();return 'landing'}
   let slug=null;
   if(want){const data=SLUG_RE.test(want)?await findUser(want):null;OWNER=data?data.user_id:null;slug=data?data.slug:want}
   else{OWNER=ME.id;slug=MYPROF&&MYPROF.slug}
@@ -1198,8 +1207,9 @@ const gLogo=g=>'<svg viewBox="0 0 32 32" aria-hidden="true">'+GLOGO[g]+'</svg>';
 const gPick=$('gamePick');gPick.querySelectorAll('button[data-g]').forEach(b=>b.firstElementChild.innerHTML=gLogo(b.dataset.g));
 function gameCounts(){gPick.querySelectorAll('button[data-g]').forEach(b=>{const g=b.dataset.g,n=loaded&&!notFound?[...cards.values()].filter(c=>shown(c)&&(g==='all'||gameOf(c)===g)).reduce((a,c)=>a+(+c.qty||1),0):null;
   b.querySelector('small').textContent=n==null?'':n?n+(n===1?' carta':' cartas'):'Sin cartas'})}
+const NF_TITLE='Colección no encontrada · Cartuka';
 const setGame=g=>{ls.game=GAMES[g]?g:'all';const G=GAME();document.documentElement.dataset.game=G;
-  document.title=G==='all'?'Cartuka':'Cartuka · '+GAMES[G];const gn=G==='all'?'Todo':GAMES[G];$('gIco').innerHTML=gLogo(G);$('gName').textContent=gn;gPick.querySelector('summary').setAttribute('aria-label','Juego: '+gn+'. Cambiar');gPick.querySelectorAll('button[data-g]').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.g===G)));if(G!=='pk'&&G!=='rb'&&$('dlg')&&$('dlg').open)loadDb();if((G==='pk'||G==='all')&&$('dlg')&&$('dlg').open)loadPa()};
+  document.title=document.documentElement.classList.contains('nf')?NF_TITLE:G==='all'?'Cartuka':'Cartuka · '+GAMES[G];const gn=G==='all'?'Todo':GAMES[G];$('gIco').innerHTML=gLogo(G);$('gName').textContent=gn;gPick.querySelector('summary').setAttribute('aria-label','Juego: '+gn+'. Cambiar');gPick.querySelectorAll('button[data-g]').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.g===G)));if(G!=='pk'&&G!=='rb'&&$('dlg')&&$('dlg').open)loadDb();if((G==='pk'||G==='all')&&$('dlg')&&$('dlg').open)loadPa()};
 const FLAGS={
 'Español':'<rect width="30" height="20" fill="#c60b1e"/><rect y="5" width="30" height="10" fill="#ffc400"/>',
 'Inglés':'<rect width="30" height="20" fill="#012169"/><path d="M0 0L30 20M30 0L0 20" stroke="#fff" stroke-width="4"/><path d="M0 0L30 20M30 0L0 20" stroke="#c8102e" stroke-width="1.6"/><path d="M15 0v20M0 10h30" stroke="#fff" stroke-width="6"/><path d="M15 0v20M0 10h30" stroke="#c8102e" stroke-width="3.4"/>',
@@ -1537,7 +1547,10 @@ const appStart=()=>{window.TCG.booted=true;window.TCGapp?.start()};
     $('retryBtn').onclick=()=>location.reload();renderStatus();appStart();return}
   if(db==='landing'){clearTimeout(timer);db=null;return}
   appStart();
-  if(!db){clearTimeout(timer);loaded=true;notFound=true;$('listWrap').innerHTML='<div class="state">No hay ninguna colección pública con ese nombre de usuario. <a href="'+esc(BASE)+'">Volver al inicio</a></div>';renderStatus();return}
+  // No public collection with that name: show only the notice (app.css hides the collection when html has "nf")
+  if(!db){clearTimeout(timer);loaded=true;notFound=true;document.documentElement.classList.add('nf');document.title=NF_TITLE;
+    $('nfText').innerHTML='No hay ninguna colección pública con el alias <b>@'+esc(WANT)+'</b>. Revisa que esté bien escrito; también puede ser privada.';
+    $('nfHome').href=BASE;$('nFound').hidden=false;renderStatus();return}
   if(ME&&!document.documentElement.classList.contains('ro'))loadPaid();
   const fail=e=>{console.error(e);clearTimeout(timer);if(loaded)return;loaded=true;$('listWrap').innerHTML='<div class="state">No se pudo leer la colección ('+esc(e&&e.code||'error')+').</div>';renderStatus()};
   db.collection('cards').onSnapshot(s=>{cards=new Map(s.docs.map(d=>[d.id,{...d.data(),id:d.id}]));if(!s.metadata.fromCache){clearTimeout(timer);loaded=true}if(loaded||s.size){loaded=true;render();renderStatus()}},fail);

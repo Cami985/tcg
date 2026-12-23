@@ -68,7 +68,7 @@ try {
   if (!a.obras?.length || !a.obras.every(o => o.a && o.lic && /^https:\/\//.test(o.u))) errores.push("`arte.json`: no hay obras o alguna no tiene autor, licencia o enlace.");
   const idsArte = (a.obras || []).map(o => o.id);
   if (idsArte.some((id, i) => !id || idsArte.indexOf(id) !== i)) errores.push("`arte.json`: hay obras sin id o con el id repetido.");
-  const sinImagen = (a.obras || []).filter(o => !/^img\/arte\/[a-z0-9-]+\.webp$/.test(o.img) || !fs.existsSync(o.img));
+  const sinImagen = (a.obras || []).filter(o => !/^img\/arte\/[a-z0-9-]+\.webp$/.test(o.img) || !fs.existsSync(o.img) || !fs.existsSync(o.img.replace("img/arte/", "img/arte/mini/")));
   if (sinImagen.length) errores.push(`\`arte.json\`: falta la imagen de: ${sinImagen.map(o => o.id).join(", ")}.`);
   if (errores.length === antes) ok.push(`Datos de la web correctos: ${n.noticias.length} noticias, ${a.obras.length} obras de arte, ${s.p.length} productos sellados.`);
   if (!(dias(n.at) <= 10)) avisos.push(`Las noticias del inicio son del ${n.at}: la tarea «Noticias» no las está renovando. Pide a tu agente que la revise.`);
