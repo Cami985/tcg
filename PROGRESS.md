@@ -49,7 +49,7 @@ Empieza cuando la persona dueña diga que la va a lanzar, no antes.
 ## Hecho
 
 ### 24 de diciembre de 2026
-- Buscador para consultar cualquier carta (imagen, precio, datos y tiendas) sin añadirla a la colección (#65).
+- Buscador para consultar cualquier carta (imagen, precio, datos y tiendas) sin añadirla a la colección (#65), con el precio en cada resultado (#NN).
 
 ### 23 de diciembre de 2026
 - Rediseño con aspecto de app, nombre y logo de Cartuka (#37), con ajustes posteriores (#38, #39, #43, #45, #46).
