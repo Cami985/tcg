@@ -391,11 +391,6 @@ html:has(#viewDlg[open]),html:has(#viewDlg[open]) body{overflow:hidden}
 .grid.small .tile .pic{border-radius:8px}.grid.small .tile .ph{font-size:13px;padding:8px}
 .grid.small .badge{font-size:12px;padding:2px 6px;left:5px;bottom:5px}.grid.small .badge small{display:none}
 .grid.small .flag{top:5px;left:5px;width:18px;height:12px}.grid.small .qbadge{top:5px;right:5px;font-size:11px;padding:1px 5px}
-.grid.small .tile .acts{display:flex;flex-wrap:nowrap;justify-content:space-between;gap:0;margin-top:2px}
-.grid.small .tile .acts :is(.lnk.ico,.shops>summary){min-width:0;width:26px;min-height:32px;padding:0;justify-content:center}
-.grid.small .tile .acts svg{width:18px;height:18px}.grid.small .shops>summary::after{display:none}
-/* Touch: the 4 buttons stay in one row, each taking a quarter of the tile so they are still easy to hit */
-@media(pointer:coarse){.grid.small .tile .acts{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);margin-top:4px}.grid.small .tile .acts>*{min-width:0;width:auto;justify-self:stretch}.grid.small .tile .acts .shops{display:block}.grid.small .tile .acts :is(.lnk.ico,.shops>summary){width:auto;min-width:0;min-height:38px;display:flex;align-items:center;justify-content:center}}
 /* Theme switch (header and landing): knob on the left = light, on the right = dark */
 button.themeBtn,.acct button.themeBtn{position:relative;width:60px;min-height:0;height:32px;padding:0;border-radius:999px;flex:none;background:rgb(255 255 255/.08);border:1px solid rgb(255 255 255/.18)}
 .themeBtn .sw-ico{position:absolute;top:50%;display:grid;place-items:center;width:24px;height:24px;margin-top:-12px;color:var(--mute);transition:color .2s}
@@ -1198,13 +1193,16 @@ function renderList(){
   if(!L.length){w.innerHTML='<div class="state">Ninguna carta coincide con “'+esc(q)+'”.</div>';return}
   const shops=(c,p)=>{const {L,no}=shopRows(c,p);
     return '<details class="shops"><summary title="Listado Ventas: ofertas de esta carta en las tiendas" aria-label="Listado Ventas"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 10.2a1.5 1.5 0 0 0 1.5 1.1h7.9a1.5 1.5 0 0 0 1.5-1.1L20 8H6.2"/><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg></summary><div class="menu">'+L.map((x,i)=>(i===1?'<div class="na other">Otras tiendas, para comparar</div>':'')+'<a'+(i?'':' class="main"')+' href="'+esc(x[1])+'" target="_blank" rel="noopener"><div>'+esc(x[0])+'<small>'+esc(x[3])+'</small></div><span>'+esc(x[2])+'</span></a>').join('')+(no.length?'<div class="na">No está en '+esc(no.join(' ni en '))+'.</div>':'')+'</div></details>'};
+  // Buy, quantity and edit: one strip that belongs to the card (styles in app.css)
+  const glyph=d=>'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="'+d+'"/></svg>';
+  const actsOf=(c,p)=>'<div class="cact">'+shops(c,p)+'<span class="qty"><button class="lnk ico del" data-d="'+esc(c.id)+'" title="'+(c.qty>1?'Quitar una':'Quitar carta')+'" aria-label="'+(c.qty>1?'Quitar una ':'Quitar ')+esc(c.name)+'">'+glyph('M6 12h12')+'</button><button class="lnk ico add" data-p="'+esc(c.id)+'" title="Añadir otra igual" aria-label="Añadir otra '+esc(c.name)+'">'+glyph('M6 12h12M12 6v12')+'</button></span>'+edB(c)+'</div>';
   const block=L=>{if(ls.view!=='list'){
     return '<div class="grid'+(ls.view==='small'?' small':'')+'">'+L.map(r=>{const c=r.c,p=priceOf(c),im=imgOf(p);
       return '<div class="tile"><button type="button" class="pic" data-v="'+esc(c.id)+'" aria-label="Ver '+esc(c.name)+' en grande">'+(im?'<img src="'+esc(im)+'" alt="'+esc(c.name)+'" loading="lazy">':'<span class="ph">'+esc(cut(c.name,40))+'</span>')
       +flagOf(c.lang)+(r.q>1?'<span class="qbadge">×'+r.q+'</span>':'')
       +(r.u!=null?'<span class="badge"'+(r.s==='est'?' title="Precio estimado"':'')+'>'+esc(fmt(r.u))+(r.s==='est'?' <small style="font-weight:400">estimación</small>':'')+(()=>{const ch=change(c);return ch&&Math.abs(ch.u)>0.004?' <span style="color:'+(ch.u>0?'#7be0a2':'#ff9a90')+'">'+(ch.u>0?'▲':'▼')+'</span>':''})()+'</span>':'<span class="badge pend">'+(p?'Sin precio':'Pendiente')+'</span>')+'</button>'
       +'<div class="tn">'+nm(c.name)+'</div><div class="meta">'+esc(c.setName||'Set sin indicar')+(c.number?' · '+esc(c.number):'')+esc(finTag(c))+esc(spTag(c))+'</div>'
-      +'<div class="acts">'+shops(c,p)+'<button class="lnk ico add" data-p="'+esc(c.id)+'" title="Añadir otra igual" aria-label="Añadir otra '+esc(c.name)+'"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg></button><button class="lnk ico del" data-d="'+esc(c.id)+'" title="'+(c.qty>1?'Quitar una':'Quitar carta')+'" aria-label="'+(c.qty>1?'Quitar una ':'Quitar ')+esc(c.name)+'"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg></button>'+edB(c)+'</div></div>'}).join('')+'</div>';
+      +'<div class="acts">'+actsOf(c,p)+'</div></div>'}).join('')+'</div>';
   }
   return '<div class="scroll"><table class="stack"><thead><tr><th>Carta</th><th>Idioma · estado</th><th class="r">Cant.</th><th class="r">Precio / ud.</th><th class="r">Valor</th><th></th></tr></thead><tbody>'+L.map(r=>{
     const c=r.c,p=priceOf(c);
@@ -1216,7 +1214,7 @@ function renderList(){
     +'<td><span class="pill">'+flagOf(c.lang)+esc(c.lang)+'</span><span class="pill">'+esc(c.cond)+'</span></td>'
     +'<td class="r">'+r.q+'</td><td class="r">'+pc+'</td>'
     +'<td class="r"><b>'+(r.val!=null?esc(fmt(r.val)):'—')+'</b></td>'
-    +'<td class="acts">'+shops(c,p)+'<button class="lnk ico add" data-p="'+esc(c.id)+'" title="Añadir otra igual" aria-label="Añadir otra '+esc(c.name)+'"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg></button><button class="lnk ico del" data-d="'+esc(c.id)+'" title="'+(c.qty>1?'Quitar una':'Quitar carta')+'" aria-label="'+(c.qty>1?'Quitar una ':'Quitar ')+esc(c.name)+'"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg></button>'+edB(c)+'</td></tr>'}).join('')+'</tbody></table></div>'};
+    +'<td class="acts">'+actsOf(c,p)+'</td></tr>'}).join('')+'</tbody></table></div>'};
   const groups=L=>{const G=new Map();
     for(const r of L){const pp=priceOf(r.c),sid=r.c.setId||(pp&&typeof pp.tid==='string'?pp.tid.replace(/-[^-]+$/,''):''),st=setById.get(sid),k=st?sid:'n:'+fold(r.c.setName||'').trim();
       if(!G.has(k))G.set(k,{k,name:st?st[1]:(r.c.setName||'Sin set'),sub:st?(st[2]?st[2]+' · ':'')+st[3]:'',rows:[],v:0,n:0});
