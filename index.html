@@ -83,7 +83,7 @@ h1{font-size:clamp(32px,5vw,48px);margin:0 0 6px}h2{font-size:28px;margin:0 0 14
 .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-bottom:12px}
 input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
 input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
-.qbox{flex:1 1 220px;position:relative;display:flex;min-width:0}#q{flex:1;min-width:0;width:100%;padding-right:48px}
+.qbox{flex:1 1 170px;position:relative;display:flex;min-width:0}#q{flex:1;min-width:0;width:100%;padding-right:48px}
 button{font:600 16px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 button.pri{background:var(--red);border-color:var(--red);color:#fff}
 button.lnk{background:none;border:0;color:var(--blue);padding:0 8px;min-height:36px}
@@ -256,7 +256,14 @@ body:has(#toast.on) #toTop{transform:translateY(-76px)}
 .fsec+.fsec{border-top:1px solid var(--line)}.fopts{display:grid;padding:0 6px 8px}
 .fopts button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:42px;border:0;border-radius:10px;background:none;padding:0 12px 0 20px;text-align:left;font-weight:400;color:var(--mute)}.fopts button:hover{background:var(--card);color:var(--ink)}
 .fopts button[aria-checked=true]{color:var(--ink);font-weight:600}.fopts button[aria-checked=true]::after{content:"";width:10px;height:5px;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(-45deg)}
-.fopts .freset{color:var(--mute);text-decoration:underline;text-underline-offset:3px;justify-content:center;padding:0}
+/* What is on: chips under the search box and, inside the menu, a header that stays in sight and an X in each section */
+.factive{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.factive[hidden]{display:none}
+.factive button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 10px 0 16px;font-size:14px}.factive .fall{border-color:transparent;background:none;padding-inline:8px;text-decoration:underline;text-underline-offset:3px}
+.fxi{flex:none;box-sizing:border-box;width:22px;height:22px;padding:3px;border-radius:50%;background:color-mix(in srgb,var(--ink) 14%,transparent);fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+.fhead{position:sticky;top:-6px;z-index:1;margin:-6px -6px 4px;padding:8px;background:rgb(34 34 41);border-bottom:1px solid rgb(255 255 255/.1)}:root[data-theme=light] .fhead{background:#fff;border-bottom-color:rgb(0 0 0/.08)}
+.fhead button{width:100%;min-height:46px}
+.fsec>summary .fx{flex:none;display:grid;place-items:center;width:44px;height:44px;min-height:0;margin:-12px -6px;padding:0;border:0;background:none;color:var(--ink)}
+body:has(.filt[open]) #toTop{display:none}body:has(.filt[open]) main{padding-bottom:60vh}
 /* Landing (no session, no user in the address): no collection, only sign in and the user search. */
 .lmode body>:not(#landing,dialog,script,#toast){display:none!important}
 #landing[hidden]{display:none}
@@ -596,6 +603,7 @@ header.hero{padding-top:max(clamp(24px,4vw,56px),64px)}
     <div class="seg" id="viewSeg" role="group" aria-label="Vista"><button type="button" data-v="list" aria-label="Vista de lista" title="Lista"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><g fill="currentColor"><rect x="2" y="3" width="3" height="3" rx="1"/><rect x="7" y="3.5" width="11" height="2" rx="1"/><rect x="2" y="8.5" width="3" height="3" rx="1"/><rect x="7" y="9" width="11" height="2" rx="1"/><rect x="2" y="14" width="3" height="3" rx="1"/><rect x="7" y="14.5" width="11" height="2" rx="1"/></g></svg></button><button type="button" data-v="grid" aria-label="Vista de fotos" title="Fotos"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><g fill="currentColor"><rect x="2" y="2" width="7" height="7" rx="1.5"/><rect x="11" y="2" width="7" height="7" rx="1.5"/><rect x="2" y="11" width="7" height="7" rx="1.5"/><rect x="11" y="11" width="7" height="7" rx="1.5"/></g></svg></button><button type="button" data-v="small" aria-label="Vista de fotos pequeñas" title="Fotos pequeñas"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><g fill="currentColor"><rect x="1.5" y="1.5" width="4.6" height="4.6" rx="1"/><rect x="7.7" y="1.5" width="4.6" height="4.6" rx="1"/><rect x="13.9" y="1.5" width="4.6" height="4.6" rx="1"/><rect x="1.5" y="7.7" width="4.6" height="4.6" rx="1"/><rect x="7.7" y="7.7" width="4.6" height="4.6" rx="1"/><rect x="13.9" y="7.7" width="4.6" height="4.6" rx="1"/><rect x="1.5" y="13.9" width="4.6" height="4.6" rx="1"/><rect x="7.7" y="13.9" width="4.6" height="4.6" rx="1"/><rect x="13.9" y="13.9" width="4.6" height="4.6" rx="1"/></g></svg></button></div>
     <button class="pri" id="addBtn">+ Añadir carta</button>
   </div>
+  <div class="factive" id="fActive" role="group" aria-label="Filtros activos" hidden></div>
   <div id="listWrap"><div class="state">Cargando la colección…</div></div>
 </div></main>
 
@@ -1202,13 +1210,17 @@ const inLang=c=>!$('langF').value||(c.lang||'')===$('langF').value;
 function langOpts(){if(!cards.size)return;const sel=$('langF'),cur=sel.value,L=[...new Set([...cards.values()].filter(inGame).map(c=>c.lang).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
   const html='<option value="">Todos los idiomas</option>'+L.map(l=>'<option'+(l===cur?' selected':'')+'>'+esc(l)+'</option>').join('');if(sel.innerHTML!==html)sel.innerHTML=html;if(cur&&!L.includes(cur)&&cards.size)sel.value=''}
 const fOpen=new Set();
+const FX='<svg class="fxi" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>';
+const fOff=t=>'data-off aria-label="Quitar filtro: '+esc(t)+'"';
 function buildFilt(){
+  const on=[['sort','val'],['metric','avg7'],['langF','']].filter(([k,d])=>$(k).value!==d).map(([k])=>[k,$(k).selectedOptions[0]?.textContent||$(k).value]);if(ls.group)on.push(['grp','Por sets']);
+  const fx=k=>{const f=on.find(x=>x[0]===k);return f?'<button type="button" class="fx" data-s="'+k+'" '+fOff(f[1])+'>'+FX+'</button>':''};
   const sec=(k,t,sel)=>{const o=[...sel.options],cur=o.find(x=>x.value===sel.value)||o[0];
-    return '<details class="fsec" data-k="'+k+'"'+(fOpen.has(k)?' open':'')+'><summary>'+t+'<small>'+esc(cur?cur.textContent:'')+'</small></summary><div class="fopts" role="radiogroup">'+o.map(x=>'<button type="button" role="radio" data-s="'+k+'" data-v="'+esc(x.value)+'" aria-checked="'+(x.value===sel.value)+'">'+esc(x.textContent)+'</button>').join('')+'</div></details>'};
-  const g=!!ls.group,grp='<details class="fsec" data-k="grp"'+(fOpen.has('grp')?' open':'')+'><summary>Agrupar<small>'+(g?'Por sets':'Sin agrupar')+'</small></summary><div class="fopts" role="radiogroup"><button type="button" role="radio" data-s="grp" data-v="" aria-checked="'+!g+'">Sin agrupar</button><button type="button" role="radio" data-s="grp" data-v="1" aria-checked="'+g+'">Por sets</button></div></details>';
-  const n=($('sort').value!=='val')+($('metric').value!=='avg7')+(!!$('langF').value)+g;
-  const html=sec('sort','Ordenar',$('sort'))+sec('metric','Precio',$('metric'))+sec('langF','Idioma',$('langF'))+grp+(n?'<div class="fopts"><button type="button" class="freset" data-s="reset">Quitar filtros</button></div>':'');
-  if($('fMenu').innerHTML!==html)$('fMenu').innerHTML=html;
+    return '<details class="fsec" data-k="'+k+'"'+(fOpen.has(k)?' open':'')+'><summary>'+t+'<small>'+esc(cur?cur.textContent:'')+'</small>'+fx(k)+'</summary><div class="fopts" role="radiogroup">'+o.map(x=>'<button type="button" role="radio" data-s="'+k+'" data-v="'+esc(x.value)+'" aria-checked="'+(x.value===sel.value)+'">'+esc(x.textContent)+'</button>').join('')+'</div></details>'};
+  const g=!!ls.group,grp='<details class="fsec" data-k="grp"'+(fOpen.has('grp')?' open':'')+'><summary>Agrupar<small>'+(g?'Por sets':'Sin agrupar')+'</small>'+fx('grp')+'</summary><div class="fopts" role="radiogroup"><button type="button" role="radio" data-s="grp" data-v="" aria-checked="'+!g+'">Sin agrupar</button><button type="button" role="radio" data-s="grp" data-v="1" aria-checked="'+g+'">Por sets</button></div></details>';
+  const n=on.length,html=(n?'<div class="fhead"><button type="button" data-s="reset">Quitar filtros</button></div>':'')+sec('sort','Ordenar',$('sort'))+sec('metric','Precio',$('metric'))+sec('langF','Idioma',$('langF'))+grp;
+  patch($('fMenu'),html);
+  $('fActive').hidden=!n;patch($('fActive'),on.map(([k,t])=>'<button type="button" data-k="'+k+'" data-s="'+k+'" '+fOff(t)+'>'+esc(t)+FX+'</button>').join('')+(n>1?'<button type="button" class="fall" data-k="reset" data-s="reset">Quitar todos</button>':''));
   $('fCount').hidden=!n;$('fCount').textContent=n}
 // Special cards not yet checked against Cardmarket are only shown to their owner.
 const shown=c=>!(c.special&&!c.ver&&document.documentElement.classList.contains('ro'));
@@ -1216,7 +1228,7 @@ const finTag=c=>c.reverse?' · Holo reverse':c.holo?' · Holo':'';
 const spTag=c=>c.special?(c.ver?' · Especial':' · Especial, pendiente de comprobar en Cardmarket'):'';
 function rows(){return [...cards.values()].filter(inGame).filter(inLang).filter(shown).map(c=>{const x=pick(c),u=x?x.v:null,q=+c.qty||1;const val=u==null?null:u*q;return{c,u,q,val,s:x?x.s:null}})}
 
-function render(){renderList();draw();window.TCGapp?.refresh()}
+function render(){renderList();draw();placeFilt();window.TCGapp?.refresh()}
 // Colección says which game is on screen, at the top and above the list
 function gameTitles(){const G=GAME(),all=G==='all',em='<span class="glogo" aria-hidden="true">'+gLogo(G)+'</span>';
   patch($('mineG'),em+'<span>'+(all?'Todos los juegos':GAMES[G])+'</span>');
@@ -1479,15 +1491,23 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&gPick.open){gPick.o
 $('metric').onchange=()=>{ls.metric=$('metric').value;saveLs();render()};
 $('langF').onchange=()=>{ls.langF=$('langF').value;saveLs();render()};
 $('fMenu').addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.k){if(d.open)fOpen.add(d.dataset.k);else fOpen.delete(d.dataset.k)}},true);
-$('fMenu').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;const k=b.dataset.s,v=b.dataset.v;
+const fClick=e=>{const b=e.target.closest('button[data-s]');if(!b)return;const k=b.dataset.s,off='off' in b.dataset,v=off?{sort:'val',metric:'avg7'}[k]||'':b.dataset.v;if(off)e.preventDefault();/* inside a summary: do not fold it */
   if(k==='reset'){$('sort').value='val';$('metric').value='avg7';$('langF').value='';Object.assign(ls,{sort:'val',metric:'avg7',langF:'',group:false});$('grpBtn').setAttribute('aria-pressed','false');saveLs();render();return}
   if(k==='grp'){if(!!v!==!!ls.group)$('grpBtn').click();return}
-  $(k).value=v;$(k).onchange()});
+  $(k).value=v;$(k).onchange()};
+$('fMenu').addEventListener('click',fClick);$('fActive').addEventListener('click',fClick);
 // Keep the panel inside the screen wherever the button ends up (left or right of the row).
-function placeFilt(){const f=$('filt'),m=$('fMenu');if(!f.open)return;const r=f.getBoundingClientRect(),W=document.documentElement.clientWidth,w=Math.min(340,W-32);
-  m.style.width=w+'px';m.style.left=(Math.max(16,Math.min(r.left,W-16-w))-r.left)+'px'}
-$('filt').addEventListener('toggle',placeFilt);addEventListener('resize',placeFilt);
-document.addEventListener('click',e=>{if($('filt').open&&e.target.isConnected&&!$('filt').contains(e.target))$('filt').open=false});
+function placeFilt(e){const f=$('filt'),m=$('fMenu');if(!f.open&&e?.type!=='click')return;const r=f.getBoundingClientRect(),W=document.documentElement.clientWidth,w=Math.min(340,W-32);
+  m.style.width=w+'px';m.style.left=(Math.max(16,Math.min(r.left,W-16-w))-r.left)+'px';
+  // never under the bottom tabs: what does not fit scrolls inside the panel
+  m.style.maxHeight=Math.max(200,Math.min(560,filtEnd()-r.bottom-6))+'px'}
+const filtEnd=()=>($('tabbar').offsetHeight?$('tabbar').getBoundingClientRect().top:innerHeight)-10;
+// Opened low on the screen, the page moves up first to make room for it
+$('filt').addEventListener('toggle',()=>{const f=$('filt');if(f.open){const over=f.getBoundingClientRect().bottom+6+480-filtEnd(),room=f.getBoundingClientRect().top-$('appTop').offsetHeight-10;if(over>0&&room>0)scrollBy(0,Math.min(over,room))}placeFilt()});
+// placed before it opens: for an instant outside the screen, phones would zoom the page out
+$('filt').querySelector('summary').addEventListener('click',placeFilt);
+addEventListener('resize',placeFilt);addEventListener('scroll',placeFilt,{passive:true});
+document.addEventListener('click',e=>{if($('filt').open&&e.target.isConnected&&e.target!==$('grpBtn')&&!$('filt').contains(e.target))$('filt').open=false});
 
 {const tt=$('toTop'),upd=()=>tt.classList.toggle('on',scrollY>600);addEventListener('scroll',upd,{passive:true});upd();
   tt.onclick=()=>scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
