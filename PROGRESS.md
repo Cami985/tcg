@@ -16,6 +16,7 @@ Está publicado, pero la revisión automática no puede verlo. Marca con `[x]` l
 
 - [ ] Desde el email de «He olvidado mi contraseña», abrir el enlace, poner una nueva y entrar con ella (#40).
 - [ ] El menú de arriba en ordenador se ve bien en Safari y en Firefox (#62).
+- [ ] Con la lupa de arriba, en el iPhone: el teclado se abre solo y las cartas de cada juego salen con foto y precio (#65).
 
 Comprobado por la persona dueña el 24 de diciembre de 2026:
 
@@ -46,6 +47,9 @@ Empieza cuando la persona dueña diga que la va a lanzar, no antes.
 - **App en App Store y Google Play.** Sin decidir. De momento la web se puede instalar en el móvil.
 
 ## Hecho
+
+### 24 de diciembre de 2026
+- Buscador para consultar cualquier carta (imagen, precio, datos y tiendas) sin añadirla a la colección (#65).
 
 ### 23 de diciembre de 2026
 - Rediseño con aspecto de app, nombre y logo de Cartuka (#37), con ajustes posteriores (#38, #39, #43, #45, #46).

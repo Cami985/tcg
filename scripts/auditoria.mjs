@@ -75,6 +75,40 @@ try {
   if (!(dias(s.at) <= 21)) { avisos.push(`Los precios de los productos sellados son del ${s.at}.`); accion("catalogo", "📚 Actualizar catálogo"); }
 } catch (e) { errores.push(`No se pudieron leer los datos de la web (noticias, arte, catalogo, sellados): ${e.message}`); }
 
+// Prices and pictures to look up cards that are not in a collection (vendor/consulta, also renewed by «Catálogo»).
+try {
+  const ctx = {}; vm.createContext(ctx);
+  vm.runInContext(["rb.js", "db.js", "pka.js"].map(f => fs.readFileSync(f, "utf8")).join("\n;") +
+    ";this.d={RB_SETS,RB_PRINTED,DB_SETS,DB_CARDS,PA_SETS,PA_CARDS}", ctx);
+  const d = ctx.d, dir = "vendor/consulta", antes = errores.length;
+  const archivos = fs.readdirSync(dir).filter(f => f.endsWith(".json"));
+  const malos = [];
+  let nuevo = "";
+  for (const f of archivos) {
+    try {
+      const j = JSON.parse(fs.readFileSync(`${dir}/${f}`, "utf8"));
+      if (!Date.parse(j.at) || !j.c || !Object.keys(j.c).length) throw new Error("mal formado");
+      if (j.at > nuevo) nuevo = j.at;
+    } catch { malos.push(f); }
+  }
+  if (malos.length) errores.push(`\`${dir}\`: ${malos.length} archivos mal formados (p. ej. ${malos[0]}).`);
+  // Only the sets that can have a file: some card with a Cardmarket product or a CardTrader blueprint.
+  for (const [juego, sets, tiene] of [
+    ["Riftbound", d.RB_SETS, s => Object.values(d.RB_PRINTED[s] || {}).some(x => x[1])],
+    ["Dragon Ball", d.DB_SETS, s => (d.DB_CARDS[s] || []).some(c => c[3] || c[4])],
+    ["Pokémon asiático", d.PA_SETS, s => (d.PA_CARDS[s] || []).some(c => c[2] || c[3])],
+  ]) {
+    const ids = sets.map(s => s[0]).filter(tiene);
+    const faltan = ids.filter(id => !archivos.includes(`${id}.json`));
+    if (faltan.length > .2 * ids.length) {
+      errores.push(`\`${dir}\`: faltan los precios de ${faltan.length} de ${ids.length} expansiones de ${juego}.`);
+      accion("catalogo", "📚 Actualizar catálogo");
+    }
+  }
+  if (errores.length === antes) ok.push(`Precios para consultar cartas correctos: ${archivos.length} expansiones.`);
+  if (!(Math.floor((Date.now() - Date.parse(nuevo)) / 864e5) <= 21)) { avisos.push(`Los precios para consultar cartas son del ${nuevo || "(sin fecha)"}.`); accion("catalogo", "📚 Actualizar catálogo"); }
+} catch (e) { errores.push(`No se pudieron leer los precios para consultar cartas (vendor/consulta): ${e.message}`); }
+
 // 3. Browser: load the live pages on desktop and mobile.
 const browser = await chromium.launch();
 async function revisar(ruta, { movil = false, esperaUrl, nombre: titulo, vistas = {}, cerradas = {} } = {}) {

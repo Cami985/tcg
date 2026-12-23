@@ -433,6 +433,7 @@ def rb_data():
 
 # Cardmarket products that CardTrader lists without a card_market_ids link: {cm idProduct: CardTrader blueprint}.
 # T1 2025 Worlds Champion Collection, alternate art (Cardmarket "V.3", printed T1A 00x/005).
+# Keep the same list in consulta.py.
 RB_CT_EXTRA = {923947: 400787, 923946: 400788, 923945: 400789, 923944: 400790, 923943: 400791}
 
 def rb_ct_map(token):

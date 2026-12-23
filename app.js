@@ -51,10 +51,10 @@ const bar=p=>'<span class="prog"><span class="track"><i style="width:'+(p.have?M
 
 /* ---- pictures and logos, loaded when they come into view ---- */
 const cache=new Map();
-function resolve(key,fn){let e=cache.get(key);if(!e){e={url:undefined};e.p=Promise.resolve().then(fn).catch(()=>null).then(u=>new Promise(ok=>{if(!u)return ok(null);const i=new Image();i.onload=()=>ok(u);i.onerror=()=>ok(null);i.src=u})).then(u=>(e.url=u));cache.set(key,e)}return e}
+function resolve(key,fn){let e=cache.get(key);if(!e){e={url:undefined};e.p=Promise.resolve().then(fn).catch(()=>null).then(u=>new Promise(ok=>{if(!u)return ok(null);const i=new Image();i.referrerPolicy='no-referrer';i.onload=()=>ok(u);i.onerror=()=>ok(null);i.src=u})).then(u=>(e.url=u));cache.set(key,e)}return e}
 const dexUrl=(serie,setId,rest)=>DEX[serie]?'https://assets.tcgdex.net/en/'+DEX[serie]+'/'+encodeURIComponent(setId)+'/'+rest:null;
 function catImg(setId,num,serie){return resolve('i|'+setId+'|'+num,async()=>{if(window.TCG_IMG){const u=await window.TCG_IMG(setId,num);if(u)return u}
-  await loadMeta();return meta.imgs.includes(setId)?dexUrl(serie,setId,encodeURIComponent(num)+'/low.webp'):null})}
+  await loadMeta();return meta.imgs.includes(setId)?dexUrl(serie,setId,encodeURIComponent(num)+'/low.webp'):T.setPic(setId,num)})}
 function logoOf(setId){return resolve('l|'+setId,async()=>{if(window.TCG_LOGO){const u=await window.TCG_LOGO(setId);if(u)return u}
   await loadMeta();const st=T.setById.get(setId);return st&&(meta.logos||meta.imgs).includes(setId)?dexUrl(st[3],setId,'logo.webp'):null})}
 // A series shows the logo of its most representative set: the one with its name, otherwise the oldest one with a logo
@@ -64,7 +64,7 @@ function fill(el){const d=el.dataset;let e;
   else if(d.slogo){const x=series().find(x=>x.k===d.slogo);if(!x)return;e=seriesLogo(x)}else return;
   const put=u=>{if(!u||!el.isConnected||el.dataset.done)return;el.dataset.done=1;
     if(el instanceof SVGElement){const i=document.createElementNS('http://www.w3.org/2000/svg','image');i.setAttribute('href',u);for(const k of ['x','y','width','height'])i.setAttribute(k,d[k[0]==='w'?'w':k[0]==='h'?'h':k]);el.textContent='';el.appendChild(i);return}
-    const i=new Image();i.alt='';i.decoding='async';i.onerror=()=>{i.remove();el.classList.remove('has');delete el.dataset.done};i.src=u;el.appendChild(i);el.classList.add('has')};
+    const i=new Image();i.referrerPolicy='no-referrer';i.alt='';i.decoding='async';i.onerror=()=>{i.remove();el.classList.remove('has');delete el.dataset.done};i.src=u;el.appendChild(i);el.classList.add('has')};
   if(e.url!==undefined)put(e.url);else e.p.then(put)}
 const lazy=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){lazy.unobserve(e.target);fill(e.target)}},{rootMargin:'300px'});
 const watch=box=>box.querySelectorAll('[data-img],[data-logo],[data-slogo]').forEach(el=>lazy.observe(el));
@@ -81,7 +81,7 @@ function paged(box,items,size,html,first){moreIO?.disconnect();box.innerHTML='';
 const catIn=$('catIn');
 catIn.innerHTML='<div id="catHead"><h2 class="vtitle">Catálogo</h2><div class="ctabs" role="tablist" aria-label="Qué ver">'
   +'<a role="tab" id="tabCards" href="#catalogo" aria-controls="catCards">'+ico('cards')+'<span>Cartas</span></a><a role="tab" id="tabSealed" href="#sellados" aria-controls="catSealed">'+ico('box')+'<span>Productos sellados</span></a></div></div>'
-  +'<div id="catCards" role="tabpanel"><div id="catList"><label class="search">'+ico('search')+'<input type="search" id="catQ" placeholder="Busca un set o una carta" aria-label="Busca un set o una carta" autocomplete="off">'+clearX+'</label><div id="catResults" hidden></div><div id="catBrowse"><section class="mysets" id="mySets" aria-label="Tus sets" hidden></section><nav class="chips" id="serChips" aria-label="Series"></nav><div id="serList"></div></div></div>'
+  +'<div id="catCards" role="tabpanel"><div id="catList"><label class="search">'+ico('search')+'<input type="search" id="catQ" placeholder="Busca cualquier carta o set" aria-label="Busca cualquier carta o set, la tengas o no" autocomplete="off" enterkeyhint="search">'+clearX+'</label><p class="note" id="catHint">Mira la imagen, el precio y dónde comprar cualquier carta, sin añadirla a tu colección.</p><div id="catResults" hidden><div id="resSets"></div><div class="reshead" id="resHead"></div><div id="resCards"></div></div><div id="catBrowse"><section class="mysets" id="mySets" aria-label="Tus sets" hidden></section><nav class="chips" id="serChips" aria-label="Series"></nav><div id="serList"></div></div></div>'
   +'<div id="catSerie" hidden></div><div id="catSet" hidden><div id="setHead"></div><div class="seg3" id="setSeg" role="group" aria-label="Filtrar cartas"><button type="button" data-f="all">Todas</button><button type="button" data-f="have">Tengo</button><button type="button" data-f="miss">Me faltan</button></div><div id="setGrid"></div></div></div>'
   +'<div id="catSealed" role="tabpanel" hidden></div>';
 let route={view:'inicio',sub:'list',id:''},setFilter='all',setSig='';
@@ -98,14 +98,23 @@ function drawList(){const S=series(),box=$('serList');
 // The sets of the collection closest to being complete
 function drawMySets(){const L=sets().filter(s=>own.get(s[0])?.size).map(s=>[s,progress([s])]).sort((a,b)=>b[1].pct-a[1].pct||b[1].have-a[1].have).slice(0,4),box=$('mySets');box.hidden=!L.length;
   setH(box,'<h3 class="rh">Tus sets</h3><div class="hsets">'+L.map(([s,p])=>'<a class="hset" href="#set-'+slug(s[0])+'">'+logoBox('data-logo="'+esc(s[0])+'"',T.setGameOf(s))+'<b>'+esc(s[1])+'</b>'+bar(p)+'</a>').join('')+'</div>')&&watch(box)}
-function drawSearch(){const q=fold($('catQ').value.trim()),w=q.split(/\s+/).filter(Boolean),box=$('catResults');box.hidden=!w.length;$('catBrowse').hidden=!!w.length;if(!w.length)return;
-  const L=sets(),has=t=>w.every(x=>t.includes(x)),hs=L.filter(s=>has(fold(s[1]+' '+s[2]+' '+s[3]+' '+sName(s[3])+' '+s[0]))).slice(0,12),hc=[];
-  outer:for(const s of L){const sk=fold(s[1]+' '+(s[2]||''));for(const r of listOf(s[0])){const n=String(r[0]),k=fold(r[1]+' '+(r[2]||''))+' '+fold(label(s,n));
-    if(has(k+' '+sk)&&w.some(x=>k.includes(x))){hc.push([s,r]);if(hc.length>=60)break outer}}}
-  const h=(hs.length?'<h3 class="rh">Sets</h3><div class="slist">'+hs.map(setRow).join('')+'</div>':'')
-    +(hc.length?'<h3 class="rh">Cartas</h3><div class="cgrid">'+hc.map(([s,r])=>cardCell(s,r,true)).join('')+'</div>'+(hc.length===60?'<p class="note">Se muestran las primeras 60. Escribe algo más para afinar.</p>':''):'')
-    ||'<div class="state">Nada coincide con “'+esc($('catQ').value.trim())+'”.</div>';
-  setH(box,h)&&watch(box)}
+// Search of the whole catalogue: owned cards open their sheet, the others open to look at them (nothing is saved)
+let resSig='',asia=false,dbAsked=false;
+function drawSearch(){const typed=$('catQ').value.trim(),w=fold(typed).split(/\s+/).filter(Boolean),g=T.GAME();
+  $('catResults').hidden=!w.length;$('catBrowse').hidden=$('catHint').hidden=!!w.length;if(!w.length){if(resSig){resSig='';moreIO?.disconnect();$('resCards').innerHTML=''}return}
+  // Dragon Ball is loaded with the first search; when it arrives this is drawn again
+  const wait=(g==='all'||g==='db')&&!dbLoaded();if(wait&&!dbAsked){dbAsked=true;T.loadDb().then(ok=>{if(!ok){dbAsked=false;T.toast('No se pudieron cargar las cartas de Dragon Ball. Revisa la conexión.')}})}
+  let have='';for(const [s,M] of own)for(const [n,e] of M)have+=s+n+e.qty+(T.imgOf(T.priceOf(e.cards[0]))?'i':'');
+  const sig=[typed,g,T.SETS_.length,asia,hash(have)].join('|');if(sig===resSig)return;
+  const same=resSig.split('|',2).join('|')===sig.split('|',2).join('|'),y=scrollY,had=$('resCards').querySelectorAll('.ccard').length;resSig=sig;
+  const has=t=>w.every(x=>t.includes(x)),hs=sets().filter(s=>has(fold(s[1]+' '+s[2]+' '+s[3]+' '+sName(s[3])+' '+s[0]))).slice(0,12);
+  const isAsia=x=>/^ct\d+$/.test(x.st[0]),found=T.findCards(typed),hc=(found||[]).filter(x=>asia||!isAsia(x));
+  setH($('resSets'),hs.length?'<h3 class="rh">Sets</h3><div class="slist">'+hs.map(setRow).join('')+'</div>':'')&&watch($('resSets'));
+  setH($('resHead'),'<h3 class="rh">Cartas'+(hc.length?' <small>'+N(hc.length)+'</small>':'')+'</h3>'+(g==='all'||g==='pk'?'<button type="button" id="asiaBtn" aria-pressed="'+asia+'">Japonesas y asiáticas</button>':''));
+  $('asiaBtn')&&($('asiaBtn').textContent='Japonesas y asiáticas');
+  const box=$('resCards');moreIO?.disconnect();
+  if(!hc.length){box.className='';box.innerHTML='<div class="state">'+(!found?'Escribe al menos dos letras.':wait?'Buscando…':'Ninguna carta coincide con “'+esc(typed)+'”. Prueba con menos palabras, con el número o con el nombre en inglés.')+'</div>';return}
+  box.className='cgrid find';paged(box,hc,60,x=>cardCell(x.st,[x.n,x.es],true),same?had:0);if(same)scrollTo(0,y)}
 const setRow=s=>'<a class="scard set" href="#set-'+slug(s[0])+'">'+logoBox('data-logo="'+esc(s[0])+'"',T.setGameOf(s))+'<span class="st"><b>'+esc(s[1])+'</b><small>'+(yearOf(s[0])||esc(sName(s[3])))+'</small></span>'+ico('next')+bar(progress([s]))+'</a>';
 function drawSerie(){const x=series().find(x=>slug(x.k)===route.id),box=$('catSerie');
   const h=backBtn('catalogo')+(x?'<h2 class="vtitle">'+esc(sName(x.k))+'</h2><p class="note">'+x.sets.length+(x.sets.length===1?' expansión':' expansiones')+(years(x)?' · '+years(x):'')+'</p>'+bar(progress(x.sets))+'<div class="slist">'+x.sets.map(setRow).join('')+'</div>'
@@ -118,7 +127,8 @@ function cardCell(s,r,withSet){const num=String(r[0]),e=own.get(s[0])?.get(num),
   return '<button type="button" class="ccard'+(e?' have':'')+'" data-s="'+esc(s[0])+'" data-n="'+esc(num)+'" aria-label="'+esc(name+', '+lb+(e?', la tienes':', te falta'))+'">'
     +'<span class="cpic"'+(im?'':' data-img="'+esc(s[0]+'|'+num)+'"')+'><span class="cph"><b'+(short.length>5?' class="long"':'')+'>'+esc(short)+'</b><small>'+esc(T.cut(name,40))+'</small></span>'+(im?'<img src="'+esc(im)+'" alt="" loading="lazy">':'')+'</span>'
     +(e&&e.qty>1?'<span class="qbadge">×'+e.qty+'</span>':'')
-    +'<span class="cn2">'+esc(name)+'</span><span class="cm2">'+esc(withSet?s[1]+' · '+lb:e?(x?fmt(x.v):'Sin precio'):lb)+'</span></button>'}
+    +(e&&withSet?'<span class="obadge">La tienes</span>':'')
+    +'<span class="cn2">'+esc(name)+'</span><span class="cm2">'+esc(withSet?lb+' · '+s[1]:e?(x?fmt(x.v):'Sin precio'):lb)+'</span></button>'}
 const setBySlug=id=>sets().find(s=>slug(s[0])===id)||T.SETS_.find(s=>slug(s[0])===id&&listOf(s[0]).length);
 function drawSet(){const s=setBySlug(route.id),head=$('setHead'),grid=$('setGrid');$('setSeg').hidden=!s;
   if(!s){setSig='';setH(head,backBtn('catalogo')+'<div class="state">'+(needsDb()&&!dbLoaded()?'Cargando…':'No encuentro ese set.')+'</div>');grid.innerHTML='';return}
@@ -138,18 +148,12 @@ let qt;$('catQ').addEventListener('input',()=>{clearTimeout(qt);qt=setTimeout(dr
 function sheet(id,labelled){const d=document.createElement('dialog');d.id=id;d.className='sheet';d.setAttribute('aria-labelledby',labelled);document.body.appendChild(d);
   let out=false;d.addEventListener('pointerdown',e=>out=e.target===d);d.addEventListener('click',e=>{if(e.target.closest('[data-close]')||out&&e.target===d)d.close()});return d}
 const closeX='<button type="button" class="sclose" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
-const miss=sheet('missDlg','missT');
-function openMissing(s,r){const num=String(r[0]),lb=label(s,num);
-  miss.innerHTML=closeX+'<div class="shbody"><span class="cpic big" data-img="'+esc(s[0]+'|'+num)+'"><span class="cph"><b>'+esc(lb.split('/')[0])+'</b><small>'+esc(T.cut(r[1],40))+'</small></span></span>'
-    +'<h2 id="missT" tabindex="-1" autofocus>'+esc(r[1])+'</h2><p class="note">'+esc(lb+' · '+s[1])+'</p><p class="note">'+(ro()?'No está en esta colección.':'Todavía no la tienes.')+'</p>'
-    +(ro()?'':'<button type="button" class="pri wide" id="missAdd">Añadir a mi colección</button>')+'</div>';
-  miss.showModal();watch(miss);
-  const a=$('missAdd');if(a)a.onclick=()=>{miss.close();T.openDlg(null,{setId:s[0],num})}}
 catIn.addEventListener('click',e=>{
   const back=e.target.closest('[data-back]');if(back){if(depth>0)history.back();else location.hash=back.dataset.back;return}
+  if(e.target.closest('#asiaBtn')){asia=!asia;if(!asia)return drawSearch();$('asiaBtn').textContent='Cargando…';T.loadPa().then(ok=>{if(!ok){asia=false;T.toast('No se pudieron cargar las cartas japonesas y asiáticas. Revisa la conexión.')}resSig='';drawSearch()});return}
   if(e.target.closest('#dbMore')){$('dbMore').querySelector('small').textContent='Cargando…';T.loadDb().then(ok=>{if(!ok){T.toast('No se pudo cargar Dragon Ball. Revisa la conexión.');$('serList')._h='';drawList()}});return}
   const b=e.target.closest('.ccard');if(!b)return;const s=T.setById.get(b.dataset.s),r=listOf(b.dataset.s).find(r=>String(r[0])===b.dataset.n);if(!s||!r)return;
-  const o=own.get(s[0])?.get(String(r[0]));if(o){const c=T.cards.get(o.cards[0].id);if(c)T.openView(c)}else openMissing(s,r)});
+  const o=own.get(s[0])?.get(String(r[0]));if(o){const c=T.cards.get(o.cards[0].id);if(c)T.openView(c)}else T.openLook(s[0],String(r[0]))});
 
 /* ---- what each account keeps in the tables of supabase/cartuka.sql ---- */
 // If that SQL has not been run yet, it is kept in this device (one entry per account)
@@ -504,9 +508,12 @@ addEventListener('popstate',e=>{if(e.state&&e.state.d!=null)depth=e.state.d;appl
 addEventListener('hashchange',()=>{if(!history.state||history.state.d==null){depth++;history.replaceState({d:depth},'')}});
 $('tabbar').addEventListener('click',e=>{const a=e.target.closest('a[data-tab]');if(!a)return;if(location.hash===a.getAttribute('href')||!location.hash&&a.dataset.tab==='inicio'){e.preventDefault();scrollTo({top:0,behavior:calm.matches?'auto':'smooth'})}
   else if(a.dataset.tab!==route.view)pos.delete(a.getAttribute('href').slice(1))});
+// The magnifier of the top bar: the search box of the catalogue, from any screen. All inside the tap, or phones keep the keyboard closed
+const find=t=>{if(location.hash!=='#catalogo'){pos.delete('catalogo');location.hash='catalogo';apply()}scrollTo(0,0);const q=$('catQ');if(t){q.value=t;drawSearch()}else{q.focus({preventScroll:true});q.select()}};
+$('topFind').onclick=()=>find();
 $('tabAdd').onclick=()=>$('addBtn').click();
 let game=T.GAME();
-window.TCGapp={serieEs:k=>SERIES_ES[k]||k,start(){root.classList.add('app-on');history.replaceState({d:0},'');cur=null;apply();drawMenu();sealedOpen();photoOpen()},
+window.TCGapp={yearOf,find,serieEs:k=>SERIES_ES[k]||k,start(){root.classList.add('app-on');history.replaceState({d:0},'');cur=null;apply();drawMenu();sealedOpen();photoOpen()},
   refresh(){const g=T.GAME();if(g!==game){game=g;setSig='';sealGame='';
       // a set or series of another game: back to the list
       if((route.sub==='set'&&!sets().some(s=>slug(s[0])===route.id))||(route.sub==='serie'&&!series().some(x=>slug(x.k)===route.id)))location.hash='catalogo'}

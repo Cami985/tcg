@@ -36,7 +36,7 @@ En la web, un visitante solo tiene Inicio y Colección. Quitarle Catálogo y Per
 ## Qué se protege además
 
 - Todo va por HTTPS (conexión cifrada).
-- Solo se muestran imágenes de cartas de los orígenes permitidos en `IMG_OK`.
+- Solo se muestran imágenes de cartas de los orígenes permitidos en `IMG_OK`. Al consultar una carta que no se tiene, también de `cardtrader.com`, con la dirección montada por la web (nunca con datos de un usuario).
 - El texto que llega de fuera se limpia antes de mostrarlo, para que no pueda ejecutarse como código.
 - El bot solo obedece al chat de Carles.
 - Hay una copia diaria cifrada, que se guarda 30 días.
