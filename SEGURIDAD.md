@@ -17,6 +17,8 @@ La seguridad está en la base de datos, no en la pantalla. Esconder un botón no
 
 Las contraseñas no las ve nadie: las gestiona Supabase.
 
+En la web, un visitante solo tiene Inicio y Colección. Quitarle Catálogo y Perfil es una cuestión de pantalla: lo que protege los datos son las reglas de la tabla.
+
 ## Cuentas
 
 - Se entra con email y contraseña, y hay que confirmar el email.

@@ -496,7 +496,8 @@ button.themeBtn,.acct button.themeBtn{position:relative;width:60px;min-height:0;
 main.band{z-index:2}
 :root[data-game=all] .art::after{content:none}
 :root[data-game=all] .art img{object-position:50% 50%}
-/* Read-only for anyone but the owner: editing controls and the update notes are hidden (writes are owner-only anyway). */
+/* Read-only for anyone but the owner: editing controls and the update notes are hidden (writes are owner-only anyway).
+   app.js also leaves visitors only Inicio and Colección. */
 .ro :is(#addBtn,.lnk.add,.lnk.del,.lnk[data-e],.updb,#delta,.pulse,.chg){display:none!important}
 /* Account: a quiet pill top-right of the header */
 .acct{position:absolute;top:14px;right:max(5vw,16px);z-index:3;display:flex;gap:8px;align-items:center;font:500 12px var(--mono);color:var(--mute)}
@@ -541,12 +542,17 @@ header.hero{padding-top:max(clamp(24px,4vw,56px),64px)}
     <form class="lrow" id="uForm" autocomplete="off"><input id="uQ" type="search" placeholder="Nombre de usuario" aria-label="Nombre de usuario" autocapitalize="none" spellcheck="false"><button type="submit">Ver</button></form><p class="umsg" id="uMsg" role="alert"></p></div>
 </div></section>
 <div id="appTop" class="apptop"><details class="gpick" id="gamePick"><summary aria-label="Juego: Todo. Cambiar" title="Cambiar de juego"><span class="glogo" id="gIco" aria-hidden="true"></span><span class="gname" id="gName">Todo</span><span class="garr" aria-hidden="true"></span></summary><div class="gmenu" role="menu" aria-label="Colecciones"><p>Colecciones</p><button type="button" role="menuitemradio" data-g="all" aria-checked="false"><span class="glogo" aria-hidden="true"></span><span>Todo<small></small></span></button><button type="button" role="menuitemradio" data-g="pk" aria-checked="false"><span class="glogo" aria-hidden="true"></span><span>Pokémon<small></small></span></button><button type="button" role="menuitemradio" data-g="rb" aria-checked="false"><span class="glogo" aria-hidden="true"></span><span>Riftbound<small></small></span></button><button type="button" role="menuitemradio" data-g="db" aria-checked="false"><span class="glogo" aria-hidden="true"></span><span>Dragon Ball<small></small></span></button></div></details><a class="brand" href="#inicio"><img class="logo-d" src="img/logo-oscuro.svg" alt="Cartuka" height="24"><img class="logo-l" src="img/logo-claro.svg" alt="Cartuka" height="24"></a><details class="umenu" id="userMenu"><summary class="avbtn" id="avBtn" aria-label="Tu cuenta" title="Tu cuenta"><span class="av" id="avTop" aria-hidden="true"></span></summary><div class="gmenu"><p id="umWho">Tu cuenta</p></div></details></div>
+<h1 class="sr">Cartuka</h1>
 <nav class="band homenav" data-screen="inicio arte" aria-label="Inicio"><div class="in"><a href="#inicio" aria-current="page">Noticias</a><a href="#arte">Arte</a></div></nav>
 
 <section class="band newstop" id="newsTop" data-screen="inicio" aria-label="Noticia destacada"><div class="in"><div class="nskel lead-skel" aria-hidden="true"></div></div></section>
 
-<header class="band mine" data-screen="inicio"><div class="in minegrid">
-  <div class="minehead"><h1 class="sr">Cartuka</h1><p class="who" id="whoLine"></p><h2 id="mineH">Tu colección</h2></div>
+<section class="band newsrest" id="newsRest" data-screen="inicio" aria-label="Próximas salidas y noticias"><div class="in"><div class="nskel rest-skel" aria-hidden="true"></div></div></section>
+
+<section class="band artview" id="artView" data-screen="arte" aria-labelledby="artH"><div class="in" id="artIn"></div></section>
+
+<header class="band mine" data-screen="coleccion"><div class="in minegrid">
+  <div class="minehead"><p class="who" id="whoLine"></p><h2 id="mineH">Tu colección</h2></div>
   <div class="podium">
     <div class="glow" aria-hidden="true"><img id="fanAmb" alt="" hidden></div>
     <div class="fan" id="fan" aria-label="Tus tres cartas más valiosas"></div>
@@ -562,12 +568,6 @@ header.hero{padding-top:max(clamp(24px,4vw,56px),64px)}
     </div>
   </div>
 </div></header>
-
-<section class="band newsrest" id="newsRest" data-screen="inicio" aria-label="Próximas salidas y noticias"><div class="in"><div class="nskel rest-skel" aria-hidden="true"></div></div></section>
-
-<section class="band homesets" id="homeSets" data-screen="inicio" hidden><div class="in" id="homeSetsIn"></div></section>
-
-<section class="band artview" id="artView" data-screen="arte" aria-labelledby="artH"><div class="in" id="artIn"></div></section>
 
 <section class="band pulse" data-screen="coleccion"><div class="in"><details class="vari" id="vari"><summary><span class="vt">Variaciones de precio</span><span class="vd" id="vDelta">—</span><span class="vchev" aria-hidden="true"></span></summary><div class="pgrid">
   <div class="panel"><h3>Valor a lo largo del tiempo</h3><div class="fig" id="fig"><svg id="chart" aria-label="Histórico del valor de la colección"></svg><div class="empty-chart" id="chartEmpty">El histórico aparecerá tras dos actualizaciones de precios.</div></div></div>
