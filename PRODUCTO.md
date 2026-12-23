@@ -47,4 +47,4 @@ Juegos: Pokémon, Riftbound y Dragon Ball Super (Masters y Fusion World).
 ## Todavía no existe
 
 - **Ideas aprobadas**, en [PENDIENTE.md](PENDIENTE.md): avisos por email cuando sube una carta y pasar el código a privado.
-- **Sin decidir:** versión de app para el móvil. Antes de un lanzamiento público hay que comprobar la marca «Cartuka» y los permisos de imágenes y precios.
+- **Sin decidir:** publicar la app en App Store y Google Play (ya se puede instalar desde el navegador). Antes de un lanzamiento público hay que comprobar la marca «Cartuka» y los permisos de imágenes y precios.

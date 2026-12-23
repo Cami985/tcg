@@ -73,7 +73,7 @@ Web **estática, sin paso de compilación**, publicada con **GitHub Pages** desd
 | `vendor/supabase.js` | Cliente de Supabase (copia local). |
 | `img/` | Imágenes de la propia web. `img/compartir.jpg` (1200×630) es la que sale al compartir un enlace. |
 | `vendor/fonts/` | Las tres letras de la web (con sus licencias `OFL-*.txt`), servidas desde aquí y no desde Google. |
-| `robots.txt`, `sitemap.xml`, `app.webmanifest` | Para buscadores y móviles. Las colecciones (`/<usuario>`) llevan `noindex` (lo pone `openDb()` en `index.html`) para que no salgan en Google; no las bloquees en `robots.txt`, o Google no podrá leerlo. |
+| `robots.txt`, `sitemap.xml`, `app.webmanifest` | Para buscadores y móviles. `app.webmanifest` hace que la web se pueda **instalar** (icono y pantalla completa, sin tiendas); los pasos salen en el menú de la foto → «Instalar en el móvil» (`install()` en `app.js`), solo en móviles y si no está ya instalada. No hay modo sin conexión, a propósito: así nunca se ven precios antiguos. Las colecciones (`/<usuario>`) llevan `noindex` (lo pone `openDb()` en `index.html`) para que no salgan en Google; no las bloquees en `robots.txt`, o Google no podrá leerlo. |
 | `portada.css`, `portada.js`, `img/portada/` | Portada de quien no ha iniciado sesión: fondo de dorsos de carta (también en `entrar.html`) y colección de ejemplo animada. `portada.js` solo se descarga en la portada. Las ilustraciones son recortes de grabados japoneses de dominio público de The Met, los mismos de `arte.json`; los nombres y precios son inventados. |
 | `scripts/` | Python y Node de las tareas automáticas (ver más abajo). |
 | `supabase/` | SQL de la base de datos y la función del bot de Telegram. |

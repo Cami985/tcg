@@ -42,6 +42,7 @@ Con una cuenta de prueba, en móvil y en ordenador:
 - [ ] Abrir una colección pública sin cuenta: se ve, no se puede editar, no aparece lo pagado y solo hay Inicio y Colección (tampoco escribiendo `#perfil` o `#catalogo`).
 - [ ] Probar que una colección privada no se abre.
 - [ ] Abrir un alias que no existe: sale el aviso y no “Tu colección”.
+- [ ] Instalarla en un iPhone y en un Android (menú de la foto → «Instalar en el móvil»): se abre sin barra del navegador, se puede entrar y nada queda tapado arriba ni abajo.
 - [ ] Recorrer Inicio, Catálogo, Colección y Perfil en claro y en oscuro.
 
 Prueba solo lo que toque el cambio. En un cambio grande, como el lanzamiento de Cartuka, prueba toda la lista.
