@@ -32,6 +32,7 @@ html:has(dialog[open]),html:has(dialog[open]) body{overflow:hidden}
 .brand:focus-visible,.avbtn:focus-visible,.tabbar a:focus-visible,.ctabs a:focus-visible,.scard:focus-visible,.schip:focus-visible,.hset:focus-visible,.ccard:focus-visible,.popen:focus-visible,.pbtn:focus-visible,a.pri:focus-visible,.crop:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 
 /* Bottom tabs */
+.tabgames{display:none}
 .tabbar{position:fixed;z-index:15;left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));bottom:var(--tab-gap);max-width:520px;margin-inline:auto;height:var(--tab-h);grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;padding:0 6px;border-radius:999px;background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border:1px solid color-mix(in srgb,var(--ink) 14%,transparent);box-shadow:0 14px 40px rgb(0 0 0/.35),inset 0 1px 0 rgb(255 255 255/.08)}
 .ro .tabbar{grid-template-columns:repeat(2,minmax(0,1fr));max-width:280px}
 .ro .tabbar :is([data-tab=catalogo],[data-tab=perfil]){display:none}
@@ -360,3 +361,25 @@ td.acts .cact{width:176px;margin-inline-start:auto;border:1px solid var(--line);
 .nfound p{max-width:440px;margin:0 auto 22px;color:var(--mute);overflow-wrap:anywhere}.nfound b{color:var(--ink)}
 .nfound a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:600;text-decoration:none}
 html.nf header.mine,html.nf section.pulse,html.nf body>main{display:none!important}
+
+/* Desktop: the bottom tabs become a floating menu on the left, with the games below; on short windows the games stay in the top bar */
+@media(min-width:1000px){
+html:not(.lmode) body{padding-bottom:0}
+.app-on:not(.lmode) body>.band{padding-left:max(5vw,124px)}
+.app-on .tabbar{display:flex;flex-direction:column;align-items:stretch;gap:2px;left:16px;right:auto;top:calc(50% + var(--top-h)/2);bottom:auto;transform:translateY(-50%);width:88px;max-width:none;height:auto;margin:0;padding:8px;border-radius:28px}
+.tabbar a{height:54px;border-radius:20px;transition:background .15s,color .15s}
+.tabbar a:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.tabbar a[aria-current=page]:hover{background:color-mix(in srgb,var(--ink) 10%,transparent)}
+.tabbar .tabadd{align-self:center;width:46px;height:46px;margin:5px 0}
+#toast{bottom:calc(20px + env(safe-area-inset-bottom))}#toTop{bottom:calc(20px + env(safe-area-inset-bottom))}
+}
+@media(min-width:1000px) and (min-height:640px){
+.app-on .tabgames{display:grid;gap:2px;margin-top:6px;padding-top:8px;border-top:1px solid var(--line)}
+.tabgames button{all:unset;box-sizing:border-box;display:grid;justify-items:center;align-content:center;gap:3px;height:50px;border-radius:18px;cursor:pointer;color:var(--mute);font:500 11px/1.2 Inter,sans-serif;white-space:nowrap;transition:background .15s,color .15s}
+.tabgames .glogo{width:26px;height:26px}
+.tabgames button:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.tabgames button[aria-pressed=true]{color:var(--ink);background:color-mix(in srgb,var(--ink) 10%,transparent);font-weight:600}
+.tabgames button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.apptop{grid-template-columns:auto minmax(0,1fr);padding-inline:24px}.apptop .gpick{display:none}
+}
+@media(prefers-reduced-motion:reduce){.tabbar a,.tabbar .tabgames button{transition:none}}
