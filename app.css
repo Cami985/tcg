@@ -335,3 +335,10 @@ button,summary,a,label{touch-action:manipulation} /* tapping + or − quickly mu
 td.acts .cact{width:176px;margin-inline-start:auto;border:1px solid var(--line);border-radius:999px}
 .ro .cact{grid-template-columns:minmax(0,1fr)}.ro .cact .qty{display:none}.ro td.acts .cact{width:64px}
 @media(max-width:700px){td.acts .cact{margin-inline-start:0}}
+
+/* Legal links at the end of every screen, also on the landing page (no data-screen on purpose) */
+.legal{padding-block:20px;border-top:1px solid var(--line);color:var(--mute);font-size:14px;text-align:center}
+.legal nav{display:flex;flex-wrap:wrap;justify-content:center;gap:0 20px}.legal a{display:inline-flex;align-items:center;min-height:44px;color:inherit;text-underline-offset:3px}
+.legal p{margin:4px 0 0;font-size:13px}#lLegal{margin:0}#lLegal a{color:var(--ink)}
+@media(max-width:700px){html:not(.lmode) .legal p{max-width:250px;margin-inline:auto}}/* clear of the "back to top" button */
+.lmode .legal{border-top:0;padding-top:0}

@@ -265,7 +265,7 @@ body:has(#toast.on) #toTop{transform:translateY(-76px)}
 .fsec>summary .fx{flex:none;display:grid;place-items:center;width:44px;height:44px;min-height:0;margin:-12px -6px;padding:0;border:0;background:none;color:var(--ink)}
 body:has(.filt[open]) #toTop{display:none}body:has(.filt[open]) main{padding-bottom:60vh}
 /* Landing (no session, no user in the address): no collection, only sign in and the user search. */
-.lmode body>:not(#landing,dialog,script,#toast){display:none!important}
+.lmode body>:not(#landing,.legal,dialog,script,#toast){display:none!important}
 #landing[hidden]{display:none}
 button.solid{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .who{margin:6px 0 0;font:500 13px var(--mono);color:var(--mute)}.who:empty{display:none}
@@ -646,6 +646,11 @@ header.hero{padding-top:max(clamp(24px,4vw,56px),64px)}
   </div>
 </div></details></div></section>
 
+<footer class="band legal"><div class="in">
+  <nav aria-label="Información legal"><a href="privacidad-y-condiciones.html#aviso">Aviso legal</a><a href="privacidad-y-condiciones.html#condiciones">Condiciones</a><a href="privacidad-y-condiciones.html#privacidad">Privacidad</a><a href="privacidad-y-condiciones.html#cookies">Cookies</a></nav>
+  <p>Proyecto personal, no oficial. Las marcas y las imágenes de las cartas son de sus dueños.</p>
+</div></footer>
+
 <nav class="tabbar" id="tabbar" aria-label="Secciones">
   <a href="#inicio" data-tab="inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-5.5H9v5.5H5.5A1.5 1.5 0 0 1 4 19z"/></svg><span>Inicio</span></a>
   <a href="#catalogo" data-tab="catalogo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.8"/><rect x="13" y="4" width="7" height="7" rx="1.8"/><rect x="4" y="13" width="7" height="7" rx="1.8"/><rect x="13" y="13" width="7" height="7" rx="1.8"/></svg><span>Catálogo</span></a>
@@ -692,7 +697,7 @@ header.hero{padding-top:max(clamp(24px,4vw,56px),64px)}
 </dialog>
 <div id="toast" role="status"><span id="toastT"></span><button id="undoBtn">Deshacer</button></div>
 
-<dialog id="loginDlg"><form method="dialog" id="loginForm"><h2 id="loginTitle" tabindex="-1" autofocus>Entrar</h2><label>Email<input id="lEmail" type="email" autocomplete="email" required disabled></label><label>Contraseña<input id="lPass" type="text" data-pw autocomplete="current-password" minlength="6" required disabled></label><a class="forgot" href="entrar.html#recuperar">He olvidado mi contraseña</a><p id="loginMsg"></p><div class="btns"><button type="button" class="lnk" id="lMode">Crear cuenta</button><button type="button" id="lCancel">Cancelar</button><button class="pri" id="lGo">Entrar</button></div></form></dialog>
+<dialog id="loginDlg"><form method="dialog" id="loginForm"><h2 id="loginTitle" tabindex="-1" autofocus>Entrar</h2><label>Email<input id="lEmail" type="email" autocomplete="email" required disabled></label><label>Contraseña<input id="lPass" type="text" data-pw autocomplete="current-password" minlength="6" required disabled></label><a class="forgot" href="entrar.html#recuperar">He olvidado mi contraseña</a><p id="lLegal" class="note" hidden>Al crear la cuenta confirmas que tienes al menos 14 años y aceptas las <a href="privacidad-y-condiciones.html#condiciones" target="_blank" rel="noopener">condiciones</a>. Aquí se explica <a href="privacidad-y-condiciones.html#privacidad" target="_blank" rel="noopener">qué se hace con tus datos</a>.</p><p id="loginMsg"></p><div class="btns"><button type="button" class="lnk" id="lMode">Crear cuenta</button><button type="button" id="lCancel">Cancelar</button><button class="pri" id="lGo">Entrar</button></div></form></dialog>
 <dialog id="profDlg"><form id="profForm"><h2 tabindex="-1" autofocus>Tu perfil</h2>
   <label>Nombre de usuario<div class="urow"><span id="profBase"></span><input id="profSlug" required minlength="3" maxlength="20" autocapitalize="none" spellcheck="false" placeholder="tunombre"></div></label>
   <p class="note" style="margin:0">De 3 a 20 caracteres: letras minúsculas, números, guion o guion bajo.</p>
@@ -782,7 +787,7 @@ function wireLanding(){const q=byId('uQ');
 // Password fields only exist as such while their dialog is open; otherwise Safari sees a sign-in form on every page
 const pwFields=(d,on)=>{for(const i of d.querySelectorAll('input')){i.disabled=!on;if('pw' in i.dataset){i.type=on?'password':'text';if(!on)i.value=''}}};
 let signup=false,openLogin=()=>{};function wireAcct(){const lm=t=>{byId('loginMsg').textContent=t};
-const setMode=v=>{signup=v;byId('loginTitle').textContent=v?'Crear cuenta':'Entrar';byId('lGo').textContent=v?'Crear cuenta':'Entrar';byId('lMode').textContent=v?'Ya tengo cuenta':'Crear cuenta';byId('lPass').autocomplete=v?'new-password':'current-password';byId('lPass').minLength=v?8:6;lm('')};
+const setMode=v=>{signup=v;byId('loginTitle').textContent=v?'Crear cuenta':'Entrar';byId('lGo').textContent=v?'Crear cuenta':'Entrar';byId('lMode').textContent=v?'Ya tengo cuenta':'Crear cuenta';byId('lPass').autocomplete=v?'new-password':'current-password';byId('lPass').minLength=v?8:6;byId('lLegal').hidden=!v;lm('')};
 openLogin=v=>{const d=byId('loginDlg');setMode(!!v);pwFields(d,true);d.showModal()};byId('loginDlg').addEventListener('close',e=>pwFields(e.target,false));
 byId('acctBtn').onclick=async()=>{if(ME){await sb.auth.signOut();location.href=BASE;return}openLogin(false)};
 byId('acctBtn2').onclick=()=>{byId('profBase').textContent=BASE;byId('profSlug').value=MYPROF&&MYPROF.slug||'';byId('profPub').checked=!MYPROF||MYPROF.public!==false;byId('profMsg').textContent='';byId('profMsg').className='';byId('profDlg').showModal()};
