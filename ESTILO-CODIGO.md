@@ -14,6 +14,7 @@ Regla principal: antes de cambiar algo, mira el código de alrededor y escribe i
 - Reutiliza lo que hay: `esc`, `fmt`, `pick` (precio que se muestra), `priceOf`, `imgOf`, `toast` (aviso breve) y `sheet` (panel inferior).
 - Todo dato que se mete en la página como HTML pasa por `esc()`; las imágenes de las cartas, por `imgOf()`.
 - Colores con nombre (`--ink`, `--card`…), no escritos a mano en cada pieza.
+- Listas con imágenes que se redibujan (colección): con `patch()`, no con `innerHTML`, para que no parpadeen; cada fila o carta lleva `data-k`.
 - Al guardar en el navegador, contempla que falle (`try/catch`). Claves en uso: `pkc`, `tcg-theme`, `tcg-style`, `tcg-sellados` y `tcg-avatar`. No las renombres: los usuarios perderían lo guardado.
 - Botones de solo icono con `aria-label` (el texto que lee un lector de pantalla).
 
