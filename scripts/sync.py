@@ -99,7 +99,8 @@ def sig(c):
 
 def keep_old(cards, old, out):
     """If a source failed during this run (rp.FAILED), a card that now has no price but had one before keeps its
-    previous document instead of being overwritten with an empty one; a failed CardTrader lookup keeps the old
+    previous document instead of being overwritten with an empty one, and so does a card that would drop from its
+    Cardmarket price to another store's; a failed CardTrader lookup keeps the old
     CardTrader block. Totals are recomputed."""
     if not rp.FAILED:
         return
@@ -108,7 +109,7 @@ def keep_old(cards, old, out):
         o = old.get(cid)
         if not o or o.get("sig") != sig(cards[cid]):
             continue  # card changed (or is new): the old price does not apply
-        if not rp.ref_value(doc)[0] and rp.ref_value(o)[0]:
+        if rp.ref_value(o)[0] and (not rp.ref_value(doc)[0] or o.get("ok") and not doc.get("ok")):
             out["prices"][cid] = o
             kept += 1
         elif (doc.get("ct") or {}).get("err") and o.get("ct") and not o["ct"].get("err"):
@@ -285,5 +286,7 @@ if __name__ == "__main__":
         except (Exception, SystemExit) as e:
             print(f"ERROR con la lista de deseos: {e}", file=sys.stderr)
             failed.append("deseos")
+        if rp.SHORT and not failed:
+            sys.exit("Cardmarket ha dado una lista de precios incompleta: esas cartas conservan su precio anterior")
         if failed:
             sys.exit(f"Ha habido {len(failed)} fallo(s) (usuarios o lista de deseos)")

@@ -51,6 +51,7 @@ Empieza cuando la persona dueña diga que la va a lanzar, no antes.
 ## Hecho
 
 ### 24 de diciembre de 2026
+- Perfil: botón «Descargar mi colección» (archivo CSV para Excel). La web se recupera sola de una conexión colgada, y una lista incompleta de Cardmarket ya no borra precios.
 - El código pasa a la organización «Cartuka» de GitHub, con sus tareas y claves (#81). La web de juegos sigue en la cuenta personal.
 - Aviso por Telegram cuando la web se acerca a los límites gratis de Supabase y GitHub, o la tarea de precios a su tiempo máximo.
 - Catálogo: unas 2.600 cartas que salían sin foto ya la tienen (de 2.900), y las nuevas se rellenan solas cada semana.
