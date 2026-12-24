@@ -1038,7 +1038,7 @@ const eur0=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',maximu
 const approx=v=>'≈ '+(v>=100?eur0.format(v):fmt(v));
 function condHtml(c,p,x){const link='<p class="vnote"><a class="vlink" href="'+esc(linkOf(c,p))+'" target="_blank" rel="noopener">Ver ofertas en Cardmarket</a></p>';
   if(!x)return '<p class="vnote">'+(p&&p.dup?'Precio sin confirmar':'Sin precio en Cardmarket')+', así que no se puede calcular.</p>'+link;
-  const ratio=CONDR[x.v>=20?'high':'low'],m=$('metric').value,nmSrc=x.s==='est'?'Estimación manual':'Cardmarket, '+MLBL[m];
+  const ratio=CONDR[x.v>=20?'high':'low'],m=$('metric').value,nmSrc=x.s==='est'?'Estimación manual':'Cardmarket, '+x.l;
   return '<ul class="vcond">'+CONDS.map(([k,name,col])=>{const mine=k===c.cond,val=k==='NM'?fmt(x.v):ratio[k]?approx(x.v*ratio[k]):null;
       return '<li'+(mine?' class="mine"':'')+'><i style="background:'+col+'" aria-hidden="true"></i><span>'+name+(mine?'<em>la tuya</em>':'')+'<small>'+esc(k==='NM'?nmSrc:val?'estimado':'Sin datos')+'</small></span>'+(val?'<b>'+esc(val)+'</b>':'<b class="none">—</b>')+'</li>'}).join('')+'</ul>'
     +(p&&p.low>0?'<p class="vlow"><span>La más barata en Cardmarket, en cualquier estado</span><b>'+esc(fmt(p.low))+'</b></p>':'')
@@ -1122,7 +1122,7 @@ function fillView(){const v=$('viewDlg'),c=sheetCard(v.dataset.c);if(!c)return;
   setH($('vPills'),c.look?'<span class="pill">'+(A&&A.owned(c)?'La tienes':'No está en tu colección')+'</span>':[c.lang?flagOf(c.lang)+esc(c.lang):'',esc(cond?cond[1]:c.cond||''),esc(finTag(c).replace(' · ','')),esc(spTag(c).replace(' · ',''))].filter(Boolean).map(t=>'<span class="pill">'+t+'</span>').join(''));
   const noPrice=c.look?(!p?'Buscando el precio…':p.err?'No se pudo consultar el precio':p.dup?'Precio sin confirmar':'Sin precio en Cardmarket'):p&&!p.quick?'Sin precio en Cardmarket':'Sin precio todavía';
   $('vPrice').textContent=x?fmt(x.v):noPrice;$('vPrice').classList.toggle('none',!x);
-  $('vSrc').textContent=x?(p.lowOnly&&c.look?'Cardmarket · precio desde':x.s==='cm'?'Cardmarket · '+(MLBL[m]||''):'Precio estimado'):p&&(ctLow(p)||tpEur(p))?'Mira otras tiendas más abajo':'';$('vSrc').classList.toggle('hint',!x);
+  $('vSrc').textContent=x?(x.s==='cm'?'Cardmarket · '+x.l:'Precio estimado'):p&&(ctLow(p)||tpEur(p))?'Mira otras tiendas más abajo':'';$('vSrc').classList.toggle('hint',!x);
   $('vbName').textContent=c.name;$('vbPrice').textContent=x?fmt(x.v):noPrice;
   const ch=change(c),moved=ch&&Math.abs(ch.u)>0.004;
   setH($('vChg'),moved?'<span class="'+toneOf(ch.u)+'">'+(ch.u>0?'▲ ':'▼ ')+esc(signed(ch.u,ch.pct))+'</span> desde el '+esc(dayLbl(ch.from)):'');
@@ -1132,7 +1132,7 @@ function fillView(){const v=$('viewDlg'),c=sheetCard(v.dataset.c);if(!c)return;
   let h='';
   if(p){const {L,no}=shopRows(c,p);
     h='<div class="vshops">'+L.map((r,i)=>(i===1?'<p class="vother">Otras tiendas, para comparar</p>':'')+'<a'+(i?'':' class="main"')+' href="'+esc(r[1])+'" target="_blank" rel="noopener"><span>'+esc(r[0])+'<small>'+esc(r[3])+'</small></span><b>'+esc(r[2]||'Ver')+'</b></a>').join('')+(c.look?'':sellLink(c))+'</div>';
-    if(p.ok&&!p.lowOnly&&!(p.src&&p.src.est)){const F=[['Tendencia',p.trend],['Media 7 días',p.avg7],['Media 30 días',p.avg30],['Desde',p.low],['Holo reverse',p.rev]].filter(f=>f[1]>0);
+    if(p.ok&&!p.lowOnly&&!p.est&&!(p.src&&p.src.est)){const F=[['Tendencia',p.trend],['Media 7 días',p.avg7],['Media 30 días',p.avg30],['Desde',p.low],['Holo reverse',p.rev]].filter(f=>f[1]>0);
       if(F.length)h+='<p class="vnote">En Cardmarket</p><div class="vfigs" style="margin-top:6px">'+F.map(f=>'<div><span>'+f[0]+'</span><b>'+esc(fmt(f[1]))+'</b></div>').join('')+'</div>'}
     if(c.look){if(c.near)h+='<p class="vnote">La foto es de la versión normal de esta carta: no hemos encontrado la de esta edición.</p>';
       if(p.err)h+='<p class="vnote">No hemos podido leer su precio. Comprueba la conexión y vuelve a abrir la carta.</p>';
@@ -1261,8 +1261,9 @@ vc.addEventListener('click',e=>{if(vMoved){e.stopPropagation();vMoved=false}});
 $('viewDlg').addEventListener('close',()=>{if($('viewDlg').open)return;cancelAnimationFrame(vRaf);vRaf=0;vReset();document.body.appendChild($('toast'))});
 // The value of a card is always its Cardmarket price (or the manual estimate): other stores are only shown to compare
 function pick(c){const p=priceOf(c),m=$('metric').value;if(!p||!p.ok)return null;
-  let v=p[m];if(!(v>0))v=p.trend>0?p.trend:p.avg30>0?p.avg30:p.avg;
-  return v>0?{v,s:p.src&&p.src.est&&!p.src.cm?'est':'cm'}:null}
+  const k=[m,'trend','avg30','avg'].find(f=>p[f]>0);
+  // l: name of the figure really used, which is not always the chosen one (lowOnly: no sales yet, so trend holds the cheapest offer)
+  return k?{v:p[k],s:p.est||(p.src&&p.src.est&&!p.src.cm)?'est':'cm',l:p.lowOnly&&k==='trend'?MLBL.low:MLBL[k]||'media de ventas'}:null}
 // Cardmarket page of a card: its product when known, otherwise a search by name
 function linkOf(c,p){const pid=/^\d+$/.test(String(c.cmId??''))?c.cmId:(p&&/^\d+$/.test(String(p.pid??''))?p.pid:null);const gm={pk:'Pokemon',rb:'Riftbound',db:'DragonBallSuper'}[gameOf(c)];return pid?'https://www.cardmarket.com/es/'+gm+'/Products?idProduct='+pid:'https://www.cardmarket.com/es/'+gm+'/Products/Search?searchString='+encodeURIComponent(c.name)}
 // eBay has no fixed page per card: a search on eBay Spain. In its syntax "(a,b)" means a or b and quotes an exact phrase.
@@ -1300,7 +1301,7 @@ function sellLink(c,menu){const tx='Vender en eBay<small>Copia el título para q
 // Stores that sell the card: rows [name, link, price, detail] and the ones that do not have it
 function shopRows(c,p){const L=[],no=[];const lang=LNAME[c.lang]||'en '+String(c.lang).toLowerCase();
   const cmv=p&&!p.dup&&(p.avg7>0?p.avg7:p.trend>0?p.trend:0);
-  L.push(['Cardmarket',linkOf(c,p),cmv?fmt(cmv):'',cmv?(p.avg7>0?'Media de los últimos 7 días':'Precio tendencia')+(p.cmAprox?' · versión normal':''):p&&!p.err&&!p.dup?'Sin precio en Cardmarket':c.look?'Ver ofertas':'Precio pendiente']);
+  L.push(['Cardmarket',linkOf(c,p),cmv?fmt(cmv):'',cmv?(p.est?'Estimación manual':p.avg7>0?'Media de los últimos 7 días':p.lowOnly?'Precio desde':'Precio tendencia')+(p.cmAprox?' · versión normal':''):p&&!p.err&&!p.dup?'Sin precio en Cardmarket':c.look?'Ver ofertas':'Precio pendiente']);
   // CardTrader: offers from (cheapest) in the card's language and exactly its condition (once the automatic task has
   // looked it up for this condition; until then, the previous figure: its condition or better).
   const ct=p&&p.ct,exOk=ct&&'lowEx' in ct&&ct.cond===c.cond,ctv=exOk?(ct.lowEx>0?ct.lowEx:null):ctLow(p),cl=lang+(exOk?', '+(c.cond||'NM'):'');

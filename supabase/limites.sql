@@ -15,6 +15,7 @@ create index if not exists docs_user_coll_idx on public.docs (user_id, coll);
 create or replace function public.check_card_limit()
 returns trigger
 language plpgsql
+set search_path = ''
 as $$
 begin
   -- Same distinction as check_card() in validacion.sql: the automatic task (service key) is not limited.
