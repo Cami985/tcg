@@ -178,7 +178,7 @@ await revisar("privacidad-y-condiciones.html");
 // A public collection: /<user> (change USUARIO if the username changes).
 const VISTAS = { inicio: "#newsTop .lead", arte: "#artList .artcard", coleccion: "#listWrap .pic" };
 // A visitor must not get the catalogue or the profile, not even by typing the address: each one opens Colección.
-const CERRADAS = { catalogo: "#catView", sellados: "#catView", perfil: "#profView" };
+const CERRADAS = { catalogo: "#catView", sellados: "#catView", deseos: "#catView", perfil: "#profView" };
 await revisar(process.env.USUARIO || "carles", { esperaUrl: true, vistas: VISTAS, cerradas: CERRADAS });
 await revisar(process.env.USUARIO || "carles", { esperaUrl: true, vistas: VISTAS, cerradas: CERRADAS, movil: true });
 // The «juegos» site (it only shows its login without a session, but it must load cleanly too).
@@ -320,20 +320,23 @@ if (process.env.GITHUB_ACTIONS) {
       headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, "Content-Type": "text/plain" }, body: "prueba" });
     if (subir.status < 300) errores.push(seg("¡Sin iniciar sesión se pueden subir archivos a la carpeta de imágenes! Borra «auditoria-prueba.txt» del bucket img."));
 
-    // What each user paid, their sealed products and their photo (supabase/cartuka.sql). Only the photo of a
+    // What each user paid, their sealed products and their photo (supabase/cartuka.sql), and their wish list
+    // (supabase/deseos.sql). Only the photo of a
     // public collection asked for by its exact name can be read without a session.
     const faltan = [];
-    for (const t of ["compras", "sellados", "avatares"]) {
+    const sqlDe = t => t === "deseos" ? "supabase/deseos.sql" : "supabase/cartuka.sql";
+    for (const t of ["compras", "sellados", "avatares", "deseos"]) {
       const r = await pedir(`/rest/v1/${t}?select=user_id&limit=50`, { cab: t === "avatares" ? {} : { "x-tcg-user": USUARIO } });
       if (r.status === 404) { faltan.push(t); continue; }
       if (filas(r).length) errores.push(seg(`Sin iniciar sesión se puede leer la tabla \`${t}\` (${filas(r).length}+ filas).`));
-      else if (t !== "avatares" && r.status < 300) avisos.push(seg(`La tabla \`${t}\` deja intentar leer sin sesión (no se ve nada, pero no debería). Vuelve a ejecutar \`supabase/cartuka.sql\`.`));
+      else if (t !== "avatares" && r.status < 300) avisos.push(seg(`La tabla \`${t}\` deja intentar leer sin sesión (no se ve nada, pero no debería). Vuelve a ejecutar \`${sqlDe(t)}\`.`));
       // A made-up user: nothing would be saved even if the rules were broken, but it must be refused by permissions (401/403)
       const w = await pedir(`/rest/v1/${t}`, { metodo: "POST", cuerpo: { user_id: "00000000-0000-0000-0000-000000000000",
-        ...(t === "compras" ? { card_id: "auditoria-prueba", paid: 1 } : t === "sellados" ? { producto: 1, qty: 1 } : { foto: "data:image/jpeg;base64,AAAA" }) } });
+        ...(t === "compras" ? { card_id: "auditoria-prueba", paid: 1 } : t === "sellados" ? { producto: 1, qty: 1 }
+          : t === "deseos" ? { id: "auditoria|1", data: { name: "x", setId: "auditoria", number: "1", lang: "Español", game: "pk" } } : { foto: "data:image/jpeg;base64,AAAA" }) } });
       if (![401, 403].includes(w.status)) errores.push(seg(`Sin iniciar sesión la tabla \`${t}\` no rechaza que se escriba en ella (responde ${w.status}).`));
     }
-    if (faltan.length) avisos.push(seg(`Faltan tablas en Supabase (${faltan.join(", ")}): ejecuta \`supabase/cartuka.sql\`. Mientras tanto no se guarda lo pagado, y las fotos y los sellados se quedan en cada dispositivo.`));
+    if (faltan.length) avisos.push(seg(`Faltan tablas en Supabase (${faltan.join(", ")}): ejecuta ${[...new Set(faltan.map(sqlDe))].map(f => `\`${f}\``).join(" y ")}. Mientras tanto no se guarda en la cuenta lo que va en esas tablas.`));
     if (miId) {
       const foto = await pedir("/rest/v1/avatares?select=user_id", { cab: { "x-tcg-user": USUARIO } });
       if (filas(foto).some(f => f.user_id !== miId)) errores.push(seg(`Pidiendo la colección «${USUARIO}» también llegan fotos de otros usuarios.`));

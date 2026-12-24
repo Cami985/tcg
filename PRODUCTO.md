@@ -18,7 +18,7 @@ Abrirla al público general es una posibilidad, no una decisión tomada.
 | Pantalla | Para qué sirve |
 |---|---|
 | Inicio | Solo noticias (con las próximas salidas) y arte. En «Arte», obras de otros artistas con licencia libre o de dominio público |
-| Catálogo | Ver series y sets, qué cartas tienes y cuáles te faltan, y tus sets más completos. También productos sellados (cajas, sobres, latas) de Pokémon |
+| Catálogo | Ver series y sets, qué cartas tienes y cuáles te faltan, y tus sets más completos. También productos sellados (cajas, sobres, latas) de Pokémon. Pestaña «Deseos»: las cartas que buscas, el precio que quieres pagar y el seguimiento de su precio |
 | Lupa (arriba) y buscador del Catálogo | Consultar cualquier carta, la tengas o no: imagen, precio, datos y dónde comprarla. No guarda nada; añadirla es un botón aparte |
 | Botón + | Añadir una carta: set, número, idioma, estado y cantidad |
 | Colección | Las tres cartas más valiosas, el valor total, las variaciones de precio y tus cartas, con buscador, filtros y orden. Siempre dice de qué juego son |

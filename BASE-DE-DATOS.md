@@ -8,7 +8,8 @@ Cuenta
  ├── docs       cartas, precios e historial
  │    └── compras   lo que se pagó por cada carta
  ├── sellados   productos sellados que tiene
- └── avatares   foto de perfil
+ ├── avatares   foto de perfil
+ └── deseos     cartas que busca (lista de deseos)
 ```
 
 ## Tablas en uso
@@ -36,11 +37,13 @@ Están en `supabase/cartuka.sql`, ejecutado el 23 de diciembre de 2026. Solo añ
 | `compras` | Importe pagado por carta. Si se borra la carta, se borra también | Solo su dueño |
 | `sellados` | Una fila por producto sellado, con su cantidad | Solo su dueño |
 | `avatares` | Foto de perfil pequeña | Su dueño, y quien abre su colección si es pública |
+| `deseos` | Lista de deseos: la carta, el precio que se quiere pagar y el historial de precio (lo escribe la tarea de precios). Está en `supabase/deseos.sql` | Solo su dueño |
 
 ## Límites
 
 - 20.000 cartas distintas por usuario y de 1 a 999 copias de cada una.
 - 5.000 productos sellados distintos por usuario.
+- 500 cartas en la lista de deseos por usuario.
 - Nombre de usuario: de 3 a 20 caracteres (minúsculas, números, `-` y `_`).
 - Supabase entrega 1.000 filas por consulta: para leer más, hay que pedirlas por páginas.
 
@@ -53,4 +56,4 @@ La propia base de datos comprueba estos límites, además del idioma, el estado 
 3. Claude lo explica en una frase y espera el «sí» de Carles.
 4. Claude lo ejecuta y comprueba que los datos siguen ahí.
 
-Orden desde cero: `schema`, `privacidad`, `validacion`, `limites` y `cartuka`. Los archivos `estadisticas` y `aviso-registro` son para el bot.
+Orden desde cero: `schema`, `privacidad`, `validacion`, `limites`, `cartuka` y `deseos`. Los archivos `estadisticas` y `aviso-registro` son para el bot.

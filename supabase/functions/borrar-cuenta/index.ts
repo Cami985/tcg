@@ -4,7 +4,7 @@
 //   1. la sesión es válida y dice de quién es la cuenta (nunca se acepta un identificador que mande el navegador);
 //   2. la contraseña es la de esa misma cuenta (un móvil prestado con la sesión abierta no basta).
 // Al borrar la cuenta, la base de datos borra con ella sus filas (ON DELETE CASCADE): perfil, cartas, precios, lo pagado,
-// sellados, foto y los juegos de la otra web, que usa la misma cuenta. Después se borran sus imágenes de la carpeta `img`.
+// sellados, foto, lista de deseos y los juegos de la otra web, que usa la misma cuenta. Después se borran sus imágenes de la carpeta `img`.
 //
 // «Verify JWT» va DESACTIVADO: solo entiende las claves antiguas de Supabase. La sesión se comprueba en este código.
 // Las claves las pone Supabase solo; no hay ningún secreto que configurar.

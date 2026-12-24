@@ -11,7 +11,8 @@ const setH=(el,h)=>{if(el._h===h)return false;el._h=h;el.innerHTML=h;return true
 const hash=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
 const ICO={back:'<path d="M15 5l-7 7 7 7"/>',next:'<path d="M9 5l7 7-7 7"/>',search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
-  cards:'<path d="M12 3.5 21 8l-9 4.500L3 8z"/><path d="M3 12.500 12 17l9-4.500M3 16.500 12 21l9-4.500"/>',box:'<path d="M12 3 20 7v10l-8 4-8-4V7z"/><path d="M4 7l8 4 8-4M12 11v10"/>'};
+  cards:'<path d="M12 3.5 21 8l-9 4.500L3 8z"/><path d="M3 12.500 12 17l9-4.500M3 16.500 12 21l9-4.500"/>',box:'<path d="M12 3 20 7v10l-8 4-8-4V7z"/><path d="M4 7l8 4 8-4M12 11v10"/>',heart:'<path d="M12 20s-7.500-4.600-7.500-10.200A4.300 4.300 0 0 1 12 7.200a4.300 4.300 0 0 1 7.500 2.600C19.500 15.400 12 20 12 20z"/>'};
+const heartI='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.500-4.600-7.500-10.200A4.300 4.300 0 0 1 12 7.200a4.300 4.300 0 0 1 7.500 2.600C19.500 15.400 12 20 12 20z"/></svg>';
 const clearX='<button type="button" class="xq" aria-label="Borrar lo escrito"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>';
 const ico=n=>'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+ICO[n]+'</svg>';
 
@@ -61,6 +62,7 @@ function logoOf(setId){return resolve('l|'+setId,async()=>{if(window.TCG_LOGO){c
 function seriesLogo(x){return resolve('s|'+x.k,async()=>{const L=[...x.sets].reverse();L.sort((a,b)=>(b[2]===x.k)-(a[2]===x.k));for(const s of L.slice(0,6)){const u=await logoOf(s[0]).p;if(u)return u}return null})}
 function fill(el){const d=el.dataset;let e;
   if(d.pr){const [s,n]=d.pr.split('|');T.priceTag(s,n).catch(()=>'No disponible').then(t=>{el.textContent=t;el.classList.toggle('none',!/\d/.test(t));const b=el.closest('button');b?.setAttribute('aria-label',b.getAttribute('aria-label')+', '+t)});return}
+  if(d.wpr)return void livePrice(d.wpr);
   if(d.img){const [s,n]=d.img.split('|');e=catImg(s,n,T.setById.get(s)?.[3])}else if(d.logo)e=logoOf(d.logo);
   else if(d.slogo){const x=series().find(x=>x.k===d.slogo);if(!x)return;e=seriesLogo(x)}else return;
   const put=u=>{if(!u||!el.isConnected||el.dataset.done)return;el.dataset.done=1;
@@ -68,7 +70,7 @@ function fill(el){const d=el.dataset;let e;
     const i=new Image();i.referrerPolicy='no-referrer';i.alt='';i.decoding='async';i.onerror=()=>{i.remove();el.classList.remove('has');delete el.dataset.done};i.src=u;el.appendChild(i);el.classList.add('has')};
   if(e.url!==undefined)put(e.url);else e.p.then(put)}
 const lazy=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){lazy.unobserve(e.target);fill(e.target)}},{rootMargin:'300px'});
-const watch=box=>box.querySelectorAll('[data-pr],[data-img],[data-logo],[data-slogo]').forEach(el=>lazy.observe(el));
+const watch=box=>box.querySelectorAll('[data-pr],[data-wpr],[data-img],[data-logo],[data-slogo]').forEach(el=>lazy.observe(el));
 const emblem=g=>'<svg viewBox="0 0 32 32" aria-hidden="true">'+T.GLOGO[g]+'</svg>';
 const logoBox=(attr,g)=>'<span class="lg" '+attr+'><span class="lg-ph">'+emblem(g)+'</span></span>';
 // Sentinel that asks for the next batch of a long list
@@ -81,10 +83,10 @@ function paged(box,items,size,html,first){moreIO?.disconnect();box.innerHTML='';
 /* ---- catalogue screens ---- */
 const catIn=$('catIn');
 catIn.innerHTML='<div id="catHead"><h2 class="vtitle">Catálogo</h2><div class="ctabs" role="tablist" aria-label="Qué ver">'
-  +'<a role="tab" id="tabCards" href="#catalogo" aria-controls="catCards">'+ico('cards')+'<span>Cartas</span></a><a role="tab" id="tabSealed" href="#sellados" aria-controls="catSealed">'+ico('box')+'<span>Productos sellados</span></a></div></div>'
+  +'<a role="tab" id="tabCards" href="#catalogo" aria-controls="catCards">'+ico('cards')+'<span>Cartas</span></a><a role="tab" id="tabSealed" href="#sellados" aria-controls="catSealed">'+ico('box')+'<span>Sellados</span></a><a role="tab" id="tabWants" href="#deseos" aria-controls="catWants">'+ico('heart')+'<span>Deseos</span></a></div></div>'
   +'<div id="catCards" role="tabpanel"><div id="catList"><label class="search">'+ico('search')+'<input type="search" id="catQ" placeholder="Busca cualquier carta o set" aria-label="Busca cualquier carta o set, la tengas o no" autocomplete="off" enterkeyhint="search">'+clearX+'</label><p class="note" id="catHint">Mira la imagen, el precio y dónde comprar cualquier carta, sin añadirla a tu colección.</p><div id="catResults" hidden><div id="resSets"></div><div class="reshead" id="resHead"></div><div id="resCards"></div></div><div id="catBrowse"><section class="mysets" id="mySets" aria-label="Tus sets" hidden></section><nav class="chips" id="serChips" aria-label="Series"></nav><div id="serList"></div></div></div>'
   +'<div id="catSerie" hidden></div><div id="catSet" hidden><div id="setHead"></div><div class="seg3" id="setSeg" role="group" aria-label="Filtrar cartas"><button type="button" data-f="all">Todas</button><button type="button" data-f="have">Tengo</button><button type="button" data-f="miss">Me faltan</button></div><div id="setGrid"></div></div></div>'
-  +'<div id="catSealed" role="tabpanel" hidden></div>';
+  +'<div id="catSealed" role="tabpanel" hidden></div><div id="catWants" role="tabpanel" hidden></div>';
 let route={view:'inicio',sub:'list',id:''},setFilter='all',setSig='';
 const needsDb=()=>T.GAME()==='db'||/^(set|serie)-(db-|dragon)/.test(location.hash.slice(1));
 const dbLoaded=()=>T.SETS_.some(s=>String(s[3]).startsWith('Dragon Ball'));
@@ -125,12 +127,13 @@ function drawSerie(){const x=series().find(x=>slug(x.k)===route.id),box=$('catSe
 function cardCell(s,r,withSet){const num=String(r[0]),e=own.get(s[0])?.get(num),lb=label(s,num),name=String(r[1]);
   const c=e&&e.cards[0],im=c&&T.imgOf(T.priceOf(c)),x=c&&T.pick(c);
   const short=lb.split('/')[0];
-  return '<button type="button" class="ccard'+(e?' have':'')+'" data-s="'+esc(s[0])+'" data-n="'+esc(num)+'" aria-label="'+esc(name+', '+lb+(e?', la tienes':', te falta'))+'">'
+  // A card that is missing also has a heart: in or out of the wish list
+  return (e?'':'<div class="ccell">')+'<button type="button" class="ccard'+(e?' have':'')+'" data-s="'+esc(s[0])+'" data-n="'+esc(num)+'" aria-label="'+esc(name+', '+lb+(e?', la tienes':', te falta'))+'">'
     +'<span class="cpic"'+(im?'':' data-img="'+esc(s[0]+'|'+num)+'"')+'><span class="cph"><b'+(short.length>5?' class="long"':'')+'>'+esc(short)+'</b><small>'+esc(T.cut(name,40))+'</small></span>'+(im?'<img src="'+esc(im)+'" alt="" loading="lazy">'+T.foilHtml(c):'')+'</span>'
     +(e&&e.qty>1?'<span class="qbadge">×'+e.qty+'</span>':'')
     +(e&&withSet?'<span class="obadge">La tienes</span>':'')
     +'<span class="cn2">'+esc(name)+'</span>'+(withSet?'<span class="cset">'+esc(s[1])+'</span><span class="cm2">'+esc(lb)+'</span>'+(e?'<span class="cpr'+(x?'':' none')+'">'+(x?fmt(x.v):'Sin precio')+'</span>':'<span class="cpr none" data-pr="'+esc(s[0]+'|'+num)+'">…</span>')
-      :'<span class="cm2">'+esc(e?(x?fmt(x.v):'Sin precio'):lb)+'</span>')+'</button>'}
+      :'<span class="cm2">'+esc(e?(x?fmt(x.v):'Sin precio'):lb)+'</span>')+'</button>'+(e?'':heartB(s[0]+'|'+num,name)+'</div>')}
 const setBySlug=id=>sets().find(s=>slug(s[0])===id)||T.SETS_.find(s=>slug(s[0])===id&&listOf(s[0]).length);
 function drawSet(){const s=setBySlug(route.id),head=$('setHead'),grid=$('setGrid');$('setSeg').hidden=!s;
   if(!s){setSig='';setH(head,backBtn('catalogo')+'<div class="state">'+(needsDb()&&!dbLoaded()?'Cargando…':'No encuentro ese set.')+'</div>');grid.innerHTML='';return}
@@ -154,6 +157,7 @@ catIn.addEventListener('click',e=>{
   const back=e.target.closest('[data-back]');if(back){if(depth>0)history.back();else location.hash=back.dataset.back;return}
   if(e.target.closest('#asiaBtn')){asia=!asia;if(!asia)return drawSearch();$('asiaBtn').textContent='Cargando…';T.loadPa().then(ok=>{if(!ok){asia=false;T.toast('No se pudieron cargar las cartas japonesas y asiáticas. Revisa la conexión.')}resSig='';drawSearch()});return}
   if(e.target.closest('#dbMore')){$('dbMore').querySelector('small').textContent='Cargando…';T.loadDb().then(ok=>{if(!ok){T.toast('No se pudo cargar Dragon Ball. Revisa la conexión.');$('serList')._h='';drawList()}});return}
+  if(onWant(e))return;
   const b=e.target.closest('.ccard');if(!b)return;const s=T.setById.get(b.dataset.s),r=listOf(b.dataset.s).find(r=>String(r[0])===b.dataset.n);if(!s||!r)return;
   const o=own.get(s[0])?.get(String(r[0]));if(o){const c=T.cards.get(o.cards[0].id);if(c)T.openView(c)}else T.openLook(s[0],String(r[0]))});
 
@@ -263,6 +267,101 @@ $('catSealed').addEventListener('click',e=>{if(onQty(e))return;
   const m=e.target.closest('[data-m]');if(m){if(sealed.mode!==m.dataset.m){sealed.mode=m.dataset.m;sealed.chip='';sealedChips();sealedList()}return}
   const c=e.target.closest('[data-chip]');if(c){sealed.chip=c.dataset.chip;sealedChips();sealedList();return}
   if(e.target.closest('[data-mine]')){sealed.mine=!sealed.mine;sealedChips();sealedList()}});
+
+/* ---- wish list: cards the user is looking for, with the price they want to pay ---- */
+// Private table "deseos" (supabase/deseos.sql), one row per card. The automatic task writes its price and history every day;
+// until then the price is asked live, as in the search. W: "set|number" -> {id,data,target,price,added,live}.
+// wStore: like store of the sealed products (wait, db, bad, local).
+const WMAX=500;let W=new Map(),wStore='wait',wAt=0,wP=null,wSeq=0,wSort='goal',wChain=Promise.resolve();
+const wGone=new Map();// removed, but still in the database while "Deshacer" is on screen: undoing keeps the history
+const wTab=()=>T.sb.from('deseos'),wNew=w=>({id:w.id,data:w.data,target:w.target});
+const heartB=(id,name)=>'<button type="button" class="wh" data-w="'+esc(id)+'" data-wn="'+esc(name)+'" aria-pressed="'+W.has(id)+'" aria-label="'+esc(name)+' en mi lista de deseos">'+heartI+'</button>';
+function wantsOpen(){if(!T.me||ro())return;return wP||(wP=(async()=>{try{await wChain;const q=wSeq;
+    const {data,error}=await wTab().select('id,data,target,price,added').order('added',{ascending:false}).limit(1000);if(error)throw error;
+    // Kept in this device before the table existed: uploaded once
+    const has=new Set(data.map(r=>r.id)),L=(localGet('tcg-deseos')||[]).filter(w=>w&&w.id&&w.data&&!has.has(w.id)).slice(0,Math.max(0,WMAX-data.length));
+    if(L.length){const {error}=await wTab().insert(L.map(wNew));if(error)throw error}
+    localSet('tcg-deseos',null);
+    if(q===wSeq){W=new Map([...L,...data].filter(r=>!wGone.has(r.id)).map(r=>{const o=W.get(r.id)?.live;return[r.id,{price:null,...r,target:r.target==null?null:+r.target,live:o&&!o.err?o:null}]}));wAt=Date.now()}
+    wStore='db'}
+  catch(e){if(noTable(e)){if(wStore!=='local')W=new Map((localGet('tcg-deseos')||[]).map(w=>[w.id,w]));wStore='local';wAt=Date.now()}else{if(wStore==='wait')wStore='bad';console.warn('deseos',e)}}
+  wP=null;wantsShow()})())}
+// Everything on screen that depends on the list
+function wantsShow(){document.querySelectorAll('.wh[data-w]').forEach(b=>b.setAttribute('aria-pressed',String(W.has(b.dataset.w))));if(route.sub==='wants')drawWants();T.refreshView()}
+// Writes go in order; if one fails the list is read again, so the screen never shows something that was not saved
+function wSave(job){wSeq++;wantsShow();
+  if(wStore==='local'){if(!localSet('tcg-deseos',[...W.values()].map(w=>({...wNew(w),added:w.added}))))T.toast('No se pudo guardar en este dispositivo.');return}
+  wChain=wChain.then(async()=>{const {error}=await job();if(error)throw error}).catch(e=>{console.warn('deseos',e);T.toast(/l[ií]mite de 500/.test(e.message)?e.message+'.':'No se pudo guardar. Revisa la conexión.');wSeq++;setTimeout(wantsOpen)})}
+const wReady=()=>{if(wStore==='db'||wStore==='local')return true;T.toast('Todavía no se ha podido leer tu lista de deseos. Prueba en un momento.');wantsOpen();return false};
+const wPut=w=>{W=new Map([[w.id,w],...W]);wSave(()=>wTab().insert(wNew(w)))};
+function wantAdd(id){if(!wReady())return;const g=wGone.get(id);if(g&&!g.sent)return wantBack(id);
+  if(W.size>=WMAX)return T.toast('Tu lista de deseos está llena: caben '+WMAX+' cartas.');
+  const i=id.indexOf('|'),d=T.wantData(id.slice(0,i),id.slice(i+1));if(!d)return T.toast('No encuentro esa carta en el catálogo.');
+  wPut({id,data:d,target:null,price:null,added:new Date().toISOString(),live:null});T.toast('Añadida a tu lista de deseos.')}
+function wantBack(id){const g=wGone.get(id);if(!g)return;if(W.has(id))return;
+  if(g.sent)return wPut({...g.w,price:null});
+  clearTimeout(g.t);wGone.delete(id);W=new Map([...W,[id,g.w]].sort((a,b)=>String(b[1].added).localeCompare(String(a[1].added))));wSeq++;if(wStore==='local')wSave();else wantsShow()}
+function wantSend(id){const g=wGone.get(id);if(!g||g.sent)return;g.sent=true;clearTimeout(g.t);wSave(async()=>{const r=await wTab().delete().eq('user_id',T.me.id).eq('id',id);if(wGone.get(id)===g)wGone.delete(id);return r})}
+function wantDel(id){const w=W.get(id);if(!w||!wReady())return;W.delete(id);
+  const g={w,sent:wStore==='local'};wGone.set(id,g);
+  if(g.sent)wSave();else{g.t=setTimeout(()=>wantSend(id),6500);wSeq++;wantsShow()}
+  T.toast('Quitada de tu lista de deseos.',()=>{if(wGone.get(id)!==g)wGone.set(id,g);wantBack(id)})}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)for(const id of [...wGone.keys()])wantSend(id)});
+function onWant(e){const h=e.target.closest('.wh[data-w]');if(!h)return false;const id=h.dataset.w,row=h.closest('.wrow'),near=row&&(row.nextElementSibling||row.previousElementSibling);
+  if(W.has(id))wantDel(id);else wantAdd(id);
+  if(near&&!row.isConnected)near.querySelector('.wopen')?.focus({preventScroll:true});return true}
+// Price to show: the one of the task or the live one. v is only a Cardmarket price, as everywhere
+function wPrice(w){const p=w.price||w.live;if(!p)return null;const x=T.pick({look:true,p}),ct=T.ctLow(p);
+  return x?{v:x.v,t:(p.lowOnly?'desde ':'')+fmt(x.v)}:{v:null,t:p.err?'No disponible':ct?'desde '+fmt(ct)+' en CardTrader':p.dup?'Sin confirmar':'Sin precio'}}
+function livePrice(id){const w=W.get(id),i=id.indexOf('|'),st=T.setById.get(id.slice(0,i));if(!w||w.live||w.price||!st)return;
+  T.lookPrice(st,id.slice(i+1)).then(r=>r.p,()=>({err:true})).then(p=>{const n=W.get(id);if(n){n.live=p;schedule()}})}
+// How much the price has moved since the card is in the list (the task keeps 120 days)
+function wMove(w){if(!w.price)return 0;const H=T.viewSeries({look:true,p:w.price}),a=H[0],b=H[H.length-1];return H.length>1&&Math.abs(b.v-a.v)>.004?{d:b.v-a.v,pct:Math.abs(b.v-a.v)/a.v*100}:0}
+const wHit=w=>{const p=wPrice(w);return !!(w.target&&p&&p.v!=null&&p.v<=w.target)};
+const wOwn=w=>{const i=w.id.indexOf('|');return !!own.get(w.id.slice(0,i))?.get(w.id.slice(i+1))};
+function wRow(w){const d=w.data,p=wPrice(w),m=wMove(w),has=wOwn(w),hit=!has&&wHit(w),known=T.setById.has(d.setId),nr=String(d.number||'').split('~')[0];
+  return '<button type="button" class="wopen"><span class="cpic"'+(known?' data-img="'+esc(w.id)+'"':'')+'><span class="cph"><small>'+esc(nr)+'</small></span></span>'
+    +'<span class="wt"><b>'+esc(d.name)+'</b><small>'+esc([d.setName,nr].filter(Boolean).join(' · '))+'</small>'
+    +(has?'<span class="wtag">Ya la tienes</span>':hit?'<span class="wtag hit">A tu precio</span><small>Querías pagar '+esc(fmt(w.target))+'</small>':w.target?'<small>Quieres pagar '+esc(fmt(w.target))+'</small>':'')+'</span>'
+    +'<span class="wp"><b'+(p&&p.v==null?' class="none"':'')+(!p&&known?' data-wpr="'+esc(w.id)+'"':'')+'>'+esc(p?p.t:'…')+'</b>'
+    +(m?'<small class="'+(m.d<0?'wdown':'')+'"><span aria-hidden="true">'+(m.d<0?'▼':'▲')+'</span><span class="sr"> '+(m.d<0?'Ha bajado':'Ha subido')+'</span> '+esc(fmt(Math.abs(m.d)))+' ('+esc(m.pct<1?'<1':String(Math.round(m.pct)))+' %)</small>':'')+'</span></button>'+heartB(w.id,d.name)}
+const WSORT={goal:'A tu precio primero',new:'Las últimas añadidas',low:'Más baratas',high:'Más caras',name:'Nombre'};
+function drawWants(){const box=$('catWants'),g=T.GAME();
+  if(!$('wList')){box.innerHTML='<p class="sealsum" id="wSum" role="status"></p><div class="sealbar" id="wBar"><span id="wCount"></span><select id="wSort" aria-label="Ordenar">'+Object.entries(WSORT).map(([k,t])=>'<option value="'+k+'">'+t+'</option>').join('')+'</select></div><div id="wList"></div><div class="state" id="wNone"></div>'
+      +'<p class="note" id="wNote">Precio de Cardmarket, renovado cada día. Las flechas dicen cuánto ha cambiado desde que añadiste la carta (hasta 4 meses). Toca una carta para poner lo que quieres pagar y ver dónde comprarla. Esta lista solo la ves tú.<span id="wLocal"> De momento se guarda solo en este dispositivo.</span></p>';
+    $('wSort').onchange=()=>{wSort=$('wSort').value;drawWants()};
+    box.addEventListener('click',e=>{if(e.target.closest('#wRetry')){wantsOpen();return}const o=e.target.closest('.wopen');if(!o)return;const id=o.parentNode.dataset.id,i=id.indexOf('|');
+      if(T.setById.has(id.slice(0,i)))T.openLook(id.slice(0,i),id.slice(i+1));else T.toast('Cargando esa carta. Prueba en un momento.')})}
+  if(wStore!=='wait'&&Date.now()-wAt>6e5&&wStore!=='bad'){wAt=Date.now();wantsOpen()}
+  // The lists of these games are not loaded with the page
+  const ids=[...W.values()].map(w=>w.data.setId);
+  if(ids.some(s=>s.startsWith('db-')&&!T.setById.has(s)))T.loadDb().then(ok=>ok&&schedule());
+  if(ids.some(s=>/^ct\d/.test(s)&&!T.setById.has(s)))T.loadPa().then(ok=>ok&&schedule());
+  const L=[...W.values()].filter(w=>g==='all'||w.data.game===g),v=(w,d)=>wPrice(w)?.v??d;
+  if(wSort==='goal')L.sort((a,b)=>(wHit(b)&&!wOwn(b))-(wHit(a)&&!wOwn(a)));else if(wSort==='low')L.sort((a,b)=>v(a,1e12)-v(b,1e12));else if(wSort==='high')L.sort((a,b)=>v(b,-1)-v(a,-1));else if(wSort==='name')L.sort((a,b)=>a.data.name.localeCompare(b.data.name,'es'));
+  const buy=L.filter(w=>!wOwn(w)),sum=buy.reduce((s,w)=>s+v(w,0),0),no=buy.filter(w=>v(w,null)==null).length,hits=buy.filter(wHit).length;
+  $('wSum').hidden=!sum;setH($('wSum'),'Comprarlas todas: unos <b>'+esc(fmt(sum))+'</b>'+(no?' <small>(sin contar '+N(no)+' sin precio)</small>':'')+(hits?' · <b class="wdown">'+N(hits)+' a tu precio</b>':''));
+  $('wBar').hidden=!L.length;$('wCount').textContent=N(L.length)+(L.length===1?' carta':' cartas');$('wNote').hidden=!L.length;$('wLocal').hidden=wStore!=='local';
+  $('wNone').hidden=!!L.length;setH($('wNone'),wStore==='wait'?'Cargando tu lista…':wStore==='bad'?'No se pudo leer tu lista de deseos. <button type="button" id="wRetry">Reintentar</button>'
+    :W.size?'No buscas ninguna carta de este juego.':'<b>Aún no buscas ninguna carta</b><br>Entra en un set del <a href="#catalogo">catálogo</a>, elige «Me faltan» y toca el corazón de las que quieras. También sale al buscar una carta y en su ficha.');
+  // Rows that have not changed are kept, so their pictures do not blink
+  const old=new Map([...$('wList').children].map(el=>[el.dataset.id,el]));
+  $('wList').replaceChildren(...L.map(w=>{const h=wRow(w),o=old.get(w.id);if(o&&o._h===h)return o;const el=document.createElement('article');el.className='wrow';el.dataset.id=w.id;el._h=h;el.innerHTML=h;
+    const pic=o&&o.querySelector('.cpic.has');if(pic)el.querySelector('.cpic').replaceWith(pic);watch(el);return el}))}
+// In the sheet of a card that is being looked at: the heart and the price the user wants to pay
+function wishSheet(c,w,x){const b=$('vWish'),P=$('vWishP'),i=$('vGoal');b.hidden=!c.look;P.hidden=!w;if(!c.look)return;
+  b.setAttribute('aria-pressed',String(!!w));b.title=w?'Quitar de mi lista de deseos':'Añadir a mi lista de deseos';b.setAttribute('aria-label','En mi lista de deseos');
+  if(!w){i.value=i.dataset.saved='';return}
+  const saved=w.target?w.target.toFixed(2).replace('.',','):'';
+  if(i.dataset.id!==w.id||i.value===(i.dataset.saved||''))i.value=saved;// do not overwrite what is being typed
+  if(i.dataset.id!==w.id)$('vGoalE').textContent='';
+  i.dataset.id=w.id;i.dataset.saved=saved;$('vGoalB').disabled=i.value.trim()===saved;
+  $('vGoalN').textContent=w.target&&x?(x.v<=w.target?'Ya está a tu precio: ahora vale '+fmt(x.v)+'.':'Le falta bajar '+fmt(x.v-w.target)+' para llegar a tu precio.'):'Cuando baje hasta ahí, saldrá la primera en tu lista. No mandamos avisos.'}
+$('vWish').onclick=()=>{const id=$('viewDlg').dataset.c.replace(/^look:/,'');if(W.has(id))wantDel(id);else wantAdd(id)};
+$('vGoal').addEventListener('input',()=>{$('vGoalE').textContent='';$('vGoalB').disabled=$('vGoal').value.trim()===$('vGoal').dataset.saved});
+$('vWishF').addEventListener('submit',e=>{e.preventDefault();const i=$('vGoal'),w=W.get(i.dataset.id),n=T.eurosOf(i.value);if(!w||i.value.trim()===i.dataset.saved||!wReady())return;
+  if(n!==null&&!(n>0&&n<=1e6))return void($('vGoalE').textContent='Escribe un importe mayor que 0, por ejemplo 12,50.');
+  w.target=n;i.value=i.dataset.saved=n?n.toFixed(2).replace('.',','):'';wSave(()=>wTab().update({target:n}).eq('user_id',T.me.id).eq('id',w.id));T.toast(n?'Precio guardado.':'Precio quitado.')});
 
 /* ---- home: top story, release dates and more news (noticias.json) ---- */
 const GNAME={pk:'Pokémon',rb:'Riftbound',db:'Dragon Ball'};
@@ -478,6 +577,7 @@ const here=()=>{const h=location.hash.slice(1);return T.booted&&ro()&&!VISIT.inc
 function parse(){const h=here();let m;
   if(h==='catalogo')return{view:'catalogo',sub:'list',id:''};
   if(h==='sellados')return{view:'catalogo',sub:'sealed',id:''};
+  if(h==='deseos')return{view:'catalogo',sub:'wants',id:''};
   if(h==='arte')return{view:'arte',sub:'',id:''};
   if(m=h.match(/^(serie|set)-([a-z0-9-]+)$/))return{view:'catalogo',sub:m[1],id:m[2]};
   return{view:h==='coleccion'||h==='perfil'?h:'inicio',sub:'',id:''}}
@@ -485,11 +585,11 @@ function draw(){if(!T.booted)return;computeOwn();const v=route.view;
   if(v==='inicio'){loadMeta();drawNews()}
   else if(v==='arte')drawArt();
   else if(v==='perfil')drawProfile();
-  else if(v==='catalogo'){loadMeta();if(needsDb()&&!dbLoaded())T.loadDb();const sealedOn=route.sub==='sealed',inner=route.sub==='serie'||route.sub==='set';
-    $('catHead').hidden=inner;$('catCards').hidden=sealedOn;$('catSealed').hidden=!sealedOn;
-    $('tabCards').setAttribute('aria-selected',String(!sealedOn));$('tabSealed').setAttribute('aria-selected',String(sealedOn));
+  else if(v==='catalogo'){loadMeta();if(needsDb()&&!dbLoaded())T.loadDb();const sealedOn=route.sub==='sealed',wantsOn=route.sub==='wants',inner=route.sub==='serie'||route.sub==='set';
+    $('catHead').hidden=inner;$('catCards').hidden=sealedOn||wantsOn;$('catSealed').hidden=!sealedOn;$('catWants').hidden=!wantsOn;
+    $('tabCards').setAttribute('aria-selected',String(!sealedOn&&!wantsOn));$('tabWants').setAttribute('aria-selected',String(wantsOn));$('tabSealed').setAttribute('aria-selected',String(sealedOn));
     $('catList').hidden=route.sub!=='list';$('catSerie').hidden=route.sub!=='serie';$('catSet').hidden=route.sub!=='set';
-    if(sealedOn)drawSealed();else if(route.sub==='list'){drawMySets();drawList();drawSearch()}else if(route.sub==='serie')drawSerie();else drawSet()}
+    if(sealedOn)drawSealed();else if(wantsOn)drawWants();else if(route.sub==='list'){drawMySets();drawList();drawSearch()}else if(route.sub==='serie')drawSerie();else drawSet()}
   drawAvatar()}
 let pending=0;const schedule=()=>{if(!pending)pending=requestAnimationFrame(()=>{pending=0;draw()})};
 // Each view keeps its own scroll position
@@ -515,7 +615,7 @@ const find=t=>{if(location.hash!=='#catalogo'){pos.delete('catalogo');location.h
 $('topFind').onclick=()=>find();
 $('tabAdd').onclick=()=>$('addBtn').click();
 let game=T.GAME();
-window.TCGapp={yearOf,find,pics:watch,serieEs:k=>SERIES_ES[k]||k,start(){root.classList.add('app-on');history.replaceState({d:0},'');cur=null;apply();drawMenu();sealedOpen();photoOpen()},
+window.TCGapp={yearOf,find,pics:watch,serieEs:k=>SERIES_ES[k]||k,start(){root.classList.add('app-on');history.replaceState({d:0},'');cur=null;apply();drawMenu();sealedOpen();wantsOpen();photoOpen()},want:c=>W.get(c.setId+'|'+c.num),owned:c=>!!own.get(c.setId)?.get(c.num),wishSheet,
   refresh(){const g=T.GAME();if(g!==game){game=g;setSig='';sealGame='';
       // a set or series of another game: back to the list
       if((route.sub==='set'&&!sets().some(s=>slug(s[0])===route.id))||(route.sub==='serie'&&!series().some(x=>slug(x.k)===route.id)))location.hash='catalogo'}

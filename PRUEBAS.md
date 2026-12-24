@@ -28,7 +28,7 @@ El informe completo llega los lunes por Telegram. Otros días solo avisa si hay 
 
 ## Antes de publicar un cambio
 
-Si se toca `scripts/noticias.py`: `python3 scripts/test_noticias.py` (sin red). Si se toca `scripts/correcciones.py`: `python3 scripts/test_correcciones.py` (sin red).
+Si se toca `scripts/noticias.py`: `python3 scripts/test_noticias.py` (sin red). Si se toca `scripts/correcciones.py`: `python3 scripts/test_correcciones.py` (sin red). Si se toca `scripts/sync.py`: `python3 scripts/test_deseos.py` (sin red).
 
 Con una cuenta de prueba, en móvil y en ordenador:
 
@@ -40,6 +40,7 @@ Con una cuenta de prueba, en móvil y en ordenador:
 - [ ] Ver que el número de cartas y el valor total cuadran, y que al cambiar de juego los títulos de Colección dicen cuál es.
 - [ ] Abrir una ficha con precio y otra sin precio.
 - [ ] Guardar lo pagado, un producto sellado y la foto; recargar y comprobar que siguen ahí.
+- [ ] Desde «Me faltan», añadir una carta a la lista de deseos con el corazón, ponerle un precio objetivo, recargar y comprobar que sigue ahí; quitarla y deshacer. Un visitante no ve la lista.
 - [ ] Abrir una colección pública sin cuenta: se ve, no se puede editar, no aparece lo pagado y solo hay Inicio y Colección (tampoco escribiendo `#perfil` o `#catalogo`).
 - [ ] Probar que una colección privada no se abre.
 - [ ] Abrir un alias que no existe: sale el aviso y no “Tu colección”.

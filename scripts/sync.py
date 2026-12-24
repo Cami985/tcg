@@ -1,9 +1,9 @@
-"""Price every collection stored in Supabase with refresh_prices.py and write the results back.
+"""Price every collection and wish list stored in Supabase with refresh_prices.py and write the results back.
 
 Env: SUPABASE_URL, SUPABASE_SECRET_KEY (service key: bypasses the row rules), CARDTRADER_TOKEN (optional).
 Usage:
-  python scripts/sync.py            full run: every card of every user, history point, status
-  python scripts/sync.py --new      only cards that have no price yet (cheap; exits early if none)
+  python scripts/sync.py            full run: every card of every user, history point, status, and every wished card
+  python scripts/sync.py --new      only cards and wishes that have no price yet (cheap; exits early if none)
   python scripts/sync.py --import DIR USER_ID SLUG   one-off: load cards/prices/meta JSON + images from DIR
 """
 import json, os, re, sys, time, tempfile, mimetypes, urllib.error, urllib.request, urllib.parse
@@ -126,7 +126,8 @@ def keep_old(cards, old, out):
                 fail += 1
         out.update(ok=ok, fail=fail, total_trend=round(total, 2))
 
-def price(user, cards, old):
+def price(user, cards, old, pics=True):
+    """pics=False: prices only, no card pictures are downloaded or uploaded (user is then unused)."""
     with tempfile.TemporaryDirectory() as tmp:
         src, dst, ex, imgdir = (os.path.join(tmp, n) for n in ("cards.json", "out.json", "old.json", "imgs"))
         os.mkdir(imgdir)
@@ -136,7 +137,7 @@ def price(user, cards, old):
         for k in ("rb", "db"):  # a Riftbound / Dragon Ball guide that failed to download must be retried for the next user
             if k in rp._cache and not rp._cache[k][0]:
                 del rp._cache[k]
-        rp.main(src, dst, ex, imgdir)
+        rp.main(src, dst, ex, imgdir if pics else None)
         out = json.load(open(dst, encoding="utf8"))
         keep_old(cards, old, out)
         for cid, doc in out["prices"].items():
@@ -194,6 +195,39 @@ def new_only(user):
     print(f"{user[:8]}: {len(todo)} carta(s) nueva(s) con precio")
     return True
 
+def wishes(new):
+    """Price the wish lists (table deseos) of every user; new: only the wishes without an up-to-date price."""
+    q = urllib.parse.urlencode({"select": "user_id,id,data,sig:price->>sig" if new else "user_id,id,data,price",
+                                "order": "user_id,id"})
+    try:
+        rows = paged("/rest/v1/deseos?" + q)
+    except RuntimeError as e:
+        if "PGRST205" not in str(e) and "42P01" not in str(e):
+            raise
+        print("aviso: la tabla deseos todavía no existe (falta ejecutar supabase/deseos.sql)")
+        return False
+    cards, old, keys = {}, {}, {}
+    for r in rows:
+        k = r["user_id"] + " " + r["id"]
+        card = {f: r["data"][f] for f in ("name", "setId", "setName", "number", "lang", "game", "cmId") if f in r["data"]}
+        card.update(cond="NM", qty=1)
+        if new and r.get("sig") == sig(card):
+            continue
+        cards[k], keys[k] = card, (r["user_id"], r["id"])
+        if r.get("price") is not None:
+            old[k] = r["price"]
+    if not cards:
+        return False
+    out = price("", cards, old, pics=False)
+    for k, doc in out["prices"].items():
+        user, wid = keys[k]
+        # PATCH on purpose, not an upsert: it must not bring back a row the user deleted meanwhile, nor overwrite the
+        # target price they may have changed.
+        api("PATCH", "/rest/v1/deseos?" + urllib.parse.urlencode({"user_id": "eq." + user, "id": "eq." + wid}),
+            {"price": doc}, {"Prefer": "return=minimal"})
+    print(f"lista de deseos: {out['ok']} de {len(cards)} carta(s) con precio")
+    return True
+
 def do_import(d, user, slug):
     d = Path(d)
     cards = json.load(open(d / "cards.json", encoding="utf8"))
@@ -230,9 +264,14 @@ if __name__ == "__main__":
             except (Exception, SystemExit) as e:  # rp.main exits when Cardmarket is down
                 print(f"ERROR con el usuario {u[:8]}: {e}", file=sys.stderr)
                 failed.append(u)
+        try:
+            any_new = wishes(True) or any_new
+        except (Exception, SystemExit) as e:
+            print(f"ERROR con la lista de deseos: {e}", file=sys.stderr)
+            failed.append("deseos")
         print("nada nuevo" if not any_new else "hecho")
         if failed:
-            sys.exit(f"Fallaron {len(failed)} usuario(s)")
+            sys.exit(f"Ha habido {len(failed)} fallo(s) (usuarios o lista de deseos)")
     else:
         failed = []
         for u in users_with_cards():
@@ -241,5 +280,10 @@ if __name__ == "__main__":
             except (Exception, SystemExit) as e:  # rp.main exits when Cardmarket is down
                 print(f"ERROR con el usuario {u[:8]}: {e}", file=sys.stderr)
                 failed.append(u)
+        try:
+            wishes(False)
+        except (Exception, SystemExit) as e:
+            print(f"ERROR con la lista de deseos: {e}", file=sys.stderr)
+            failed.append("deseos")
         if failed:
-            sys.exit(f"Fallaron {len(failed)} usuario(s)")
+            sys.exit(f"Ha habido {len(failed)} fallo(s) (usuarios o lista de deseos)")
