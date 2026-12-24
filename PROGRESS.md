@@ -50,6 +50,7 @@ Empieza cuando la persona dueña diga que la va a lanzar, no antes.
 ## Hecho
 
 ### 24 de diciembre de 2026
+- «Añadir carta»: foto pequeña en cada resultado, etiqueta «30 aniversario» y búsqueda por «30 aniversario». Las promos MEP y la Colección Clásica del 30.º ya tienen foto en el catálogo.
 - Las cartas brillantes brillan en la Colección, el Inicio, el Catálogo y la ficha.
 - La web sale de Cloudflare en vez de GitHub, y la de juegos se abre en https://juegos.tcgtracker.es (#64). La auditoría, adaptada, comprueba también que esté publicada la última versión.
 - Precio correcto en las cartas Pokémon antiguas (~2.600 llevaban el precio de otra carta o ninguno), al añadirlas y en el buscador; las 38 que no se pueden asegurar enseñan el de CardTrader si hay ofertas (#69).

@@ -515,7 +515,7 @@ const find=t=>{if(location.hash!=='#catalogo'){pos.delete('catalogo');location.h
 $('topFind').onclick=()=>find();
 $('tabAdd').onclick=()=>$('addBtn').click();
 let game=T.GAME();
-window.TCGapp={yearOf,find,serieEs:k=>SERIES_ES[k]||k,start(){root.classList.add('app-on');history.replaceState({d:0},'');cur=null;apply();drawMenu();sealedOpen();photoOpen()},
+window.TCGapp={yearOf,find,pics:watch,serieEs:k=>SERIES_ES[k]||k,start(){root.classList.add('app-on');history.replaceState({d:0},'');cur=null;apply();drawMenu();sealedOpen();photoOpen()},
   refresh(){const g=T.GAME();if(g!==game){game=g;setSig='';sealGame='';
       // a set or series of another game: back to the list
       if((route.sub==='set'&&!sets().some(s=>slug(s[0])===route.id))||(route.sub==='serie'&&!series().some(x=>slug(x.k)===route.id)))location.hash='catalogo'}
