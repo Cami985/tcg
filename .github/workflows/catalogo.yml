@@ -37,6 +37,11 @@ jobs:
       - name: Actualizar los años, logos y productos sellados
         if: ${{ !cancelled() }}
         run: python -I scripts/app_datos.py
+      - name: Revisar el producto de Cardmarket de las cartas (corrige los de TCGdex)
+        if: ${{ !cancelled() }}
+        env:
+          CARDTRADER_TOKEN: ${{ secrets.CARDTRADER_TOKEN }}
+        run: python -I scripts/correcciones.py
       - name: Actualizar los precios e imágenes para consultar cartas
         if: ${{ !cancelled() }}
         env:
@@ -46,10 +51,10 @@ jobs:
         # Also after a failed part: the parts that worked are still saved (the job stays red).
         if: ${{ !cancelled() }}
         run: |
-          if git diff --quiet -- sets.js cards.js rb.js db.js pka.js catalogo.json sellados.json && [ -z "$(git status --porcelain -- db.js pka.js vendor/consulta)" ]; then echo "Sin cambios"; exit 0; fi
+          if git diff --quiet -- sets.js cards.js rb.js db.js pka.js catalogo.json sellados.json && [ -z "$(git status --porcelain -- db.js pka.js vendor/consulta vendor/cm-fix.json)" ]; then echo "Sin cambios"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add sets.js cards.js rb.js db.js pka.js catalogo.json sellados.json vendor/consulta
+          git add sets.js cards.js rb.js db.js pka.js catalogo.json sellados.json vendor/consulta vendor/cm-fix.json
           git commit -m "Catálogo: sets, cartas y productos sellados" -m "$(cat resumen.txt 2>/dev/null)"
           git pull --rebase
           git push

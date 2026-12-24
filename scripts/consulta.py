@@ -2,12 +2,13 @@
 not own. Refreshed every week by .github/workflows/catalogo.yml (no AI).
 
 vendor/consulta/<setId>.json: {"at": date of the price guide, "c": {card id: [avg7, trend, avg30, low, cm, bp,
-"picture file", foil]}}; trailing zeros and empty strings are dropped (the page reads them as 0).
+"picture file", foil, reverse, other]}}; trailing zeros and empty strings are dropped (the page reads them as 0).
 cm = Cardmarket idProduct, bp = CardTrader blueprint. The picture is /uploads/blueprints/image/<bp>/<file> at
 cardtrader.com (medium size: .../show_<file>). foil = the prices come from the foil columns (Riftbound, Dragon Ball).
+reverse = price of the reverse holo (Pokémon). other = cheapest offer at CardTrader, only for cards without a sure product.
 
 Sets: Riftbound (rb.js, guide 22), Dragon Ball (db.js, guide 13), Asian Pokémon (pka.js, guide 6) and the Pokémon cards
-with a known Cardmarket product (PRINTED in cards.js, guide 6). Needs CARDTRADER_TOKEN for pictures.
+with a known Cardmarket product (PRINTED in cards.js) or a corrected one (vendor/cm-fix.json, see correcciones.py), guide 6. Needs CARDTRADER_TOKEN for pictures.
 If a source fails or answers with much less than before, the files are left as they were and the script ends in error.
 """
 import json, os, re, sys, threading, time, urllib.request, urllib.error
@@ -106,10 +107,12 @@ def asian():
 
 def pokemon():
     cards, printed = const("cards.js", "CARDS"), const("cards.js", "PRINTED")
+    fix = json.loads((ROOT / "vendor" / "cm-fix.json").read_text(encoding="utf8"))["c"]
     out = {}
     for s, rows in cards.items():
-        p = printed.get(s, {})
-        known = [(r[0], p[r[0]][1], 0) for r in rows if len(p.get(r[0]) or []) > 1 and p[r[0]][1]]
+        p, f = printed.get(s, {}), fix.get(s, {})
+        known = [(r[0], p[r[0]][1], 0) if len(p.get(r[0]) or []) > 1 and p[r[0]][1] else (r[0], *f[str(r[0])])
+                 for r in rows if len(p.get(r[0]) or []) > 1 and p[r[0]][1] or str(r[0]) in f]
         if known:
             out[s] = known
     return out, {s: e for s, e in CT_PK_SETS.items() if s in out}
@@ -158,6 +161,17 @@ class Pictures:
             for b in bps or []:
                 self.add(b)
         return got
+
+
+def cheapest(bp):
+    """Lowest offer in euros at CardTrader, of any language and condition; 0 if there is none."""
+    try:
+        offers = (ct_get("marketplace/products?blueprint_id=%s" % bp) or {}).get(str(bp)) or []
+    except Exception as x:
+        print(f"ERROR CardTrader, ofertas de {bp}: {x}", file=sys.stderr)
+        return 0
+    return min((o["price"]["cents"] / 100 for o in offers if o["price"].get("currency") == "EUR" and not o.get("graded")
+                and (o.get("bundle_size") or 1) == 1 and not (o.get("properties_hash") or {}).get("altered")), default=0)
 
 
 def old_file(sid):
@@ -247,6 +261,10 @@ def game(name, loader, guide, created, with_foil):
                 elif bp not in pics.bad and bp not in pics.none and field(prev, 5, 0) == bp:
                     pic = field(prev, 6, "")  # not asked this time, or the request failed
             row = price + [cm or 0, bp or 0, pic, foil]
+            if name.startswith("Pokémon ("):
+                g = guide.get(cm) or {}
+                row += [round(next((g[k] for k in ("avg7-holo", "trend-holo") if (g.get(k) or 0) > 0), 0), 2),
+                        cheapest(bp) if bp and not cm else 0]
             if not (any(price) or cm or bp):
                 continue
             while row and row[-1] in (0, ""):

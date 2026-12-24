@@ -109,6 +109,13 @@ try {
   if (!(Math.floor((Date.now() - Date.parse(nuevo)) / 864e5) <= 21)) { avisos.push(`Los precios para consultar cartas son del ${nuevo || "(sin fecha)"}.`); accion("catalogo", "📚 Actualizar catálogo"); }
 } catch (e) { errores.push(`No se pudieron leer los precios para consultar cartas (vendor/consulta): ${e.message}`); }
 
+// Cardmarket product of the cards TCGdex has wrong (vendor/cm-fix.json): without it old cards get another card's price.
+try {
+  const c = JSON.parse(fs.readFileSync("vendor/cm-fix.json", "utf8")).c, filas = Object.values(c).flatMap(x => Object.values(x));
+  if (filas.length < 1000 || filas.some(f => !Array.isArray(f) || f.length !== 2 || !f.every(Number.isInteger))) errores.push("`vendor/cm-fix.json` (producto correcto de las cartas antiguas) está incompleto o mal formado.");
+  else ok.push(`Producto de Cardmarket corregido en ${filas.filter(f => f[0]).length} cartas.`);
+} catch (e) { errores.push(`No se pudo leer \`vendor/cm-fix.json\`: ${e.message}`); }
+
 // 3. Browser: load the live pages on desktop and mobile.
 const browser = await chromium.launch();
 async function revisar(ruta, { movil = false, esperaUrl, nombre: titulo, vistas = {}, cerradas = {} } = {}) {
