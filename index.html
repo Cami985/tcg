@@ -111,7 +111,7 @@ dialog::backdrop{background:rgb(0 0 0/.45)}
 form.f{padding:22px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 form.f h2{grid-column:1/-1;margin:0}
 .f label{display:grid;gap:4px;font-size:14px;font-weight:700}.f .w{grid-column:1/-1}
-.setw{position:relative}.sugg{position:absolute;left:0;right:0;top:100%;z-index:5;margin-top:4px;max-height:260px;overflow:auto;background:var(--bg);border:1.5px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgb(0 0 0/.25);padding:4px;display:none}.sugg.on{display:block}.sugg.wide{right:auto;width:min(480px,calc(100vw - 72px));max-height:320px}.sugg .cnum{display:inline-block;min-width:4.6em;font:600 14px "Space Grotesk",sans-serif;color:var(--mute)}.sugg div{padding:8px 10px;border-radius:8px;cursor:pointer;font-weight:400;font-size:15px;line-height:1.3}.sugg div small{display:block;color:var(--mute);font-size:13px}.sugg div.act,.sugg div:hover{background:var(--card)}.sugg .none{cursor:default;color:var(--mute)}.sugg div:has(>.sth){display:flex;align-items:center;gap:12px}.sth{width:44px;aspect-ratio:63/88;flex:none;border-radius:4px;overflow:hidden;background:var(--card);border:1px solid var(--line)}.sth img{display:block;width:100%;height:100%;object-fit:cover}.stx{min-width:0}.t30{display:inline-block;margin-top:3px;padding:1px 8px;border-radius:99px;background:#ffd83d;color:#1a1a1a;font-size:12px;font-weight:600;line-height:1.5}
+.setw{position:relative}.sugg{position:absolute;left:0;right:0;top:100%;z-index:5;margin-top:4px;max-height:260px;overflow:auto;background:var(--bg);border:1.5px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgb(0 0 0/.25);padding:4px;display:none}.sugg.on{display:block}.sugg.wide{right:auto;width:min(480px,calc(100vw - 72px));max-height:320px}.sugg .cnum{display:inline-block;min-width:4.6em;font:600 14px "Space Grotesk",sans-serif;color:var(--mute)}.sugg div{padding:8px 10px;border-radius:8px;cursor:pointer;font-weight:400;font-size:15px;line-height:1.3}.sugg div small{display:block;color:var(--mute);font-size:13px}.sugg div.act,.sugg div:hover{background:var(--card)}.sugg .none{cursor:default;color:var(--mute)}.sugg div:has(>.sth){display:flex;align-items:center;gap:12px}.sth{width:44px;aspect-ratio:63/88;flex:none;border-radius:4px;overflow:hidden;background:var(--card);border:1px solid var(--line)}.sth img{display:block;width:100%;height:100%;object-fit:cover}.stx{min-width:0}.t30,.tj{display:inline-block;margin-top:3px;padding:1px 8px;border-radius:99px;background:#ffd83d;color:#1a1a1a;font-size:12px;font-weight:600;line-height:1.5}.tj{background:#6d28d9;color:#fff}
 .seg{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}.seg button{border:0;border-radius:0;min-height:41px;min-width:46px;padding:0 12px;display:inline-grid;place-items:center;background:var(--bg)}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .cw{display:flex;gap:12px;align-items:flex-start}.th{width:52px;aspect-ratio:63/88;object-fit:cover;border-radius:4px;flex:none;background:var(--card);border:1px solid var(--line)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:20px 16px}
@@ -910,7 +910,7 @@ const RE30=/(^|\s)30(\.?[ºo]|th)?\.?\s+(aniv|anniv)[a-z]*/;// «30 aniversario�
 // The 30th anniversary promos are filed under MEP Black Star Promos: list them with the 30th sets too.
 const SLANG={'151c':'Chino'};// sets printed in one language only
 const SEXTRA={'30th':['mep'],'30th-c':['mep']};
-const SALIAS={'151c':'china chino chinese 151c',mep:'promo primer compañero first partner',svp:'promo',swshp:'promo',smp:'promo',xyp:'promo',bwp:'promo'};
+const SALIAS={'151c':'china chino chinese 151c',jumbo:'jumbo grande grandes gigante oversized oversize',mep:'promo primer compañero first partner',svp:'promo',swshp:'promo',smp:'promo',xyp:'promo',bwp:'promo'};
 function cardIdx(){if(CIDX)return CIDX;CIDX=[];const C=typeof CARDS==='object'&&CARDS?CARDS:{};
   for(const st of SETS_){const L=C[st[0]];if(!Array.isArray(L))continue;const PR=(typeof PRINTED==='object'&&PRINTED&&PRINTED[st[0]])||{},sk=fold(st[1]+' '+(st[2]||'')+' '+st[0]+' '+(SALIAS[st[0]]||'')).replace(/[’']/g,'');for(const r of L){const pp=PR[String(r[0])];CIDX.push({st,g:setGameOf(st),n:String(r[0]),es:String(r[1]),en:r[2]?String(r[2]):'',k:fold(r[1]+' '+(r[2]||'')+(pp?' '+pp[0]:'')),sk:is30(st[0],r[0])?sk+' 30th aniversario anniversary':sk,nz:nzero(r[0]),p:pp?String(pp[0]):'',cm:pp&&pp[1]?pp[1]:''})}}
   return CIDX}
@@ -930,9 +930,10 @@ function findCards(t){const typed=fold(t.trim()).replace(/[’']/g,'').replace(/
 // Small picture and «30 aniversario» label of a result; app.js loads the pictures as they come into view
 const thumb=x=>'<span class="sth" data-img="'+esc(x.st[0]+'|'+x.n)+'"></span>';
 const tag30=x=>is30(x.st[0],x.n)?'<span class="t30">30 aniversario</span>':'';
+const tagJ=x=>x.st[0]==='jumbo'?'<span class="tj">Jumbo</span>':'';// oversized cards
 function showNSugg(){const L=findCards($('fName').value);if(!L){hideNSugg();return}
   nHits=L.slice(0,60);nAct=-1;
-  $('nsugg').innerHTML=nHits.length?nHits.map((x,i)=>'<div role="option" id="no'+i+'" aria-selected="false" data-i="'+i+'">'+thumb(x)+'<span class="stx">'+nm(x.es)+(x.en&&fold(x.en).replace(/[^a-z0-9]/g,'')!==fold(x.es).replace(/[^a-z0-9]/g,'')?' <span class="meta">('+esc(x.en)+')</span>':'')+'<small>'+esc(x.st[1]+' · '+numOf(x)+' · '+x.st[3])+'</small>'+tag30(x)+'</span></div>').join('')+(nHits.length===60?'<div class="none">Hay más: añade el número o más palabras para afinar.</div>':''):'<div class="none">No encuentro esa carta en la lista. Prueba con su número o con el nombre en inglés.</div>';
+  $('nsugg').innerHTML=nHits.length?nHits.map((x,i)=>'<div role="option" id="no'+i+'" aria-selected="false" data-i="'+i+'">'+thumb(x)+'<span class="stx">'+nm(x.es)+(x.en&&fold(x.en).replace(/[^a-z0-9]/g,'')!==fold(x.es).replace(/[^a-z0-9]/g,'')?' <span class="meta">('+esc(x.en)+')</span>':'')+'<small>'+esc(x.st[1]+' · '+numOf(x)+' · '+x.st[3])+'</small>'+tag30(x)+tagJ(x)+'</span></div>').join('')+(nHits.length===60?'<div class="none">Hay más: añade el número o más palabras para afinar.</div>':''):'<div class="none">No encuentro esa carta en la lista. Prueba con su número o con el nombre en inglés.</div>';
   window.TCGapp?.pics($('nsugg'));$('nsugg').classList.add('on');$('fName').setAttribute('aria-expanded','true');$('fName').removeAttribute('aria-activedescendant')}
 function hideNSugg(){$('nsugg').classList.remove('on');$('fName').setAttribute('aria-expanded','false');$('fName').removeAttribute('aria-activedescendant')}
 function pickCard(i){const x=nHits[i];if(!x)return;$('fName').value=x.es;$('fSet').value=setLabel(x.st);$('fNum').value=numOf(x);$('fCm').value=x.cm||'';finVis(x.g);if(SLANG[x.st[0]]||x.st[6])$('fLang').value=SLANG[x.st[0]]||x.st[6];hideNSugg();$('fLang').focus()}
@@ -1046,7 +1047,7 @@ function condHtml(c,p,x){const link='<p class="vnote"><a class="vlink" href="'+e
 // Price and picture: TCGdex, live, for Pokémon; vendor/consulta/<set>.json (scripts/consulta.py, every week) for the rest.
 let look=null;
 const sheetCard=id=>look&&look.id===id?look:cards.get(id);
-const CT_IMG='https://www.cardtrader.com/uploads/blueprints/image/',packs=new Map(),noDex=s=>s[0]==='metal'||s[0]==='151c'||isPa({setId:s[0]});
+const CT_IMG='https://www.cardtrader.com/uploads/blueprints/image/',packs=new Map(),noDex=s=>s[0]==='metal'||s[0]==='151c'||s[0]==='jumbo'||isPa({setId:s[0]});
 // Pokémon sets whose pictures TCGdex does not have, taken from CardTrader (CT_PK_SETS in scripts/consulta.py)
 const CT_PICS=new Set(['mep','30th-c']);
 const packOf=id=>{let e=packs.get(id);if(!e){e=fetch('vendor/consulta/'+encodeURIComponent(id)+'.json?v='+Math.floor(Date.now()/864e5)).then(r=>{if(r.status===404)return{};if(!r.ok)throw new Error(r.status);return r.json()});e.catch(()=>packs.delete(id));packs.set(id,e)}return e};
@@ -1072,6 +1073,7 @@ async function lookPrice(st,num){const pr=typeof PRINTED==='object'&&PRINTED&&PR
   if(D&&D.variants&&D.variants.reverse&&D.variants.normal)p.rev=own?r[8]:n('avg7-holo')||n('trend-holo');
   p.ok=!!(p.trend>0||p.avg7>0||p.avg30>0||p.avg>0);if(!p.ok&&p.low>0){p.trend=p.low;p.lowOnly=p.ok=true}
   if(fx&&!fx[0]&&!(pr&&pr[1])){p.dup=true;if(r[9]>0)p.ct={low:r[9]}}
+  if(st[0]==='jumbo'&&!r[4]&&r[9]>0)p.ct={low:r[9]};// no Cardmarket product: the offer at CardTrader, shown apart
   p.pid=r[4]||pr&&pr[1]||!p.dup&&cm.idProduct||null;p.bp=r[5]||fx&&fx[1]||!fx&&(V.map(x=>x.thirdParty&&x.thirdParty.cardtrader).find(Boolean))||null;p.err=!p.ok&&bad>0;
   return{p,r,D}}
 // The same price as text, for the search results
@@ -1269,6 +1271,7 @@ function ebayQuery(c){const g=gameOf(c),num=String(c.number||'').split('~')[0].t
   const rows=(typeof CARDS==='object'&&CARDS&&CARDS[c.setId]||[]).filter(r=>r[1]===c.name&&r[2]),first=t=>z(String(t).split('~')[0].split('/')[0]).toLowerCase();
   const row=rows.find(r=>first(r[0])===first(num))||rows[0],en=clean(row?row[2]:c.name);
   const name=c.lang==='Español'?alt([clean(c.name),en]):en,nt=num.match(/^([^\/]+)\/([^\/]+)$/);
+  if(c.setId==='jumbo')return name+' pokemon jumbo';// oversized: sellers rarely write the number
   // With zero-padding alternatives the slash cannot go in; without them "N/T" is kept as printed
   const n=nt?nz(nt[1])+(nz(nt[1])===nt[1]?'/':' ')+nt[2].replace(/-/g,''):num?'pokemon '+nz(num):'pokemon';
   return name+' '+n+(c.setId==='metal'?' metal':'')}
@@ -1276,7 +1279,8 @@ const ebayBuy=c=>'https://www.ebay.es/sch/i.html?_nkw='+encodeURIComponent(ebayQ
 const ebayRow=c=>['eBay',ebayBuy(c),'','Búsqueda por nombre y número: comprueba la carta y el idioma'];
 // Selling: the listing title is copied to the clipboard (80 characters is eBay's limit), cut at whole words
 function ebayTitle(c){const name=String(c.name||'').replace(/\([^)]*\)|\[[^\]]*\]/g,' ').split(' // ')[0];
-  const make=set=>[name,String(c.number||'').split('~')[0],set,c.reverse?'Holo reverse':c.holo?'Holo':'',{pk:'Pokémon',rb:'Riftbound',db:'Dragon Ball Super'}[gameOf(c)],c.lang,c.cond].filter(Boolean).join(' ').replace(/\s+/g,' ').trim();
+  const jb=c.setId==='jumbo',num=String(c.number||'').split('~')[0];
+  const make=set=>[name,jb?'Jumbo':'',jb&&num==='Sin número'?'':num,jb?'':set,c.reverse?'Holo reverse':c.holo?'Holo':'',{pk:'Pokémon',rb:'Riftbound',db:'Dragon Ball Super'}[gameOf(c)],c.lang,c.cond].filter(Boolean).join(' ').replace(/\s+/g,' ').trim();
   let t=make(c.setName);if(t.length>80)t=make('');
   if(t.length>80){const cut80=t.slice(0,81),i=cut80.lastIndexOf(' ');t=cut80.slice(0,i>0?i:80).trim()}
   return t}
@@ -1530,6 +1534,13 @@ $('fCm').addEventListener('input',cmHint);
 // Provisional price and picture straight from TCGdex (free, no key, a couple of seconds). Pokémon only.
 async function quickPrice(c){
   if(!c.setId||c.game==='rb'||c.game==='db')return null;
+  // Oversized cards are not in TCGdex (it would give the normal card): price of their own product, from our weekly file
+  if(c.setId==='jumbo'){const L=cardIdx().filter(x=>x.st[0]==='jumbo'),nm=fold(c.name);
+    const x=L.find(x=>c.cmId&&+x.cm===+c.cmId)||L.find(x=>numOf(x)===c.number&&(fold(x.es)===nm||fold(x.en)===nm));
+    if(!x||!x.cm||c.cmId&&+x.cm!==+c.cmId)return null;
+    const r=((await packOf('jumbo')).c||{})[x.n]||[],v=n=>n>0?n:null,p={trend:v(r[1]),avg7:v(r[0]),avg30:v(r[2]),low:v(r[3])};
+    if(!(p.trend||p.avg7||p.avg30)){if(!p.low)return null;p.trend=p.low;p.lowOnly=true}
+    return{...p,avg1:null,avg:null,pid:+x.cm,img:null,tid:null,cmName:x.en||x.es,at:new Date().toISOString(),src:'consulta'}}
   const T='https://api.tcgdex.net/v2/en/',get=async u=>{const r=await fetch(T+u);if(!r.ok)throw new Error(r.status);return r.json()};
   const set=await get('sets/'+encodeURIComponent(c.setId)),L=set.cards||[];
   const n=x=>String(x||'').split('/')[0].trim().toLowerCase().replace(/^0+(?=[0-9])/,'');

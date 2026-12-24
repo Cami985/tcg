@@ -8,7 +8,8 @@ cardtrader.com (medium size: .../show_<file>). foil = the prices come from the f
 reverse = price of the reverse holo (Pokémon). other = cheapest offer at CardTrader, only for cards without a sure product.
 
 Sets: Riftbound (rb.js, guide 22), Dragon Ball (db.js, guide 13), Asian Pokémon (pka.js, guide 6) and the Pokémon cards
-with a known Cardmarket product (PRINTED in cards.js) or a corrected one (vendor/cm-fix.json, see correcciones.py), guide 6. Needs CARDTRADER_TOKEN for pictures.
+with a known Cardmarket product (PRINTED in cards.js) or a corrected one (vendor/cm-fix.json, see correcciones.py), guide 6,
+plus every oversized card (set "jumbo"; its PRINTED rows carry the CardTrader blueprint and expansion). Needs CARDTRADER_TOKEN for pictures.
 If a source fails or answers with much less than before, the files are left as they were and the script ends in error.
 """
 import json, os, re, sys, threading, time, urllib.request, urllib.error
@@ -109,9 +110,13 @@ def asian():
 def pokemon():
     cards, printed = const("cards.js", "CARDS"), const("cards.js", "PRINTED")
     fix = json.loads((ROOT / "vendor" / "cm-fix.json").read_text(encoding="utf8"))["c"]
-    out = {}
+    out, jumbo = {}, ()
     for s, rows in cards.items():
         p, f = printed.get(s, {}), fix.get(s, {})
+        if s == "jumbo":  # [number, Cardmarket product or 0, blueprint, expansion]: all of them
+            out[s] = [(r[0], p[r[0]][1], p[r[0]][2]) for r in rows if r[0] in p]
+            jumbo = tuple(sorted({p[r[0]][3] for r in rows if r[0] in p}))
+            continue
         known = [(r[0], p[r[0]][1], 0) if len(p.get(r[0]) or []) > 1 and p[r[0]][1] else (r[0], *f[str(r[0])])
                  for r in rows if len(p.get(r[0]) or []) > 1 and p[r[0]][1] or str(r[0]) in f]
         if s in CT_PK_NUM:
@@ -119,7 +124,10 @@ def pokemon():
             known += [(r[0], 0, 0) for r in rows if r[0] not in have]
         if known:
             out[s] = known
-    return out, {s: e for s, e in CT_PK_SETS.items() if s in out}
+    exps = {s: e for s, e in CT_PK_SETS.items() if s in out}
+    if jumbo:
+        exps["jumbo"] = jumbo  # several expansions in one set
+    return out, exps
 
 
 # name, loader, price guide, foil columns
@@ -238,8 +246,11 @@ def game(name, loader, guide, created, with_foil):
                     for cid, cm, _ in rows] for s, rows in sets.items()}
     elif name.startswith("Pokémon ("):
         # Blueprint and picture by Cardmarket id, or by printed number
-        got = pics.export(exps.values())
+        got = pics.export(dict.fromkeys(x for e in exps.values() for x in (e if isinstance(e, tuple) else [e])))
         for s, e in exps.items():
+            if isinstance(e, tuple):  # jumbo: the blueprints are already known
+                ok = ok and all(got[x] is not None for x in e)
+                continue
             by_cm = {cm: b["id"] for b in got[e] or [] for cm in b.get("card_market_ids") or []}
             nums = by_number(got[e], CT_PK_NUM[s]) if s in CT_PK_NUM else {}
             keep = got[e] is None

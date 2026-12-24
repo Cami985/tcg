@@ -1,6 +1,7 @@
 """Keeps the page's card catalogue up to date: sets.js and cards.js (Pokémon, from TCGdex), rb.js (Riftbound, from dotgg)
-db.js (Dragon Ball Super Card Game, Masters and Fusion World, from CardTrader; needs CARDTRADER_TOKEN) and pka.js
-(Japanese and other Asian Pokémon sets, from CardTrader).
+db.js (Dragon Ball Super Card Game, Masters and Fusion World, from CardTrader; needs CARDTRADER_TOKEN), pka.js
+(Japanese and other Asian Pokémon sets, from CardTrader) and the set "jumbo" of sets.js and cards.js (oversized
+Pokémon cards, from CardTrader).
 
 Only ADDS: new sets and new cards of existing sets. Nothing already in the files is changed or removed, so the
 hand-made fixes (Spanish names, special numbering in PRINTED, Riftbound collections) are kept.
@@ -10,7 +11,9 @@ A new set is only added once TCGdex lists its cards: an empty set would be usele
 
 Usage: python scripts/catalogo.py     (prints what it added; writes the files only if something changed)
 """
-import json, os, re, sys, time, urllib.request, urllib.error
+import json, os, re, sys, time, unicodedata, urllib.request, urllib.error
+from collections import Counter
+from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -382,11 +385,187 @@ def asia(added):
     return True
 
 
+# Oversized ("jumbo") Pokémon cards: a set of our own with the cards of CardTrader's category "Pokémon Oversized".
+# CARDS.jumbo: [id, name, English name if different]; PRINTED.jumbo: {id: [printed number, Cardmarket product or 0,
+# CardTrader blueprint, CardTrader expansion]}. Each one has its own Cardmarket product, not the normal card's.
+JUMBO_CATEGORY = 78
+JUMBO_SINGLES = "https://downloads.s3.cardmarket.com/productCatalog/productList/products_singles_6.json"
+# Products CardTrader does not link, {blueprint: product}: TCGdex marks them with size "jumbo"
+JUMBO_CM = {231180: 583684, 323831: 866036, 414872: 885517}
+# Printed numbers that CardTrader has wrong, {blueprint: number} (checked in TCGdex or in the picture)
+JUMBO_NUM = {268605: "067", 323065: "05", 258420: "25"}
+# Promo sets, newest first: (setId, prefix of their numbers, Cardmarket expansion)
+JUMBO_PROMOS = [("mep", "MEP", 6232), ("svp", "SVP", 5241), ("swshp", "SWSH", 2916), ("smp", "SM", 1757),
+                ("xyp", "XY", 1612), ("bwp", "BW", 1611), ("dpp", "DP", 1609)]
+JUMBO_NEWEST, JUMBO_TURNS = 40, 12  # expansions checked every week: the newest ones and a twelfth of the others
+
+
+def jumbo_number(b):
+    """Printed number of a jumbo blueprint, or "" (years and the 3 of «3D» are not numbers)."""
+    if b["id"] in JUMBO_NUM:
+        return JUMBO_NUM[b["id"]]
+    cn = str((b.get("fixed_properties") or {}).get("collector_number") or "").split("/")[0]
+    for text in (str(b.get("version") or ""), cn):
+        m = re.search(r"(?<!\d)\d{1,3}[a-z]?(?![\dA-Za-z])", re.sub(r"\b(?:(?:19|20)\d\d|3D)\b", " ", text))
+        if m:
+            return m[0]
+    return ""
+
+
+def jumbo_extra(version):
+    """What tells a print apart in CardTrader's version («BEAMS», «Winner»...), without numbers and set codes."""
+    out = []
+    for part in str(version or "").split("|"):
+        t = re.sub(r"\b3D Lenticular\b", "3D", part)
+        t = re.sub(r"\b(?:Jumbo|Oversized)\b", " ", t, flags=re.I)
+        t = re.sub(r"\b(?:XY-P|SM-P|S-P|SVP|MEP|TWM|SM|XY)(?=\s?\d|\b)", " ", t)
+        t = re.sub(r"(?<![\w.])(?!(?:19|20)\d\d\b)\d+[a-z]?(?!\w)|/", " ", t)
+        t = " ".join(t.split())
+        if t and t not in out:
+            out.append(t)
+    return ", ".join(out)
+
+
+def jumbo_key(name):
+    """A name to compare: «MGarchomp EX» is «M Garchomp EX», without level, «δ», «[C]», accents, spaces or signs."""
+    t = re.sub(r"\bLv\.? ?\d+|\[C\]|δ", " ", str(name), flags=re.I)
+    return re.sub(r"[^a-z0-9]", "", unicodedata.normalize("NFD", t).lower())
+
+
+def jumbo_same(name, number):
+    """(name, number) as the page compares them: two cards must never share it."""
+    return (" ".join(unicodedata.normalize("NFD", name.lower().replace("’", "").replace("'", "")).split()),
+            re.sub(r"^([a-z]*)0+(?=\d)", r"\1", number.split("/")[0].lower()))
+
+
+def jumbo_promo(cards, name, number, expansion):
+    """(setId, prefix, row of CARDS or None) of the promo set a jumbo card belongs to, or None. The Cardmarket
+    expansion of its product decides; without one, the only promo set with a card of that number and name."""
+    n = re.match(r"\d+", number)
+    if expansion and expansion not in {p[2] for p in JUMBO_PROMOS}:
+        return None
+    found = []
+    for sid, prefix, exp in JUMBO_PROMOS:
+        if expansion and exp != expansion:
+            continue
+        rows = [r for r in cards.get(sid, []) if n and jumbo_key(r[-1]) == jumbo_key(name)
+                and int((re.search(r"\d+", r[0]) or [-1])[0]) == int(n[0])]
+        if rows or expansion:
+            exact = [r for r in rows if r[0].lower().endswith(number.lower())]
+            found.append((sid, prefix, (exact or rows or [None])[0]))
+    return found[0] if len(found) == 1 else None
+
+
+def jumbo_cards(bps, cards, products, exp_names, taken):
+    """New rows [(CARDS row, PRINTED value)] of the jumbo blueprints bps = [(expansion, blueprint)].
+    products: {Cardmarket product: its expansion}; taken: [(CARDS row, PRINTED value)] already saved."""
+    spanish = {}
+    for sid, rows in cards.items():
+        if sid not in ("jumbo", "metal"):
+            for r in rows:
+                spanish.setdefault(r[-1].lower(), set()).add(r[1])
+    new = []
+    for e, b in bps:
+        cm = (b.get("card_market_ids") or [0])[0] or JUMBO_CM.get(b["id"], 0)
+        number = jumbo_number(b)
+        name = re.sub(r"^M(?=[A-Z][a-z])", "M ", " ".join(str(b["name"]).split()))  # CardTrader: «MBlaziken EX»
+        promo = jumbo_promo(cards, name, number, products.get(cm)) if number else None
+        if promo:
+            sid, prefix, row = promo
+            lid = row[0] if row else number
+            lid = prefix + lid if lid[:1].isdigit() else lid
+            shown, es, en = lid, row[1] if row else name, row[-1] if row else name
+            group = (JUMBO_PROMOS.index(next(p for p in JUMBO_PROMOS if p[0] == sid)), "")
+        else:
+            lid, shown = number or "b%d" % b["id"], number or "Sin número"
+            names = spanish.get(name.lower()) or ()
+            es, en = next(iter(names)) if len(names) == 1 else name, name
+            group = (len(JUMBO_PROMOS), jumbo_key(en))
+        extra = jumbo_extra(b.get("version"))
+        new.append({"es": es, "en": en, "extra": [extra] if extra else [], "lid": lid, "shown": shown[:20],
+                    "value": [cm, b["id"], e], "order": (group, jumbo_number(b).zfill(4), b["id"])})
+    new.sort(key=lambda c: c["order"])
+
+    def title(c, key, more=()):
+        extra = [re.sub(r"\bwinner\b", "ganador", x, flags=re.I) if key == "es" else x for x in c["extra"]] + list(more)
+        tail = "".join(" (%s)" % x for x in extra)
+        return c[key][:max(0, 80 - len(tail))] + tail
+
+    keys = lambda es, en, shown: {jumbo_same(es, shown), jumbo_same(en, shown)}
+    used = set().union(*(keys(r[1], r[-1], p[0]) for r, p in taken)) if taken else set()
+    count = Counter(k for c in new for k in keys(title(c, "es"), title(c, "en"), c["shown"]))
+    for c in [c for c in new if any(count[k] > 1 or k in used for k in keys(title(c, "es"), title(c, "en"), c["shown"]))]:
+        c["extra"].append(exp_names.get(c["value"][2], str(c["value"][2])))
+    ids = {r[0] for r, _ in taken}
+    out = []
+    for c in new:
+        es, en, n = title(c, "es"), title(c, "en"), 1
+        while keys(es, en, c["shown"]) & used:
+            n += 1
+            es, en = title(c, "es", ["versión %d" % n]), title(c, "en", ["versión %d" % n])
+        used |= keys(es, en, c["shown"])
+        lid, k = c["lid"], 0
+        while lid in ids:
+            k += 1
+            lid = "%s~%d" % (c["lid"], k)
+        ids.add(lid)
+        out.append(([lid, es] + ([en] if en != es else []), [c["shown"], *c["value"]]))
+    return out
+
+
+def jumbo_blueprints(expansion):
+    try:
+        return [b for b in ct_get("blueprints/export?expansion_id=%s" % expansion) or []
+                if b.get("category_id") == JUMBO_CATEGORY and "metal" not in str(b.get("version") or "").lower()]
+    except urllib.error.HTTPError as e:
+        if e.code == 404:  # an expansion of the list that has been removed
+            return []
+        raise
+
+
+def jumbo(added):
+    sp, cp = ROOT / "sets.js", ROOT / "cards.js"
+    stext, ctext = sp.read_text(encoding="utf8"), cp.read_text(encoding="utf8")
+    SETS, sspan = load(stext, "SETS", "[", "]")
+    CARDS, cspan = load(ctext, "CARDS", "{", "}")
+    PRINTED, pspan = load(ctext, "PRINTED", "{", "}")
+    rows, printed = CARDS.get("jumbo", []), PRINTED.get("jumbo", {})
+    exps = {e["id"]: e["name"] for e in ct_get("expansions") or [] if e.get("game_id") == 5}
+    ask = sorted(exps)
+    if rows:  # the expansions that have them, the newest ones and, each week, a twelfth of the rest
+        turn = date.today().isocalendar()[1] % JUMBO_TURNS
+        near = {v[3] for v in printed.values()} | set(ask[-JUMBO_NEWEST:])
+        ask = [e for i, e in enumerate(ask) if e in near or i % JUMBO_TURNS == turn]
+    have = {v[2] for v in printed.values()}
+    bps = [(e, b) for e in ask for b in jumbo_blueprints(e) if b["id"] not in have]
+    if not bps:
+        return False
+    products = {p["idProduct"]: p["idExpansion"] for p in (get(JUMBO_SINGLES) or {}).get("products") or []}
+    if not products:
+        raise RuntimeError("Cardmarket no ha dado la lista de productos")
+    new = jumbo_cards(bps, CARDS, products, exps, [(r, printed[r[0]]) for r in rows])
+    CARDS["jumbo"] = rows + [r for r, _ in new]
+    PRINTED["jumbo"] = {**printed, **{r[0]: p for r, p in new}}
+    entry = next((s for s in SETS if s[0] == "jumbo"), None)
+    if not entry:
+        entry = ["jumbo", "Cartas jumbo (tamaño grande)", "Jumbo cards", "Jumbo", 0]
+        SETS.append(entry)
+        added.append("Pokémon · set nuevo: %s (jumbo)" % entry[1])
+    entry[4] = len(CARDS["jumbo"])
+    added.append(f"Cartas jumbo: {len(new)} carta(s) nueva(s)")
+    sp.write_text(stext[:sspan[0]] + J(SETS) + stext[sspan[1]:], encoding="utf8")
+    # Replace from the end so earlier offsets stay valid.
+    for (a, b), val in sorted([(cspan, CARDS), (pspan, PRINTED)], key=lambda t: -t[0][0]):
+        ctext = ctext[:a] + J(val) + ctext[b:]
+    cp.write_text(ctext, encoding="utf8")
+    return True
+
+
 if __name__ == "__main__":
     added = []
     changed = False
     failed = []
-    for part in (pokemon, riftbound, dragonball, asia):
+    for part in (pokemon, riftbound, dragonball, asia, jumbo):
         try:
             changed = part(added) or changed
         except Exception as e:  # one source down must not block the other

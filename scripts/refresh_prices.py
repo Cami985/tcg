@@ -610,16 +610,36 @@ def ct_image(token, exp, bp, base):
 
 # Pokémon sets that TCGdex does not have: the price and the picture come from CardTrader (and Cardmarket through the
 # card's cmId). "151c" (Collect 151, Simplified Chinese) is in cards.js; the Japanese and other Asian sets are in pka.js
-# with setId "ct" + CardTrader expansion.
+# with setId "ct" + CardTrader expansion. The oversized cards (set "jumbo") work the same way, each with its own expansion.
 CT_PK_SETS = {"151c": 4010}
+
+def jumbo_row(c):
+    """PRINTED row of an oversized card (set "jumbo" of cards.js): [printed number, Cardmarket product or 0,
+    CardTrader blueprint, CardTrader expansion], found by cmId, else by printed number and name; or None."""
+    if "jumbo" not in _cache:
+        text = (Path(__file__).resolve().parent.parent / "cards.js").read_text(encoding="utf8")
+        cards, printed = (json.JSONDecoder().raw_decode(text, text.index("const %s=" % n) + len("const %s=" % n))[0]
+                          for n in ("CARDS", "PRINTED"))
+        _cache["jumbo"] = [(printed["jumbo"][r[0]], {str(x).lower() for x in r[1:]})
+                           for r in cards.get("jumbo", []) if r[0] in printed.get("jumbo", {})]
+    rows, pid = _cache["jumbo"], str(c.get("cmId") or "")
+    num, name = str(c.get("number") or "").strip().lower(), str(c.get("name") or "").strip().lower()
+    return next((p for p, _ in rows if p[1] and str(p[1]) == pid), None) \
+        or next((p for p, names in rows if p[0].lower() == num and name in names), None)
 
 def ct_pk_exp(c):
     sid = str(c.get("setId") or "")
+    if sid == "jumbo":
+        row = jumbo_row(c)
+        return row[3] if row else None
     return CT_PK_SETS.get(sid) or (int(sid[2:]) if re.match(r"^ct\d+$", sid) else None)
 
 def ct_pk_blueprint(token, c, pid):
     """CardTrader blueprint of a card of a CardTrader-only set: by Cardmarket id, else by printed number and name.
     Master Ball / Poké Ball pattern prints of the same number go last (they are sold apart)."""
+    if c.get("setId") == "jumbo":  # oversized cards are not singles (category 73): their row has the blueprint
+        row = jumbo_row(c)
+        return row[2] if row else None
     bps = [b for b in ct_get(token, "/blueprints/export?expansion_id=%s" % ct_pk_exp(c)) or [] if b.get("category_id") == 73]
     hit = next((b for b in bps if pid and pid in (b.get("card_market_ids") or [])), None)
     if hit:
@@ -732,10 +752,18 @@ def main(src, dst, existing=None, imgdir=None):
             else:
                 fail += 1
             continue
-        pid, bp, why = cardmarket_id(c)
+        jumbo = c.get("setId") == "jumbo"
+        if jumbo:
+            # Not in TCGdex, which would give the price and the picture of the normal card: its own product only.
+            row = jumbo_row(c)
+            pid = int(c["cmId"]) if c.get("cmId") else (row and row[1]) or None
+            bp, why = None, None if pid else "sin producto en Cardmarket"
+            LAST_TID[0], LAST_CARD[0] = None, {}
+        else:
+            pid, bp, why = cardmarket_id(c)
         if not pid and c.get("lang") == "Chino":
             why = "Cardmarket no vende cartas en chino"
-        ctset = bool(ct_pk_exp(c))
+        ctset = jumbo or bool(ct_pk_exp(c))
         if ctset:
             why = None if pid else "sin producto en Cardmarket"
             bp = bp or (ct_pk_blueprint(token, c, pid) if token else None)

@@ -52,6 +52,7 @@ Empieza cuando la persona dueña diga que la va a lanzar, no antes.
 
 ### 24 de diciembre de 2026
 - Lista de deseos: las cartas que buscas, el precio que quieres pagar y el seguimiento de su precio (#73).
+- Cartas jumbo (tamaño grande): 369 en un set propio, en «Añadir carta», la lupa y el Catálogo, con su foto y el precio de su producto en Cardmarket (340 lo tienen).
 - «Añadir carta»: foto pequeña en cada resultado, etiqueta «30 aniversario» y búsqueda por «30 aniversario». Las promos MEP y la Colección Clásica del 30.º ya tienen foto en el catálogo.
 - Las cartas brillantes brillan en la Colección, el Inicio, el Catálogo y la ficha.
 - La web sale de Cloudflare en vez de GitHub, y la de juegos se abre en https://juegos.tcgtracker.es (#64). La auditoría, adaptada, comprueba también que esté publicada la última versión.
