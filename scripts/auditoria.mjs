@@ -9,11 +9,11 @@ const { chromium } = createRequire(import.meta.url)("playwright");
 
 const BASE = (process.argv[2] || "https://tcgtracker.es/").replace(/\/?$/, "/").toLowerCase();
 // The owner's other site, «juegos» (repo Cami985/juegos): same Supabase project and accounts, its own table `games`.
-const JUEGOS = { web: "https://cami985.github.io/juegos/", repo: "Cami985/juegos" };
+const JUEGOS = { web: "https://juegos.tcgtracker.es/", repo: "Cami985/juegos" };
 const errores = [], avisos = [], ok = [];
 const inseguras = new Set();   // http:// requests made by the pages (should be none: everything over HTTPS)
 // Fixes with a known solution, offered as buttons in Telegram (the bot runs them: see telegram-bot).
-// id is what the button sends back; only these forms are accepted: precios, catalogo, publicar:<run id>.
+// id is what the button sends back; only these forms are accepted: precios, catalogo, copia.
 const acciones = [];
 const accion = (id, texto) => { if (!acciones.some(a => a.id === id)) acciones.push({ id, texto }); };
 
@@ -159,7 +159,7 @@ async function revisar(ruta, { movil = false, esperaUrl, nombre: titulo, vistas 
     // 404 responses are expected for the 404 page and for the /<user> redirect.
     const reales = fallidas.filter(u => !(u.toLowerCase().startsWith(BASE + ruta) && /HTTP 404/.test(u) && ruta));
     const unicos = a => [...new Set(a)];
-    // GitHub Pages answers /<user> with its 404 page, which then redirects: that 404 is expected.
+    // The host answers /<user> with its 404 page, which then redirects: that 404 is expected.
     if (esperaUrl) fallos = fallos.filter(f => !/status of 404/.test(f));
     if (fallos.length) errores.push(`${nombre}: errores de JavaScript:\n${unicos(fallos).slice(0, 5).map(x => `  - ${x}`).join("\n")}`);
     if (reales.length) errores.push(`${nombre}: peticiones fallidas:\n${unicos(reales).slice(0, 8).map(x => `  - ${x}`).join("\n")}`);
@@ -186,6 +186,27 @@ await revisar(JUEGOS.web, { nombre: "Web de juegos" });
 await revisar(JUEGOS.web, { nombre: "Web de juegos (móvil)", movil: true });
 await browser.close();
 
+// 3b. Cloudflare publishes main on its own: the live files must be the ones in the repository, and nothing internal may be online.
+try {
+  const viejos = async () => {
+    const malos = [];
+    for (const f of ["index.html", "app.js", "app.css", "cards.js", "noticias.json"]) {
+      const r = await fetch(`${BASE}${f}?a=${Date.now()}`);
+      if (!r.ok || !Buffer.from(await r.arrayBuffer()).equals(fs.readFileSync(f))) malos.push(f);
+    }
+    return malos;
+  };
+  let malos = await viejos();
+  // A change published a moment ago takes a minute or two to be online.
+  if (malos.length) { await new Promise(r => setTimeout(r, 120000)); malos = await viejos(); }
+  if (malos.length) avisos.push(`La web publicada no es la última versión (${malos.join(", ")}). Si no se ha cambiado nada en los últimos minutos, mira Cloudflare → Workers & Pages → cartuka → Builds.`);
+  else ok.push("Cloudflare tiene publicada la última versión de la web.");
+  const internos = [];
+  for (const f of ["AGENTS.md", "CNAME", "supabase/schema.sql", "scripts/sync.py", "wrangler.jsonc"])
+    if ((await fetch(`${BASE}${f}`)).status !== 404) internos.push(f);
+  if (internos.length) errores.push(`🔒 Se pueden abrir desde la web archivos internos (${internos.join(", ")}). Revisa \`.assetsignore\`.`);
+} catch (e) { avisos.push(`No se pudo comprobar la publicación de Cloudflare: ${e.message}`); }
+
 // 4. GitHub Actions of the last 7 days (only inside GitHub Actions, where gh has a token).
 if (process.env.GITHUB_REPOSITORY) {
   try {
@@ -206,10 +227,9 @@ if (process.env.GITHUB_REPOSITORY) {
     const arreglo = {
       "Precios": r => accion("precios", "🔄 Reintentar precios"),
       "Catálogo": r => accion("catalogo", "📚 Actualizar catálogo"),
-      "pages build and deployment": r => accion(`publicar:${r.id}`, "🔄 Volver a publicar la web"),
       "Copia de seguridad": r => accion("copia", "💾 Hacer una copia ahora"),
     };
-    for (const nombre of ["Precios", "pages build and deployment", "Catálogo", "Copia de seguridad", "Noticias"]) {
+    for (const nombre of ["Precios", "Catálogo", "Copia de seguridad", "Noticias"]) {
       const suyas = runs.filter(r => r.name === nombre && r.status === "completed" && r.conclusion !== "cancelled");
       const malas = suyas.filter(r => r.conclusion === "failure");
       if (!suyas.length) {
@@ -223,22 +243,6 @@ if (process.env.GITHUB_REPOSITORY) {
       } else ok.push(`«${nombre}»: ${suyas.length} ejecuciones esta semana, todas correctas.`);
     }
   } catch (e) { avisos.push(`No se pudo revisar GitHub Actions: ${e.message.split("\n")[0]}`); }
-  // «juegos» has its own daily price task (eBay). Same rule; no Telegram button (the bot only acts on tcg).
-  try {
-    const desde = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10);
-    const suyas = JSON.parse(execFileSync("gh", ["api",
-      `repos/${JUEGOS.repo}/actions/runs?per_page=100&created=>=${desde}`,
-      "--jq", "[.workflow_runs[] | select(.head_branch == \"main\" and .status == \"completed\" and .conclusion != \"cancelled\") | {name, conclusion, html_url}]"],
-      { encoding: "utf8", maxBuffer: 16 * 1024 * 1024 }));
-    for (const nombre of [...new Set(suyas.map(r => r.name))]) {
-      const de = suyas.filter(r => r.name === nombre), malas = de.filter(r => r.conclusion === "failure");
-      const n = `«${nombre}» de la web de juegos`;
-      if (de[0].conclusion === "failure") errores.push(`${n} falló en su última ejecución (${malas.length} de ${de.length} fallos esta semana): ${de[0].html_url}`);
-      else if (malas.length) avisos.push(`${n} falló ${malas.length} de ${de.length} veces esta semana, pero la última ejecución fue bien.`);
-      else ok.push(`${n}: ${de.length} ejecuciones esta semana, todas correctas.`);
-    }
-    if (!suyas.length) avisos.push("La web de juegos no ha ejecutado ninguna tarea automática en los últimos 7 días.");
-  } catch (e) { avisos.push(`No se pudieron revisar las tareas de la web de juegos: ${e.message.split("\n")[0]}`); }
 }
 
 // 5. Security, as an anonymous visitor (only with the public key of config.js, like any visitor).
@@ -351,7 +355,7 @@ if (process.env.GITHUB_ACTIONS) {
     const destino = plano?.headers.get("location") || "";
     if (!plano) avisos.push(seg(`No se pudo comprobar la dirección http://${host}/`));
     else if (!(plano.status >= 300 && plano.status < 400 && destino.startsWith("https://")))
-      errores.push(seg(`http://${host}/ no redirige a https:// (responde ${plano.status}${destino ? ` hacia ${destino}` : ""}). Marca «Enforce HTTPS» en GitHub → Settings → Pages.`));
+      errores.push(seg(`http://${host}/ no redirige a https:// (responde ${plano.status}${destino ? ` hacia ${destino}` : ""}). Activa «Always Use HTTPS» en Cloudflare → tcgtracker.es → SSL/TLS → Edge Certificates.`));
     if (inseguras.size) errores.push(seg(`La web carga cosas sin cifrar (http://): ${[...inseguras].slice(0, 3).join(", ")}`));
 
     // No secret keys anywhere in the repository (code, scripts, SQL, history of the checkout).
@@ -389,19 +393,21 @@ if (process.env.GITHUB_ACTIONS) {
     if (/sb_secret_|service_role/.test(htmlJ)) errores.push(seg("La web de juegos publicada contiene una clave secreta de Supabase. Regenérala en Supabase y quítala del código."));
     const planoJ = await fetch(JUEGOS.web.replace("https://", "http://"), { redirect: "manual" }).catch(() => null);
     if (planoJ && !(planoJ.status >= 300 && planoJ.status < 400 && (planoJ.headers.get("location") || "").startsWith("https://")))
-      errores.push(seg(`La web de juegos no redirige de http:// a https://. Marca «Enforce HTTPS» en GitHub → juegos → Settings → Pages.`));
-    // Its repository (public): no secret keys in any file.
-    try {
-      const dir = fs.mkdtempSync("/tmp/juegos-");
-      execFileSync("git", ["clone", "-q", "--depth", "1", `https://github.com/${JUEGOS.repo}.git`, dir], { stdio: "pipe" });
+      errores.push(seg(`La web de juegos no redirige de http:// a https://. Activa «Always Use HTTPS» en Cloudflare → tcgtracker.es → SSL/TLS → Edge Certificates.`));
+    // Its repository: no secret keys in any file. Once it is private it cannot be read from here, and that is fine.
+    const dir = fs.mkdtempSync("/tmp/juegos-");
+    let repoJ = true;
+    try { execFileSync("git", ["clone", "-q", "--depth", "1", `https://github.com/${JUEGOS.repo}.git`, dir], { stdio: "pipe", env: { ...process.env, GIT_TERMINAL_PROMPT: "0" } }); }
+    catch { repoJ = false; }
+    if (repoJ) {
       try {
         const hallado = execFileSync("git", ["-C", dir, "grep", "-nIE",
           String.raw`github_pat_[A-Za-z0-9_]{20,}|ghp_[A-Za-z0-9]{30,}|sb_secret_[A-Za-z0-9_-]{10,}|[0-9]{8,10}:AA[A-Za-z0-9_-]{30,}|"role"\s*:\s*"service_role"`,
           "--", ".", ":!vendor"], { encoding: "utf8" });
         errores.push(seg(`Hay una clave secreta en el repositorio de juegos (cámbiala ya y quítala del código): ${hallado.split("\n")[0].split(":").slice(0, 2).join(":")}`));
       } catch (e) { if (e.status !== 1) throw e; }
-    } catch (e) { avisos.push(seg(`No se pudo revisar el repositorio de juegos: ${e.message.split("\n")[0]}`)); }
-    if (errores.length === antesJuegos) ok.push(seg("Web de juegos: sin sesión no se puede leer, añadir, cambiar ni borrar ningún juego, usa la clave pública, va por HTTPS y no hay claves secretas ni en la web ni en su repositorio."));
+    }
+    if (errores.length === antesJuegos) ok.push(seg(`Web de juegos: sin sesión no se puede leer, añadir, cambiar ni borrar ningún juego, usa la clave pública, va por HTTPS y no hay claves secretas en la web${repoJ ? " ni en su repositorio" : ""}.`));
 
     if (errores.length === antes) ok.push(seg("Seguridad: no se pueden leer emails ni listar perfiles, las colecciones solo se ven por su nombre exacto, sin sesión no se puede escribir nada, todo va por HTTPS y no hay claves secretas en la web ni en el repositorio."));
 

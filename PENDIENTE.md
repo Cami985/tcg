@@ -22,12 +22,12 @@ Idea aprobada, para hacer más adelante.
 
 ## Código privado con Cloudflare (gratis)
 
-Pedido por la persona dueña para que no le copien la web. Plan revisado el 23-12-2026; todavía no se ha movido nada.
+Pedido por la persona dueña para que no le copien la web. **Pasos 1 a 5 hechos el 24-12-2026:** las dos webs salen de Cloudflare. Falta el 6.
 
 - **Objetivo:** que los repositorios `tcg` y `juegos` sean privados sin pagar. Al hacerlos privados con el plan gratuito, GitHub
   apaga GitHub Pages; por eso las webs se mueven antes. Los datos están en Supabase y no se tocan.
 - **Límite honesto:** lo que ve el navegador siempre se puede descargar. Lo que deja de verse es el historial, los scripts, el SQL y
-  la documentación (hoy también se abren en `tcgtracker.es/AGENTS.md`, porque GitHub Pages publica la carpeta entera).
+  la documentación.
 - **Workers en vez de Pages:** la documentación de Cloudflare recomienda «Workers Static Assets» para webs estáticas nuevas. Misma cuenta y
   también gratis (archivos sin límite de visitas; 3.000 minutos de publicación al mes).
 - **Configuración:** `wrangler.jsonc` y `.assetsignore` en los dos repositorios. `.assetsignore` es una lista de lo permitido.
@@ -56,8 +56,9 @@ Desde el 24-12-2026 «Precios» busca cartas nuevas cada 3 horas en vez de cada 
 **Espacio de Actions** (500 MB gratis): cada copia de seguridad ocupa ya ~10 MB (~300 MB en 30 días, y crece). Antes de llegar, bajar `retention-days`.
 
 **Qué hay que adaptar antes de hacerlos privados:**
-- `scripts/auditoria.mjs`: quitar «pages build and deployment» y el botón `publicar:<id>` (también en el bot); cambiar los avisos que mandan a
-  Settings → Pages; añadir una comprobación de que `/AGENTS.md` no se publica. Las partes que leen el repositorio `juegos` (ejecuciones y claves
-  secretas) dejarán de poder: el token automático solo ve su propio repositorio. Pasarlas a una tarea dentro de `juegos`.
+- Hecho: `scripts/auditoria.mjs` ya no depende de GitHub Pages ni de leer el repositorio `juegos`.
+- Bot: con `tcg` en privado, `/estado` lee el informe de un issue y `GITHUB_TOKEN` necesitará también «Issues: read» (lo cambia la persona dueña en GitHub).
+  El botón `publicar:<id>` ya no se usa y se puede quitar.
 - Bot: el token `GITHUB_TOKEN` solo ve `tcg`, así que `/almacenamiento` y los minutos de `/estado` dirán «no se pudo consultar» para `juegos`, hasta que se le dé permiso «Actions: read» y «Metadata: read» también sobre ese repositorio (en GitHub, sin cambiar el token). El enlace «raw» para publicar funciones pide sesión.
-- Quitar el archivo `CNAME` y actualizar `AGENTS.md`, `ARQUITECTURA.md` y `SEGURIDAD.md`.
+- Quitar los archivos `CNAME` y `.nojekyll`.
+- Pendiente en Supabase (Authentication → URL Configuration): añadir `https://juegos.tcgtracker.es/**`. Solo afecta a registrarse desde la web de juegos.

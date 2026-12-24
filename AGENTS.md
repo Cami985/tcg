@@ -47,14 +47,15 @@ La web se llama **Cartuka** (antes TCG Tracker); el dominio sigue siendo tcgtrac
 Web para guardar colecciones de cartas **Pokémon**, **Riftbound** y **Dragon Ball Super** (Masters y Fusion World) con su valor de mercado. Varios usuarios (la persona dueña y
 sus amigos); cada uno gestiona su colección, y una colección pública se ve en solo lectura con su nombre de usuario exacto.
 
-- **Web:** https://tcgtracker.es (dominio propio, archivo `CNAME`; DNS en Hostinger). Colecciones: `https://tcgtracker.es/<usuario>`,
+- **Web:** https://tcgtracker.es (dominio comprado en Hostinger; DNS en Cloudflare). Colecciones: `https://tcgtracker.es/<usuario>`,
   por ejemplo https://tcgtracker.es/carles. La dirección antigua `https://cami985.github.io/tcg/` redirige al dominio.
 - **Repositorio:** https://github.com/Cami985/tcg (público). Hay otra web de la misma persona, **juegos**
   (https://github.com/Cami985/juegos), que comparte el proyecto de Supabase y las cuentas de usuario (ver más abajo).
 
 ## Arquitectura
 
-Web **estática, sin paso de compilación**, publicada con **GitHub Pages** desde `main` (carpeta raíz, `.nojekyll`).
+Web **estática, sin paso de compilación**, publicada con **Cloudflare** (Workers Static Assets, worker `cartuka`) desde `main`: cada cambio en `main` se publica solo en uno o dos minutos.
+DNS, HTTPS obligatorio y la redirección de `www` están en Cloudflare, en la zona `tcgtracker.es`. GitHub Pages sigue encendido unos días solo como repuesto (`CNAME`, `.nojekyll`).
 
 | Archivo | Qué es |
 |---|---|
@@ -67,7 +68,7 @@ Web **estática, sin paso de compilación**, publicada con **GitHub Pages** desd
 | `vendor/cm-fix.json` | **Producto de Cardmarket correcto** de las cartas Pokémon (~2.600, sobre todo antiguas) a las que TCGdex pone el de otra carta (p. ej. los tres Charizard de Expedition) o ninguno. Lo genera `scripts/correcciones.py` (sin IA) comparando con CardTrader (número impreso, nombre e id de TCGplayer) y con los ataques que salen en la lista oficial de Cardmarket. `[producto, blueprint]`; producto 0 = no se puede asegurar: entonces no se da precio de Cardmarket («Sin confirmar») y se enseña el de CardTrader con su nombre, sin sumarlo. Lo usan `cardmarket_id()` (`refresh_prices.py`), `consulta.py` y, en `index.html`, `fixOf()`, `lookPrice()` y `quickPrice()`. Un `cmId` puesto a mano en la carta manda siempre. Pruebas: `python3 scripts/test_correcciones.py`. |
 | `entrar.html` | Página de inicio de sesión, registro y recuperar contraseña (`#recuperar`; el enlace del email vuelve aquí con `type=recovery`). |
 | `privacidad-y-condiciones.html` | Aviso legal, condiciones, privacidad y cookies, enlazados en el pie de todas las pantallas y al crear una cuenta. **Describe lo que la web hace de verdad:** si cambias qué datos se guardan, qué servicios externos se usan o qué se guarda en el navegador, cambia el texto y su fecha. Su nombre tiene más de 20 caracteres a propósito: así no choca con ningún nombre de usuario. No es el trabajo de un abogado. |
-| `404.html` | GitHub Pages no tiene la página `/<usuario>`: este 404 redirige a `/?u=<usuario>` y la web vuelve a mostrar `/<usuario>`. Funciona en el dominio propio (`/`) y en github.io (`/tcg/`). Las demás direcciones que no existen muestran una página «Esta página no existe» (la auditoría busca ese texto). Sus rutas parten de `home`, porque se sirve desde cualquier carpeta. Lleva las etiquetas para compartir porque responde a `/<usuario>`. Un alias sin colección pública muestra un aviso en `index.html` (clase `nf`). |
+| `404.html` | No existe la página `/<usuario>`: este 404 redirige a `/?u=<usuario>` y la web vuelve a mostrar `/<usuario>`. Funciona en el dominio propio (`/`) y en github.io (`/tcg/`). Las demás direcciones que no existen muestran una página «Esta página no existe» (la auditoría busca ese texto). Sus rutas parten de `home`, porque se sirve desde cualquier carpeta. Lleva las etiquetas para compartir porque responde a `/<usuario>`. Un alias sin colección pública muestra un aviso en `index.html` (clase `nf`). |
 | `config.js` | URL de Supabase y **clave pública** (publishable). Son públicas a propósito: la seguridad está en las reglas de la base de datos. |
 | `sets.js`, `cards.js` | Catálogo Pokémon (`SETS`, `CARDS`, `PRINTED`). Lo amplía solo la tarea «Catálogo» (desde TCGdex). Hay sets hechos a mano que TCGdex no tiene: `metal` (cartas metálicas) y `151c` (Collect 151, chino simplificado, de CardTrader; su precio e imagen salen de CardTrader según `CT_PK_SETS` en `scripts/refresh_prices.py`). |
 | `rb.js` | Catálogo Riftbound (`RB_SETS`, `RB_CARDS`, `RB_PRINTED`). |
@@ -78,7 +79,7 @@ Web **estática, sin paso de compilación**, publicada con **GitHub Pages** desd
 | `vendor/fonts/` | Las tres letras de la web (con sus licencias `OFL-*.txt`), servidas desde aquí y no desde Google. |
 | `robots.txt`, `sitemap.xml`, `app.webmanifest` | Para buscadores y móviles. `app.webmanifest` hace que la web se pueda **instalar** (icono y pantalla completa, sin tiendas); los pasos salen en el menú de la foto → «Instalar en el móvil» (`install()` en `app.js`), solo en móviles y si no está ya instalada. No hay modo sin conexión, a propósito: así nunca se ven precios antiguos. Las colecciones (`/<usuario>`) llevan `noindex` (lo pone `openDb()` en `index.html`) para que no salgan en Google; no las bloquees en `robots.txt`, o Google no podrá leerlo. |
 | `portada.css`, `portada.js`, `img/portada/` | Portada de quien no ha iniciado sesión: fondo de dorsos de carta (también en `entrar.html`) y colección de ejemplo animada. `portada.js` solo se descarga en la portada. Las ilustraciones son recortes de grabados japoneses de dominio público de The Met, los mismos de `arte.json`; los nombres y precios son inventados. |
-| `wrangler.jsonc`, `.assetsignore` | Preparados para mover la web a Cloudflare (ver `PENDIENTE.md`); hoy la publica GitHub Pages. `.assetsignore` es la lista de lo que Cloudflare publica: si añades a la web un tipo de archivo o una carpeta nuevos, inclúyelos ahí. |
+| `wrangler.jsonc`, `.assetsignore` | Cómo publica Cloudflare la web. `.assetsignore` es la lista de lo que Cloudflare publica: si añades a la web un tipo de archivo o una carpeta nuevos, inclúyelos ahí. |
 | `scripts/` | Python y Node de las tareas automáticas (ver más abajo). |
 | `supabase/` | SQL de la base de datos y la función del bot de Telegram. |
 | `CLAUDE.md`, `.claude/agents/` | Solo para Claude Code: reparto del trabajo entre modelos (subagentes `lector` y `programador`). Otros agentes, como Codex, pueden ignorarlos; las reglas del proyecto están en este archivo. |
@@ -144,20 +145,21 @@ Sin IA. Se ejecuta con Node y Playwright en GitHub Actions contra la web publica
 3. Navegador: portada (ordenador y móvil), `entrar.html`, `privacidad-y-condiciones.html` y la colección `carles` (cambiable con la variable `USUARIO`).
    En la colección abre además las pestañas de un visitante (`VISTAS`) y comprueba que no puede abrir Catálogo ni Perfil (`CERRADAS`), en ordenador y móvil: si cambias esas partes de `app.js`, actualiza sus selectores.
    Busca errores de JS, peticiones fallidas, imágenes rotas y scroll horizontal. El 404 inicial de `/<usuario>` es esperado.
-4. Ejecuciones en `main` (las de prueba desde una rama no cuentan) de los últimos 7 días de «Precios», del despliegue de Pages, de «Catálogo», de «Copia de seguridad» y de «Noticias» (esta sin botón en Telegram).
+   También que Cloudflare tenga publicada la última versión y que los archivos internos no se abran desde la web.
+4. Ejecuciones en `main` (las de prueba desde una rama no cuentan) de los últimos 7 días de «Precios», de «Catálogo», de «Copia de seguridad» y de «Noticias» (esta sin botón en Telegram).
    Un fallo cuenta como error solo si la última ejecución también falló.
 5. 🔒 Seguridad como visitante anónimo, solo con la clave pública: no se leen emails, no se listan perfiles, `profile_by_slug`
    no acepta comodines, sin nombre no se leen cartas, sin sesión no se escribe ni se sube nada, `bot_estadisticas` no es
    accesible, `compras`, `sellados` y `avatares` no se leen ni se escriben, la web no contiene claves secretas y la confirmación por email sigue activa. Además: `http://` redirige a
    `https://` y ninguna página carga nada por `http://`, y no hay claves secretas en ningún archivo del repositorio.
 6. Versión de `vendor/supabase.js` frente a la última publicada (aviso si hay una nueva).
-7. **Web de juegos** (https://cami985.github.io/juegos/, repositorio `Cami985/juegos`): que carga sin errores (ordenador y móvil),
-   que sus tareas automáticas no fallan, y 🔒 que sin sesión no se puede leer, añadir, cambiar ni borrar nada de la tabla `games`,
-   que su `config.js` lleva la clave pública, que va por HTTPS y que no hay claves secretas en la web ni en su repositorio.
+7. **Web de juegos** (https://juegos.tcgtracker.es/, repositorio `Cami985/juegos`): que carga sin errores (ordenador y móvil),
+   y 🔒 que sin sesión no se puede leer, añadir, cambiar ni borrar nada de la tabla `games`,
+   que su `config.js` lleva la clave pública, que va por HTTPS y que no hay claves secretas en la web ni en su repositorio (esto último, solo mientras sea público).
    Sus fallos no tienen botón de arreglo en Telegram (el bot solo actúa sobre `tcg`).
 
 **Arreglos desde Telegram (sin IA):** si encuentra un fallo con solución conocida, el informe lleva botones que el bot
-ejecuta: reintentar «Precios», lanzar «Catálogo», repetir una publicación fallida de Pages o lanzar «Copia de seguridad».
+ejecuta: reintentar «Precios», lanzar «Catálogo» o lanzar «Copia de seguridad».
 Lo que no tenga arreglo conocido, la persona dueña lo pasa a un agente.
 
 **Resultado:** el informe (`auditoria.md`) se publica como comentario en el issue fijo «Informes de auditoría»
