@@ -49,6 +49,7 @@ Empieza cuando la persona dueña diga que la va a lanzar, no antes.
 ## Hecho
 
 ### 24 de diciembre de 2026
+- Precio correcto en las cartas Pokémon antiguas (~2.600 llevaban el precio de otra carta o ninguno), al añadirlas y en el buscador; las 38 que no se pueden asegurar enseñan el de CardTrader si hay ofertas (#69).
 - Buscador para consultar cualquier carta (imagen, precio, datos y tiendas) sin añadirla a la colección (#65), con el precio en cada resultado (#68).
 - Los precios de las cartas nuevas se buscan cada 3 horas, en vez de cada hora, para gastar menos minutos de GitHub (#67).
 - Bot de Telegram: `/estado` enseña los minutos gastados en GitHub y Cloudflare (#66).

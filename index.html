@@ -1038,22 +1038,24 @@ const dexes=new Map();
 function dexGet(l,tid){const k=l+'|'+tid;let e=dexes.get(k);if(e&&Date.now()-e.t<216e5)return e.p;
   e={t:Date.now(),p:fetch('https://api.tcgdex.net/v2/'+l+'/cards/'+encodeURIComponent(tid)).then(r=>{if(r.status===404)return null;if(!r.ok)throw new Error(r.status);return r.json()})};
   e.p.catch(()=>dexes.delete(k));dexes.set(k,e);return e.p}
-// TCGdex gives some cards the Cardmarket product of another card of the same name and set (e.g. the three Charizard of
-// Expedition): true if this one shares its product, because then nobody knows whose price it is.
-async function sharedId(st,num,D){const id=d=>d&&d.pricing&&d.pricing.cardmarket&&d.pricing.cardmarket.idProduct,L=typeof CARDS==='object'&&CARDS&&CARDS[st[0]]||[],me=L.find(r=>String(r[0])===num);if(!me||!id(D))return false;
-  const T=L.filter(r=>r!==me&&r[1]===me[1]);return(await Promise.all(T.map(r=>dexGet('en',st[0]+'-'+r[0]).catch(()=>null)))).some(d=>id(d)===id(D))}
+// TCGdex gives some cards the Cardmarket product of another card (e.g. the three Charizard of Expedition).
+// vendor/cm-fix.json (scripts/correcciones.py) has the right one: [product, or 0 if it cannot be known, CardTrader id];
+// their prices are in vendor/consulta. Returns undefined for the cards TCGdex has right.
+let fixP=null;
+async function fixOf(id,num){fixP=fixP||fetch('vendor/cm-fix.json?v='+Math.floor(Date.now()/864e5)).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+  try{return((await fixP).c[id]||{})[num]}catch(e){fixP=null;throw e}}
 // Price of a catalogue card: {p, r: its row of vendor/consulta, D: its English card in TCGdex}
-async function lookPrice(st,num){const pr=typeof PRINTED==='object'&&PRINTED&&PRINTED[st[0]]&&PRINTED[st[0]][num],dex=setGameOf(st)==='pk'&&!noDex(st),pack=!dex||!!(pr&&pr[1]);let bad=0;
+async function lookPrice(st,num){const pr=typeof PRINTED==='object'&&PRINTED&&PRINTED[st[0]]&&PRINTED[st[0]][num],dex=setGameOf(st)==='pk'&&!noDex(st);let bad=0;const fx=dex?await fixOf(st[0],num).catch(()=>{bad++}):null,noFix=bad>0,pack=!dex||!!(pr&&pr[1])||!!fx;
   const [F,D]=await Promise.all([pack?packOf(st[0]).catch(()=>{bad++}):null,dex?dexGet('en',st[0]+'-'+num).catch(()=>{bad++}):null]);
-  const r=F&&F.c&&F.c[num]||[],V=(D&&D.variants_detailed||[]),cm=D&&(D.pricing&&D.pricing.cardmarket||(V.find(x=>x.pricing&&x.pricing.cardmarket)||{pricing:{}}).pricing.cardmarket)||{},n=k=>cm[k]>0?cm[k]:null;
+  const r=F&&F.c&&F.c[num]||[],V=(D&&D.variants_detailed||[]),cm=!fx&&!noFix&&D&&(D.pricing&&D.pricing.cardmarket||(V.find(x=>x.pricing&&x.pricing.cardmarket)||{pricing:{}}).pricing.cardmarket)||{},n=k=>cm[k]>0?cm[k]:null;
   const own=r[0]>0||r[1]>0||r[2]>0||r[3]>0,p=own?{avg7:r[0],trend:r[1],avg30:r[2],low:r[3],foil:!!r[7],at:F.at}:{avg7:n('avg7'),trend:n('trend'),avg30:n('avg30'),avg:n('avg'),low:n('low'),at:String(cm.updated||'').slice(0,10),live:true};
-  if(!own&&D&&D.variants&&D.variants.reverse&&D.variants.normal)p.rev=n('avg7-holo')||n('trend-holo');
+  if(D&&D.variants&&D.variants.reverse&&D.variants.normal)p.rev=own?r[8]:n('avg7-holo')||n('trend-holo');
   p.ok=!!(p.trend>0||p.avg7>0||p.avg30>0||p.avg>0);if(!p.ok&&p.low>0){p.trend=p.low;p.lowOnly=p.ok=true}
-  if(!own&&!(pr&&pr[1])&&await sharedId(st,num,D)){p.ok=false;p.dup=true;p.low=0;delete p.rev}
-  p.pid=r[4]||pr&&pr[1]||!p.dup&&cm.idProduct||null;p.bp=r[5]||(V.map(x=>x.thirdParty&&x.thirdParty.cardtrader).find(Boolean))||null;p.err=!p.ok&&bad>0;
+  if(fx&&!fx[0]&&!(pr&&pr[1])){p.dup=true;if(r[9]>0)p.ct={low:r[9]}}
+  p.pid=r[4]||pr&&pr[1]||!p.dup&&cm.idProduct||null;p.bp=r[5]||fx&&fx[1]||!fx&&(V.map(x=>x.thirdParty&&x.thirdParty.cardtrader).find(Boolean))||null;p.err=!p.ok&&bad>0;
   return{p,r,D}}
 // The same price as text, for the search results
-async function priceTag(id,num){const st=setById.get(id);if(!st)return'';const {p}=await lookPrice(st,num),x=pick({look:true,p});return x?(p.lowOnly?'desde ':'')+fmt(x.v):p.err?'No disponible':p.dup?'Sin confirmar':'Sin precio'}
+async function priceTag(id,num){const st=setById.get(id);if(!st)return'';const {p}=await lookPrice(st,num),x=pick({look:true,p});return x?(p.lowOnly?'desde ':'')+fmt(x.v):p.err?'No disponible':ctLow(p)?'desde '+fmt(ctLow(p))+' en CardTrader':p.dup?'Sin confirmar':'Sin precio'}
 // Everything the sheet shows; texts and picture in the language of the card if TCGdex has them
 async function lookUp(st,num,lang){const l=VLANG[lang],[P,L]=await Promise.all([lookPrice(st,num),l&&l!=='en'&&setGameOf(st)==='pk'&&!noDex(st)?dexGet(l,st[0]+'-'+num).catch(()=>null):null]);
   const D=L||P.D,im=L&&L.image||P.D&&P.D.image;return{p:P.p,img:im?im+'/high.webp':packImg(P.r),D}}
@@ -1082,7 +1084,7 @@ function fillView(){const v=$('viewDlg'),c=sheetCard(v.dataset.c);if(!c)return;
   $('vSet').textContent=[c.setName||(st&&st[1])||'Set sin indicar',st&&(window.TCGapp&&TCGapp.serieEs?TCGapp.serieEs(st[3]):st[3])].filter(Boolean).join(' · ');
   const cond=CONDS.find(k=>k[0]===c.cond);
   setH($('vPills'),c.look?'<span class="pill">No está en tu colección</span>':[c.lang?flagOf(c.lang)+esc(c.lang):'',esc(cond?cond[1]:c.cond||''),esc(finTag(c).replace(' · ','')),esc(spTag(c).replace(' · ',''))].filter(Boolean).map(t=>'<span class="pill">'+t+'</span>').join(''));
-  const noPrice=c.look?(!p?'Buscando el precio…':p.err?'No se pudo consultar el precio':p.dup?'Precio sin confirmar':'Sin precio en Cardmarket'):p?'Sin precio en Cardmarket':'Sin precio todavía';
+  const noPrice=c.look?(!p?'Buscando el precio…':p.err?'No se pudo consultar el precio':p.dup?'Precio sin confirmar':'Sin precio en Cardmarket'):p&&!p.quick?'Sin precio en Cardmarket':'Sin precio todavía';
   $('vPrice').textContent=x?fmt(x.v):noPrice;$('vPrice').classList.toggle('none',!x);
   $('vSrc').textContent=x?(p.lowOnly&&c.look?'Cardmarket · precio desde':x.s==='cm'?'Cardmarket · '+(MLBL[m]||''):'Precio estimado'):p&&(ctLow(p)||tpEur(p))?'Mira otras tiendas más abajo':'';$('vSrc').classList.toggle('hint',!x);
   $('vbName').textContent=c.name;$('vbPrice').textContent=x?fmt(x.v):noPrice;
@@ -1097,7 +1099,7 @@ function fillView(){const v=$('viewDlg'),c=sheetCard(v.dataset.c);if(!c)return;
     if(p.ok&&!p.lowOnly&&!(p.src&&p.src.est)){const F=[['Tendencia',p.trend],['Media 7 días',p.avg7],['Media 30 días',p.avg30],['Desde',p.low],['Holo reverse',p.rev]].filter(f=>f[1]>0);
       if(F.length)h+='<p class="vnote">En Cardmarket</p><div class="vfigs" style="margin-top:6px">'+F.map(f=>'<div><span>'+f[0]+'</span><b>'+esc(fmt(f[1]))+'</b></div>').join('')+'</div>'}
     if(c.look){if(p.err)h+='<p class="vnote">No hemos podido leer su precio. Comprueba la conexión y vuelve a abrir la carta.</p>';
-      else if(p.dup)h+='<p class="vnote">Hay varias cartas con este nombre en el set y nuestra fuente les da a todas el mismo precio, así que no sabemos de cuál es. Compruébalo en Cardmarket.</p>';
+      else if(p.dup)h+='<p class="vnote">No podemos asegurar cuál es esta carta en Cardmarket, así que no damos un precio que podría ser de otra.'+(ctLow(p)?' Mira el de CardTrader, que sí es de esta.':'')+'</p>';
       else if(p.ok)h+='<p class="vnote">'+(p.foil?'Es el precio de la versión foil (brillante). ':'')+(p.at?'Precios del '+esc(dayLbl(p.at))+(p.live?'.':'; se renuevan cada semana.'):'')+' No distinguen idioma ni estado.</p>'}
     else if(no.length)h+='<p class="vnote">No está en '+esc(no.join(' ni en '))+'.</p>'}
   else if(c.look)h='<p class="vnote">Buscando el precio…</p>';
@@ -1247,7 +1249,7 @@ function shopRows(c,p){const L=[],no=[];const lang=LNAME[c.lang]||'en '+String(c
   // CardTrader: offers from (cheapest) in the card's language and exactly its condition (once the automatic task has
   // looked it up for this condition; until then, the previous figure: its condition or better).
   const ct=p&&p.ct,exOk=ct&&'lowEx' in ct&&ct.cond===c.cond,ctv=exOk?(ct.lowEx>0?ct.lowEx:null):ctLow(p),cl=lang+(exOk?', '+(c.cond||'NM'):'');
-  if(p&&p.bp)L.push(['CardTrader','https://www.cardtrader.com/cards/'+encodeURIComponent(p.bp),ctv?'desde '+fmt(ctv):'',c.look?'Ver ofertas por idioma y estado':ctv?'Ofertas '+cl+(exOk?' ('+ct.nEx+(ct.nEx===1?' oferta)':' ofertas)'):''):'Sin ofertas '+cl]);else no.push('CardTrader');
+  if(p&&p.bp)L.push(['CardTrader','https://www.cardtrader.com/cards/'+encodeURIComponent(p.bp),ctv?'desde '+fmt(ctv):'',c.look?(ctv?'La oferta más barata, en cualquier idioma y estado':'Ver ofertas por idioma y estado'):ctv?'Ofertas '+cl+(exOk?' ('+ct.nEx+(ct.nEx===1?' oferta)':' ofertas)'):''):'Sin ofertas '+cl]);else no.push('CardTrader');
   if(p&&p.tp&&(p.tp.pid||p.tp.eur))L.push(['TCGplayer',p.tp.pid?'https://www.tcgplayer.com/product/'+encodeURIComponent(p.tp.pid):'https://www.tcgplayer.com/search/pokemon/product?productLineName=pokemon&q='+encodeURIComponent(c.name),tpEur(p)?fmt(tpEur(p)):'','Mercado de EE. UU., en €']);else no.push('TCGplayer');
   L.push(ebayRow(c));
   return{L,no}}
@@ -1481,9 +1483,12 @@ async function quickPrice(c){
   const hit=L.find(x=>n(x.localId)===n(c.number)&&(!byName.length||fold(x.name)===fold(c.name)))||(byName.length===1?byName[0]:null)||L.find(x=>n(x.localId)===n(c.number));
   if(!hit)return null;
   const d=await get('cards/'+encodeURIComponent(hit.id)),cm=(d.pricing||{}).cardmarket||{},sx=c.reverse?'-holo':'';
-  const g=k=>cm[k+sx]>0?cm[k+sx]:null;
-  return {trend:g('trend'),avg7:g('avg7'),avg30:g('avg30'),avg1:g('avg1'),avg:g('avg'),low:g('low'),pid:c.cmId||cm.idProduct||null,
-    img:d.image?d.image+'/high.webp':null,tid:hit.id,cmName:d.name,at:new Date().toISOString(),src:'tcgdex'}}
+  const g=k=>cm[k+sx]>0?cm[k+sx]:null,pic={img:d.image?d.image+'/high.webp':null,tid:hit.id,cmName:d.name,at:new Date().toISOString(),src:'tcgdex'};
+  // Cards whose product TCGdex has wrong: the price of the right one, from our own weekly file (none if it is not known)
+  const at=hit.id.lastIndexOf('-'),sid=hit.id.slice(0,at),num=hit.id.slice(at+1),fx=c.cmId?null:await fixOf(sid,num);
+  if(fx){const r=((await packOf(sid)).c||{})[num]||[],v=x=>x>0?x:null;
+    return{...pic,...(c.reverse?{trend:v(r[8]),avg7:v(r[8]),avg30:null,low:null}:{trend:v(r[1]),avg7:v(r[0]),avg30:v(r[2]),low:v(r[3])}),avg1:null,avg:null,pid:fx[0]||null}}
+  return {trend:g('trend'),avg7:g('avg7'),avg30:g('avg30'),avg1:g('avg1'),avg:g('avg'),low:g('low'),pid:c.cmId||cm.idProduct||null,...pic}}
 $('form').addEventListener('submit',async e=>{
   e.preventDefault();
   const name=$('fName').value.trim();if(!name){$('fErr').textContent='Escribe el nombre de la carta.';return}

@@ -370,6 +370,14 @@ def pk_tp(card, reverse, holo=False):
                             "pid": q.get("productId")}
     return None
 
+def fixes():
+    """vendor/cm-fix.json (correcciones.py): {setId: {card id: [Cardmarket idProduct or 0, blueprint or 0]}}, the cards
+    to which TCGdex gives another card's product, or none."""
+    if "fix" not in _cache:
+        # Without this file old cards would get another card's price: better to stop and keep the previous prices.
+        _cache["fix"] = json.loads((Path(__file__).resolve().parent.parent / "vendor" / "cm-fix.json").read_text(encoding="utf8"))["c"]
+    return _cache["fix"]
+
 def cardmarket_id(c):
     """Returns (Cardmarket idProduct, CardTrader blueprint id, reason if not found); LAST_TID[0] = TCGdex id."""
     tid, why = tcgdex_id(c) if (c.get("setId") or not c.get("cmId")) else (None, None)
@@ -383,6 +391,10 @@ def cardmarket_id(c):
         return int(c["cmId"]), bp, None
     if not tid:
         return None, None, why
+    sid, lid = tid.rsplit("-", 1)
+    fix = fixes().get(sid, {}).get(lid)
+    if fix:
+        return fix[0] or None, fix[1] or None, None if fix[0] else "no se puede asegurar cuál es en Cardmarket"
     # A holo print with its own Cardmarket product (some cards exist as normal and holo): use that one.
     pid = next(((v.get("thirdParty") or {}).get("cardmarket") for v in by_finish(vs, finish(c)) if c.get("holo")
                 and (v.get("thirdParty") or {}).get("cardmarket")), None) or ((card.get("pricing") or {}).get("cardmarket") or {}).get("idProduct")
@@ -391,7 +403,6 @@ def cardmarket_id(c):
     if pid and "LEGEND" in card.get("name", ""):
         # TCGdex maps both halves of a LEGEND card to Cardmarket's [Top] product. The higher
         # number is the bottom half: if the previous number is the same card, use its [Bottom] sibling.
-        sid, lid = tid.rsplit("-", 1)
         prev = fetch(TCGDEX + "/cards/%s-%s" % (sid, str(int(lid) - 1).zfill(len(lid) if lid.startswith("0") else 0))) if lid.isdigit() else None
         if prev and prev.get("name") == card.get("name"):
             _bottom.append((int(pid), card["name"]))

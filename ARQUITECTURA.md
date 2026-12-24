@@ -39,6 +39,7 @@ Si una fuente falla, se conserva el precio anterior.
 | Años y logos de los sets, productos sellados | `catalogo.json` y `sellados.json`; los renueva la tarea «Catálogo» con `scripts/app_datos.py` |
 | Noticias y próximas salidas | `noticias.json`: tarea «Noticias» cada 3 días (`scripts/noticias.py`) y a mano, con enlace a la fuente |
 | Precio e imagen de cartas que no tienes (Riftbound, Dragon Ball y Pokémon asiáticas) | `vendor/consulta/<set>.json`; los renueva la tarea «Catálogo» con `scripts/consulta.py`. Las demás cartas Pokémon se piden a TCGdex al abrirlas |
+| Qué producto de Cardmarket es cada carta Pokémon cuando TCGdex se equivoca | `vendor/cm-fix.json`; lo revisa la tarea «Catálogo» con `scripts/correcciones.py` |
 | Obras de la sección «Arte» | `arte.json`, a mano y con la licencia comprobada; imágenes en `img/arte/` y miniaturas en `img/arte/mini/` |
 | Tareas automáticas | `scripts/`, con su horario en `.github/workflows/` |
 | Tablas y permisos | `supabase/*.sql` |
