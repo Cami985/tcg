@@ -134,7 +134,10 @@ async function revisar(ruta, { movil = false, esperaUrl, nombre: titulo, vistas 
   let fallos = [], fallidas = [];
   page.on("pageerror", e => fallos.push(e.message));
   page.on("console", m => { if (m.type() === "error") fallos.push(m.text()); });
-  page.on("requestfailed", r => fallidas.push(`${r.url()} (${r.failure()?.errorText})`));
+  // A picture cancelled by the page itself (it redraws while the picture of a card just added is loading) is not a failure.
+  // One that really is broken still counts: HTTP error, any other network error, or an empty <img> at the end.
+  const cancelada = r => r.resourceType() === "image" && r.failure()?.errorText === "net::ERR_ABORTED";
+  page.on("requestfailed", r => cancelada(r) || fallidas.push(`${r.url()} (${r.failure()?.errorText})`));
   page.on("request", r => { if (r.url().startsWith("http://")) inseguras.add(r.url()); });
   page.on("response", r => { if (r.status() >= 400 && !r.url().endsWith("favicon.ico")) fallidas.push(`${r.url()} (HTTP ${r.status()})`); });
   const nombre = titulo || `\`${ruta || "/"}\`${movil ? " (móvil)" : ""}`;
