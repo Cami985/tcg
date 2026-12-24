@@ -51,6 +51,7 @@ Empieza cuando la persona dueña diga que la va a lanzar, no antes.
 ## Hecho
 
 ### 24 de diciembre de 2026
+- Aviso por Telegram cuando la web se acerca a los límites gratis de Supabase y GitHub, o la tarea de precios a su tiempo máximo.
 - Catálogo: unas 2.600 cartas que salían sin foto ya la tienen (de 2.900), y las nuevas se rellenan solas cada semana.
 - «Añadir carta» y «Editar carta»: botones − y + para la cantidad (también se puede escribir el número).
 - Lista de deseos: las cartas que buscas, el precio que quieres pagar y el seguimiento de su precio (#73).

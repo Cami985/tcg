@@ -5,6 +5,7 @@ name: Auditoría semanal
 # seguridad de la base de datos, y lo mismo para la web de juegos (Cami985/juegos).
 # Los lunes (y al lanzarla a mano o con /auditoria) deja el informe como comentario en el issue «Informes de auditoría»,
 # que GitHub envía por email, y lo manda por Telegram si existen los secretos TELEGRAM_TOKEN y TELEGRAM_CHAT_ID.
+# Cada día mira también si la web se acerca a los límites gratis (scripts/crecimiento.mjs) y avisa por Telegram una vez por nivel.
 # Los demás días solo avisa por Telegram si hay errores (por ejemplo, si falla una comprobación de seguridad 🔒).
 on:
   schedule:
@@ -28,6 +29,14 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: "22"
+      # Before installing anything: only this step sees the secret key. From another branch it only simulates.
+      - name: ¿Nos acercamos a los límites gratis?
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SUPABASE_URL: https://ldjxonmaqorxgfcrdpfn.supabase.co
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: node scripts/crecimiento.mjs ${{ github.ref != 'refs/heads/main' && '--simular' || '' }}
       - name: Instalar navegador
         run: |
           npm install --no-save --no-package-lock playwright@1

@@ -435,6 +435,16 @@ if (process.env.GITHUB_ACTIONS) {
   } catch (e) { avisos.push(seg(`No se pudieron hacer las comprobaciones de seguridad: ${e.message.split("\n")[0]}`)); }
 }
 
+// Growth (scripts/crecimiento.mjs runs just before): no numbers here, this report is public.
+if (process.env.GITHUB_ACTIONS) {
+  try {
+    const { pasados, fallos } = JSON.parse(fs.readFileSync("crecimiento.json", "utf8"));
+    if (pasados.length) avisos.push(`Cerca de los límites gratis: ${pasados.join(", ")}. El detalle, en Telegram con /almacenamiento y /usuarios.`);
+    if (fallos.length) avisos.push(`No se pudo revisar el crecimiento de: ${fallos.join(", ")}.`);
+    if (!pasados.length && !fallos.length) ok.push("Crecimiento: lejos de los límites gratis de Supabase y GitHub.");
+  } catch { avisos.push("No se pudo revisar si la web se acerca a los límites gratis."); }
+}
+
 const estado = errores.length ? "❌ Hay errores" : avisos.length ? "⚠️ Todo funciona, con avisos" : "✅ Todo correcto";
 const lista = a => a.map(x => `- ${x}`).join("\n");
 const md = `## Auditoría semanal — ${new Date().toISOString().slice(0, 10)}\n\n**${estado}** (web revisada: ${BASE})\n\n` +

@@ -31,7 +31,10 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
+      # Shorter than the job limit: if it takes too long the step fails and the Telegram warning below is sent
+      # (when the whole job runs out of time, GitHub cancels it and that warning is skipped).
       - name: Actualizar precios
+        timeout-minutes: 28
         env:
           SUPABASE_URL: https://ldjxonmaqorxgfcrdpfn.supabase.co
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
