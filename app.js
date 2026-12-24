@@ -105,7 +105,7 @@ function drawSearch(){const typed=$('catQ').value.trim(),w=fold(typed).split(/\s
   $('catResults').hidden=!w.length;$('catBrowse').hidden=$('catHint').hidden=!!w.length;if(!w.length){if(resSig){resSig='';moreIO?.disconnect();$('resCards').innerHTML=''}return}
   // Dragon Ball is loaded with the first search; when it arrives this is drawn again
   const wait=(g==='all'||g==='db')&&!dbLoaded();if(wait&&!dbAsked){dbAsked=true;T.loadDb().then(ok=>{if(!ok){dbAsked=false;T.toast('No se pudieron cargar las cartas de Dragon Ball. Revisa la conexión.')}})}
-  let have='';for(const [s,M] of own)for(const [n,e] of M)have+=s+n+e.qty+(T.imgOf(T.priceOf(e.cards[0]))?'i':'')+(T.pick(e.cards[0])?.v||'');
+  let have='';for(const [s,M] of own)for(const [n,e] of M)have+=s+n+e.qty+(T.imgOf(T.priceOf(e.cards[0]))?'i':'')+T.foilHtml(e.cards[0])+(T.pick(e.cards[0])?.v||'');
   const sig=[typed,g,T.SETS_.length,asia,$('metric').value,hash(have)].join('|');if(sig===resSig)return;
   const same=resSig.split('|',2).join('|')===sig.split('|',2).join('|'),y=scrollY,had=$('resCards').querySelectorAll('.ccard').length;resSig=sig;
   const has=t=>w.every(x=>t.includes(x)),hs=sets().filter(s=>has(fold(s[1]+' '+s[2]+' '+s[3]+' '+sName(s[3])+' '+s[0]))).slice(0,12);
@@ -126,7 +126,7 @@ function cardCell(s,r,withSet){const num=String(r[0]),e=own.get(s[0])?.get(num),
   const c=e&&e.cards[0],im=c&&T.imgOf(T.priceOf(c)),x=c&&T.pick(c);
   const short=lb.split('/')[0];
   return '<button type="button" class="ccard'+(e?' have':'')+'" data-s="'+esc(s[0])+'" data-n="'+esc(num)+'" aria-label="'+esc(name+', '+lb+(e?', la tienes':', te falta'))+'">'
-    +'<span class="cpic"'+(im?'':' data-img="'+esc(s[0]+'|'+num)+'"')+'><span class="cph"><b'+(short.length>5?' class="long"':'')+'>'+esc(short)+'</b><small>'+esc(T.cut(name,40))+'</small></span>'+(im?'<img src="'+esc(im)+'" alt="" loading="lazy">':'')+'</span>'
+    +'<span class="cpic"'+(im?'':' data-img="'+esc(s[0]+'|'+num)+'"')+'><span class="cph"><b'+(short.length>5?' class="long"':'')+'>'+esc(short)+'</b><small>'+esc(T.cut(name,40))+'</small></span>'+(im?'<img src="'+esc(im)+'" alt="" loading="lazy">'+T.foilHtml(c):'')+'</span>'
     +(e&&e.qty>1?'<span class="qbadge">×'+e.qty+'</span>':'')
     +(e&&withSet?'<span class="obadge">La tienes</span>':'')
     +'<span class="cn2">'+esc(name)+'</span>'+(withSet?'<span class="cset">'+esc(s[1])+'</span><span class="cm2">'+esc(lb)+'</span>'+(e?'<span class="cpr'+(x?'':' none')+'">'+(x?fmt(x.v):'Sin precio')+'</span>':'<span class="cpr none" data-pr="'+esc(s[0]+'|'+num)+'">…</span>')
@@ -137,7 +137,7 @@ function drawSet(){const s=setBySlug(route.id),head=$('setHead'),grid=$('setGrid
   const p=progress([s]),g=T.setGameOf(s);
   setH(head,backBtn('serie-'+slug(s[3]))+'<div class="sethead">'+logoBox('data-logo="'+esc(s[0])+'"',g)+'<h2>'+esc(s[1])+'</h2><p class="note">'+esc([sName(s[3]),yearOf(s[0])||''].filter(Boolean).join(' · '))+'</p>'+bar(p)+'</div>')&&watch(head);
   $('setSeg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===setFilter)));
-  const O=own.get(s[0]),sig=s[0]+'|'+setFilter+'|'+[...(O||[])].map(([n,e])=>{const x=T.pick(e.cards[0]);return n+':'+e.qty+':'+(x?x.v:'')+':'+(T.imgOf(T.priceOf(e.cards[0]))||'')}).join(',');
+  const O=own.get(s[0]),sig=s[0]+'|'+setFilter+'|'+[...(O||[])].map(([n,e])=>{const x=T.pick(e.cards[0]);return n+':'+e.qty+':'+(x?x.v:'')+':'+(T.imgOf(T.priceOf(e.cards[0]))||'')+':'+T.foilHtml(e.cards[0])}).join(',');
   if(sig===setSig&&grid.firstChild)return;const same=sig.split('|',2).join('|')===setSig.split('|',2).join('|'),y=scrollY,had=grid.querySelectorAll('.ccard').length;setSig=sig;
   const L=listOf(s[0]).filter(r=>setFilter==='all'||(setFilter==='have')===!!O?.has(String(r[0])));
   if(!L.length){moreIO?.disconnect();grid.innerHTML='<div class="state">'+(setFilter==='have'?'Todavía no tienes cartas de este set.':'¡Set completo! No te falta ninguna.')+'</div>';return}

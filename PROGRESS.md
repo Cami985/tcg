@@ -17,6 +17,7 @@ Está publicado, pero la revisión automática no puede verlo. Marca con `[x]` l
 - [ ] Desde el email de «He olvidado mi contraseña», abrir el enlace, poner una nueva y entrar con ella (#40).
 - [ ] El menú de arriba en ordenador se ve bien en Safari y en Firefox (#62).
 - [ ] Con la lupa de arriba, en el iPhone: el teclado se abre solo y las cartas de cada juego salen con foto y precio (#65).
+- [ ] En el iPhone, las cartas brillantes brillan en la Colección y en la ficha, y la lista se mueve con fluidez.
 
 Comprobado por la persona dueña el 24 de diciembre de 2026:
 
@@ -49,6 +50,7 @@ Empieza cuando la persona dueña diga que la va a lanzar, no antes.
 ## Hecho
 
 ### 24 de diciembre de 2026
+- Las cartas brillantes brillan en la Colección, el Inicio, el Catálogo y la ficha.
 - La web sale de Cloudflare en vez de GitHub, y la de juegos se abre en https://juegos.tcgtracker.es (#64). La auditoría, adaptada, comprueba también que esté publicada la última versión.
 - Precio correcto en las cartas Pokémon antiguas (~2.600 llevaban el precio de otra carta o ninguno), al añadirlas y en el buscador; las 38 que no se pueden asegurar enseñan el de CardTrader si hay ofertas (#69).
 - Buscador para consultar cualquier carta (imagen, precio, datos y tiendas) sin añadirla a la colección (#65), con el precio en cada resultado (#68).
