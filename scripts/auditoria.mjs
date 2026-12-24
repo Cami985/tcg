@@ -1,5 +1,5 @@
 // Weekly audit of the site (run by .github/workflows/auditoria.yml, no AI involved).
-// Usage: node scripts/auditoria.mjs <base-url>   e.g. https://tcgtracker.es/
+// Usage: node scripts/auditoria.mjs <base-url>   e.g. https://cartuka.com/
 // Writes auditoria.md with the report and exits with code 1 if it found errors.
 import fs from "node:fs";
 import vm from "node:vm";
@@ -7,7 +7,9 @@ import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 const { chromium } = createRequire(import.meta.url)("playwright");
 
-const BASE = (process.argv[2] || "https://tcgtracker.es/").replace(/\/?$/, "/").toLowerCase();
+const BASE = (process.argv[2] || "https://cartuka.com/").replace(/\/?$/, "/").toLowerCase();
+// The address before December 2026: it must keep sending every old link to the same page of BASE.
+const ANTIGUA = "https://tcgtracker.es/";
 // The owner's other site, «juegos» (repo Cami985/juegos): same Supabase project and accounts, its own table `games`.
 const JUEGOS = { web: "https://juegos.tcgtracker.es/", repo: "Cami985/juegos" };
 const errores = [], avisos = [], ok = [];
@@ -218,6 +220,17 @@ try {
   if (internos.length) errores.push(`🔒 Se pueden abrir desde la web archivos internos (${internos.join(", ")}). Revisa \`.assetsignore\`.`);
 } catch (e) { avisos.push(`No se pudo comprobar la publicación de Cloudflare: ${e.message}`); }
 
+// 3c. Old links (tcgtracker.es/<user>, with or without www) must still open the same page at the new address.
+if (new URL(BASE).host !== new URL(ANTIGUA).host) {
+  const rotos = [];
+  for (const web of [ANTIGUA, ANTIGUA.replace("://", "://www.")]) {
+    const r = await fetch(`${web}carles?a=1`, { redirect: "manual" }).catch(() => null);
+    if (!r || r.status < 300 || r.status >= 400 || r.headers.get("location") !== `${BASE}carles?a=1`) rotos.push(new URL(web).host);
+  }
+  if (rotos.length) errores.push(`Los enlaces antiguos de ${rotos.join(" y ")} no llevan a ${new URL(BASE).host}. Revisa que el dominio no haya caducado (Hostinger) y su regla en Cloudflare → tcgtracker.es → Rules.`);
+  else ok.push("Los enlaces antiguos de tcgtracker.es llevan a la dirección nueva.");
+}
+
 // 4. GitHub Actions of the last 7 days (only inside GitHub Actions, where gh has a token).
 if (process.env.GITHUB_REPOSITORY) {
   try {
@@ -369,7 +382,7 @@ if (process.env.GITHUB_ACTIONS) {
     const destino = plano?.headers.get("location") || "";
     if (!plano) avisos.push(seg(`No se pudo comprobar la dirección http://${host}/`));
     else if (!(plano.status >= 300 && plano.status < 400 && destino.startsWith("https://")))
-      errores.push(seg(`http://${host}/ no redirige a https:// (responde ${plano.status}${destino ? ` hacia ${destino}` : ""}). Activa «Always Use HTTPS» en Cloudflare → tcgtracker.es → SSL/TLS → Edge Certificates.`));
+      errores.push(seg(`http://${host}/ no redirige a https:// (responde ${plano.status}${destino ? ` hacia ${destino}` : ""}). Activa «Always Use HTTPS» en Cloudflare → ${host} → SSL/TLS → Edge Certificates.`));
     if (inseguras.size) errores.push(seg(`La web carga cosas sin cifrar (http://): ${[...inseguras].slice(0, 3).join(", ")}`));
 
     // No secret keys anywhere in the repository (code, scripts, SQL, history of the checkout).

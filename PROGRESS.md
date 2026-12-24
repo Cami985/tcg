@@ -6,7 +6,7 @@ Entre paréntesis va el número de la propuesta de cambio en GitHub (por ejemplo
 
 ## En una mirada
 
-- **La web funciona:** https://tcgtracker.es. La última revisión automática (23-12, 21:51 hora española) salió «Todo correcto».
+- **La web funciona:** https://cartuka.com (tcgtracker.es lleva a la misma página de la dirección nueva). La última revisión automática (23-12, 21:51 hora española) salió «Todo correcto».
 - **El rediseño como Cartuka está publicado** desde el 23 de diciembre, y no queda ningún cambio a medias en GitHub.
 - **Aún no se ha abierto al público general.** No hay fecha.
 
@@ -51,6 +51,7 @@ Empieza cuando la persona dueña diga que la va a lanzar, no antes.
 ## Hecho
 
 ### 24 de diciembre de 2026
+- La dirección de la web pasa a ser https://cartuka.com. Los enlaces antiguos de tcgtracker.es siguen valiendo y la web de juegos no cambia.
 - El código pasa a la organización «Cartuka» de GitHub, con sus tareas y claves (#81). La web de juegos sigue en la cuenta personal.
 - Aviso por Telegram cuando la web se acerca a los límites gratis de Supabase y GitHub, o la tarea de precios a su tiempo máximo.
 - Catálogo: unas 2.600 cartas que salían sin foto ya la tienen (de 2.900), y las nuevas se rellenan solas cada semana.

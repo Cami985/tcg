@@ -18,7 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PATH = ROOT / "noticias.json"
 AGENT = "cartuka-noticias"
-UA = AGENT + " (+https://tcgtracker.es)"
+UA = AGENT + " (+https://cartuka.com)"
 GAMES = ("pk", "rb", "db")
 PER_GAME, TOP_DAYS, PAST_DAYS, TITLE_MAX = 5, 60, 14, 160
 NEWS_DAYS, AUTO_DAYS = 120, 90   # news written by hand / added here (their titles age worse: "on sale today")

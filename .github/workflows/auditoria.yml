@@ -47,7 +47,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set +e
-          node scripts/auditoria.mjs "https://tcgtracker.es/"
+          node scripts/auditoria.mjs "https://cartuka.com/"
           echo "codigo=$?" >> "$GITHUB_OUTPUT"
           cat auditoria.md >> "$GITHUB_STEP_SUMMARY"
       - name: ¿Informe completo (lunes o a mano) o solo aviso si hay errores?
