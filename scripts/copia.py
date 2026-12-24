@@ -1,7 +1,7 @@
 """Weekly backup of the Supabase data (run by .github/workflows/copia.yml).
 
 Saves every row of profiles, docs (cards, prices, history), compras, sellados and avatares (what each user paid,
-their sealed products and photo: supabase/cartuka.sql) and games (the other site), the list of accounts
+their sealed products and photo: supabase/cartuka.sql), deseos (wish list: supabase/deseos.sql) and games (the other site), the list of accounts
 (id, email and dates only: Supabase never gives out passwords) and every file of the img bucket (card
 pictures, including the photos users upload, which exist nowhere else).
 The result is a folder (datos.json + imagenes/); the workflow packs and encrypts it with BACKUP_PASSWORD
@@ -39,7 +39,7 @@ def existe(name):
     except urllib.error.HTTPError as e:
         body = e.read()[:300]
         if e.code == 404 and b"PGRST205" in body:
-            print(f"AVISO: la tabla {name} todavía no existe (falta ejecutar supabase/cartuka.sql)")
+            print(f"AVISO: la tabla {name} todavía no existe (falta ejecutar supabase/{'deseos' if name == 'deseos' else 'cartuka'}.sql)")
             return False
         raise SystemExit(f"GET {name}: {e.code} {body!r}")
 
@@ -79,7 +79,7 @@ def files(bucket, prefix=""):
         offset += size
 
 
-NUEVAS = {"compras": "user_id,card_id", "sellados": "user_id,producto", "avatares": "user_id"}
+NUEVAS = {"compras": "user_id,card_id", "sellados": "user_id,producto", "avatares": "user_id", "deseos": "user_id,id"}
 copia = {
     "fecha": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     "proyecto": URL,

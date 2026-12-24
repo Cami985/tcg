@@ -13,6 +13,7 @@ La seguridad está en la base de datos, no en la pantalla. Esconder un botón no
 | Lista de usuarios | No | No | Ver |
 | Emails | No | Solo el suyo | Ver, para copias y avisos |
 | Lo que se pagó y los sellados (`compras` y `sellados`) | No | Solo lo suyo | Ver y cambiar |
+| Lista de deseos (`deseos`) | No | Solo la suya | Ver y escribir el precio |
 | Foto de perfil (`avatares`) | La de una colección pública | La suya, y la de una colección pública | Ver y cambiar |
 
 Las contraseñas no las ve nadie: las gestiona Supabase.

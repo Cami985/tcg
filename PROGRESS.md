@@ -18,6 +18,7 @@ Está publicado, pero la revisión automática no puede verlo. Marca con `[x]` l
 - [ ] El menú de arriba en ordenador se ve bien en Safari y en Firefox (#62).
 - [ ] Con la lupa de arriba, en el iPhone: el teclado se abre solo y las cartas de cada juego salen con foto y precio (#65).
 - [ ] En el iPhone, las cartas brillantes brillan en la Colección y en la ficha, y la lista se mueve con fluidez.
+- [ ] En el iPhone, la pestaña «Deseos» y los corazones van bien.
 
 Comprobado por la persona dueña el 24 de diciembre de 2026:
 
@@ -27,6 +28,7 @@ Comprobado por la persona dueña el 24 de diciembre de 2026:
 
 ## Pendiente
 
+- [ ] **Tabla `deseos` en Supabase** (`supabase/deseos.sql`). Mientras falte, la lista de deseos se guarda solo en cada dispositivo y sin historial; al crearla se sube sola.
 - [ ] **Contraseña de 8 caracteres como mínimo en Supabase** (donde se guardan las cuentas). La web ya lo pide; falta confirmarlo en su panel.
 - [ ] **Web de juegos:** claves de eBay para el precio estimado de los precintados. El programa ya está hecho. Pasos en el
   [`PENDIENTE.md` de juegos](https://github.com/Cami985/juegos/blob/main/PENDIENTE.md).
@@ -50,6 +52,7 @@ Empieza cuando la persona dueña diga que la va a lanzar, no antes.
 ## Hecho
 
 ### 24 de diciembre de 2026
+- Lista de deseos: las cartas que buscas, el precio que quieres pagar y el seguimiento de su precio.
 - «Añadir carta»: foto pequeña en cada resultado, etiqueta «30 aniversario» y búsqueda por «30 aniversario». Las promos MEP y la Colección Clásica del 30.º ya tienen foto en el catálogo.
 - Las cartas brillantes brillan en la Colección, el Inicio, el Catálogo y la ficha.
 - La web sale de Cloudflare en vez de GitHub, y la de juegos se abre en https://juegos.tcgtracker.es (#64). La auditoría, adaptada, comprueba también que esté publicada la última versión.

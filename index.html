@@ -353,7 +353,7 @@ html:has(#viewDlg[open]),html:has(#viewDlg[open]) body{overflow:hidden}
 #viewDlg .vround{flex:none;width:50px;padding:0;display:grid;place-items:center;background:var(--card);color:var(--ink);border:1px solid var(--line)}
 #viewDlg .vpanel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
 #viewDlg .vpanel[hidden],#viewDlg .vpanel [hidden]{display:none}
-#viewDlg.look :is(#vDel,#vEdit,#vHistP,#vInvP){display:none}
+#viewDlg.look :is(#vDel,#vEdit,#vInvP),#viewDlg.look:not(.wish) #vHistP{display:none}
 #viewDlg .vpanel h3{margin:0 0 12px;font:600 18px "Space Grotesk",sans-serif;letter-spacing:-.02em;text-transform:none;color:var(--ink)}
 #viewDlg .vnote{margin:10px 0 0;font-size:13px;color:var(--mute)}#viewDlg h3+div>.vnote:first-child,#viewDlg h3+.vnote{margin-top:0}
 #viewDlg .vshops a{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:52px;padding:8px 0;color:var(--ink);text-decoration:none;font-weight:600}
@@ -706,10 +706,11 @@ header.hero{padding-top:max(clamp(24px,4vw,56px),64px)}
     <div class="vcard" id="vCard" role="button" tabindex="0" aria-label="Ver la carta en grande"><img id="vImg" alt="" draggable="false" referrerpolicy="no-referrer"><div class="foil" id="vFoil" aria-hidden="true" hidden><i></i></div><div class="vph" id="vPh" hidden></div><div class="vglare" aria-hidden="true"></div></div>
     <div class="vpills" id="vPills"></div>
     <div class="vmoney"><div class="vprice" id="vPrice"></div><div class="vsrc" id="vSrc"></div><div class="vchg" id="vChg"></div><div class="vtot" id="vTot"></div></div>
-    <div class="vacts own"><button type="button" class="vadd" id="vAdd"></button><button type="button" class="vround" id="vDel"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 12h12"/></svg></button><button type="button" class="vround" id="vEdit" aria-label="Editar" title="Editar"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button></div>
+    <div class="vacts own"><button type="button" class="vadd" id="vAdd"></button><button type="button" class="vround" id="vWish" aria-pressed="false" hidden><svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.500-4.600-7.500-10.200A4.300 4.300 0 0 1 12 7.200a4.300 4.300 0 0 1 7.500 2.600C19.500 15.400 12 20 12 20z"/></svg></button><button type="button" class="vround" id="vDel"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 12h12"/></svg></button><button type="button" class="vround" id="vEdit" aria-label="Editar" title="Editar"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button></div>
   </div>
   <div class="vside">
     <section class="vpanel"><h3>Precios en tiendas</h3><div id="vShops"></div></section>
+    <section class="vpanel own" id="vWishP" hidden><h3>En tu lista de deseos</h3><form id="vWishF" novalidate><label for="vGoal">Quiero pagar como mucho</label><div class="vpaid"><div class="vin"><input id="vGoal" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00"><span aria-hidden="true">€</span></div><button id="vGoalB" disabled>Guardar</button></div><p class="verr" id="vGoalE" role="alert"></p></form><p class="vnote" id="vGoalN" role="status"></p></section>
     <section class="vpanel" id="vInfoP" hidden><h3>Sobre la carta</h3><div class="vfigs" id="vInfo"></div></section>
     <section class="vpanel" id="vHistP"><h3>Historial del precio</h3><div id="vHist"><div class="vhtop"><b id="vHv"></b><span id="vHd"></span></div>
       <div class="vper" id="vPer" role="group" aria-label="Periodo"><button type="button" data-d="7">7 d</button><button type="button" data-d="31">1 mes</button><button type="button" data-d="92">3 meses</button><button type="button" data-d="0">Todo</button></div>
@@ -1083,6 +1084,9 @@ async function openLook(id,num){const x=cardIdx().find(x=>x.st[0]===id&&x.n===nu
   openView(c);let r;try{r=await lookUp(st,num,c.lang)}catch(e){console.warn(e);r={p:{ok:false,err:true}}}
   c.p=r.p;c.D=r.D;if(look!==c||!$('viewDlg').open)return;fillView();
   if(r.img){const i=new Image();i.referrerPolicy='no-referrer';i.onload=()=>{if(look===c&&$('viewDlg').open)viewImg(i.src)};i.src=r.img}}
+// What the wish list keeps of a catalogue card (column data of supabase/deseos.sql), or null if it is not in the lists loaded
+function wantData(id,num){const x=cardIdx().find(x=>x.st[0]===id&&x.n===num);if(!x)return null;
+  return{name:x.es.slice(0,120),setId:id,setName:String(x.st[1]).slice(0,120),number:numOf(x),lang:SLANG[id]||x.st[6]||ls.lang||'Español',game:x.g,...(x.cm?{cmId:String(x.cm)}:{})}}
 function lookInfo(c){const D=c.D||{},st=setById.get(c.setId),R=[['Set',c.setName],['Número',c.number],['Nombre en inglés',c.en&&fold(c.en)!==fold(c.name)?c.en:''],['Rareza',D.rarity&&!/^(none|ninguna)$/i.test(D.rarity)?D.rarity:c.rar],['Año',st&&window.TCGapp&&TCGapp.yearOf?TCGapp.yearOf(st[0]):''],['Tipo',Array.isArray(D.types)?D.types.join(', '):''],['PS',D.hp],['Ilustración',D.illustrator]].filter(r=>r[1]);
   return R.map(r=>'<div><span>'+r[0]+'</span><b>'+esc(r[1])+'</b></div>').join('')}
 function openView(c){const v=$('viewDlg'),p=priceOf(c),img=$('vImg');
@@ -1096,14 +1100,16 @@ function openView(c){const v=$('viewDlg'),p=priceOf(c),img=$('vImg');
     if(d.image&&v.open&&v.dataset.c===want){const hi=new Image();hi.onload=()=>{if(v.open&&v.dataset.c===want){v._hi=true;viewImg(hi.src)}};hi.src=d.image+'/high.webp'}return}catch(e){}}})()}
   vSwing()}
 function fillView(){const v=$('viewDlg'),c=sheetCard(v.dataset.c);if(!c)return;
-  const p=priceOf(c),x=pick(c),m=$('metric').value,q=+c.qty||1,st=setById.get(c.setId),im=imgOf(p);
+  const p=priceOf(c),x=pick(c),m=$('metric').value,q=+c.qty||1,st=setById.get(c.setId),im=imgOf(p),A=window.TCGapp,w=c.look&&A&&A.want(c)||null;
+  // A wished card also has the price history the automatic task keeps for it
+  v.classList.toggle('wish',!!w);if(c.look&&p)p.hist=w&&w.price?w.price.hist:null;
   if(!c.look&&!v._hi&&im!==v._im||c.look&&v._im===undefined){v._im=im;viewImg(im)}
   $('vPh').textContent=c.name;$('vImg').alt=c.name;
   const fl=foilOf(c);$('vFoil').hidden=!fl;$('vFoil').className='foil big '+fl;vLight();
   setH($('vName'),esc(c.name)+(c.number?' <span class="vnum">'+esc(c.number)+'</span>':''));
   $('vSet').textContent=[c.setName||(st&&st[1])||'Set sin indicar',st&&(window.TCGapp&&TCGapp.serieEs?TCGapp.serieEs(st[3]):st[3])].filter(Boolean).join(' · ');
   const cond=CONDS.find(k=>k[0]===c.cond);
-  setH($('vPills'),c.look?'<span class="pill">No está en tu colección</span>':[c.lang?flagOf(c.lang)+esc(c.lang):'',esc(cond?cond[1]:c.cond||''),esc(finTag(c).replace(' · ','')),esc(spTag(c).replace(' · ',''))].filter(Boolean).map(t=>'<span class="pill">'+t+'</span>').join(''));
+  setH($('vPills'),c.look?'<span class="pill">'+(A&&A.owned(c)?'La tienes':'No está en tu colección')+'</span>':[c.lang?flagOf(c.lang)+esc(c.lang):'',esc(cond?cond[1]:c.cond||''),esc(finTag(c).replace(' · ','')),esc(spTag(c).replace(' · ',''))].filter(Boolean).map(t=>'<span class="pill">'+t+'</span>').join(''));
   const noPrice=c.look?(!p?'Buscando el precio…':p.err?'No se pudo consultar el precio':p.dup?'Precio sin confirmar':'Sin precio en Cardmarket'):p&&!p.quick?'Sin precio en Cardmarket':'Sin precio todavía';
   $('vPrice').textContent=x?fmt(x.v):noPrice;$('vPrice').classList.toggle('none',!x);
   $('vSrc').textContent=x?(p.lowOnly&&c.look?'Cardmarket · precio desde':x.s==='cm'?'Cardmarket · '+(MLBL[m]||''):'Precio estimado'):p&&(ctLow(p)||tpEur(p))?'Mira otras tiendas más abajo':'';$('vSrc').classList.toggle('hint',!x);
@@ -1127,7 +1133,7 @@ function fillView(){const v=$('viewDlg'),c=sheetCard(v.dataset.c);if(!c)return;
   setH($('vShops'),h);
   setH($('vCond'),p?condHtml(c,p,x):'<p class="vnote">Se calculará cuando llegue su precio.</p>');
   $('vInfoP').hidden=!c.look;setH($('vInfo'),c.look?lookInfo(c):'');
-  fillPaid(c,x,q);drawView()}
+  fillPaid(c,x,q);A&&A.wishSheet(c,w,x);drawView()}
 // What the owner paid (private table "compras"; paid is null when it is not available)
 function fillPaid(c,x,q){const box=$('vInvP');box.hidden=!paid;if(!paid)return;
   const n=paid.get(c.id),inp=$('vPaid'),saved=n==null?'':n.toFixed(2).replace('.',',');
@@ -1140,10 +1146,12 @@ function fillPaid(c,x,q){const box=$('vInvP');box.hidden=!paid;if(!paid)return;
 let vSaving=false;
 $('vPaid').addEventListener('input',()=>{$('vPaidE').textContent='';$('vSave').disabled=vSaving||$('vPaid').value.trim()===$('vPaid').dataset.saved});
 const savePaid=(id,n)=>n==null?sb.from('compras').delete().eq('user_id',ME.id).eq('card_id',id):sb.from('compras').upsert({user_id:ME.id,card_id:id,paid:n});
+// What was typed as euros («1.250,50»): a number, null if empty, NaN if it is not an amount
+function eurosOf(t){t=t.replace(/[\s€]/g,'');if(t.includes(','))t=t.replace(/\./g,'').replace(',','.');
+  return t===''?null:/^(\d+\.?\d*|\.\d+)$/.test(t)?Math.round(+t*100)/100:NaN}
 $('vPaidF').addEventListener('submit',async e=>{e.preventDefault();const id=$('viewDlg').dataset.c,inp=$('vPaid'),typed=inp.value;
   if(!paid||vSaving||typed.trim()===inp.dataset.saved)return;
-  let t=typed.replace(/[\s€]/g,'');if(t.includes(','))t=t.replace(/\./g,'').replace(',','.');
-  const n=t===''?null:/^(\d+\.?\d*|\.\d+)$/.test(t)?Math.round(+t*100)/100:NaN;
+  const n=eurosOf(typed);
   if(n!=null&&!(n>=0&&n<=1e6))return void($('vPaidE').textContent='Escribe un importe entre 0 y 1.000.000 €, por ejemplo 12,50.');
   vSaving=true;$('vSave').disabled=true;$('vPaidE').textContent='';let ok=false;
   try{const {error}=await savePaid(id,n);if(error)throw error;ok=true;if(n==null)paid.delete(id);else paid.set(id,n)}
@@ -1162,7 +1170,7 @@ const cmPt=h=>!h.k||h.k==='cm';
 function viewSeries(c,field){const p=priceOf(c),H=(p&&Array.isArray(p.hist)?p.hist:[]).filter(h=>h&&/^\d{4}-\d\d-\d\d$/.test(h.d)).sort((a,b)=>a.d.localeCompare(b.d)),last=H[H.length-1];
   if(!last||!cmPt(last)||!pick(c))return[];const k=field||MK[$('metric').value],f=last[k]>0?k:'t';
   return H.filter(h=>cmPt(h)&&h[f]>0).map(h=>({d:h.d,v:+h[f]}))}
-function drawView(){const v=$('viewDlg');if(!v.open||v.classList.contains('look'))return;const c=cards.get(v.dataset.c);if(!c)return;
+function drawView(){const v=$('viewDlg');if(!v.open)return;const c=sheetCard(v.dataset.c),w=c&&c.look&&window.TCGapp?.want(c);if(!c||c.look&&!w)return;
   const all=viewSeries(c);$('vHist').hidden=all.length<2;$('vHno').hidden=all.length>=2;const svg=$('vChart').firstElementChild;
   if(all.length<2){vPts=[];svg.innerHTML='';return}
   const since=d=>{if(!d)return all;const from=new Date(Date.now()-d*864e5).toISOString().slice(0,10);return all.filter(h=>h.d>=from)};
@@ -1172,7 +1180,7 @@ function drawView(){const v=$('viewDlg');if(!v.open||v.classList.contains('look'
   $('vHv').textContent=fmt(z.v);$('vHd').textContent=signed(diff,a.v>0?diff/a.v*100:null);$('vHd').className=toneOf(diff);
   svg.setAttribute('aria-label','Historial del precio: de '+fmt(a.v)+' el '+dayLbl(a.d)+' a '+fmt(z.v)+' el '+dayLbl(z.d));
   const W=$('vChart').clientWidth,H=$('vChart').clientHeight;if(!W||!H)return;
-  const vs=P.map(h=>h.v),min=Math.min(...vs),max=Math.max(...vs),mine=paid&&paid.get(c.id),showPaid=mine!=null&&mine>=min*.5&&mine<=max*2;
+  const vs=P.map(h=>h.v),min=Math.min(...vs),max=Math.max(...vs),mine=w?w.target:paid&&paid.get(c.id),showPaid=mine!=null&&mine>=min*.5&&mine<=max*2;
   let lo=showPaid?Math.min(min,mine):min,hi=showPaid?Math.max(max,mine):max;const pad=(hi-lo)*.12||hi*.05||1;lo=Math.max(0,lo-pad);hi+=pad;
   const yl=n=>n>=1000?Math.round(n).toLocaleString('es-ES')+' €':fmt(n),ticks=[0,1,2,3].map(i=>lo+(hi-lo)*i/3);
   const pl=Math.max(...ticks.map(t=>yl(t).length))*6.7+8,pr=6,pt=20,pb=20;
@@ -1182,7 +1190,7 @@ function drawView(){const v=$('viewDlg');if(!v.open||v.classList.contains('look'
   let h='<defs><linearGradient id="vGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:'+col+';stop-opacity:.28"/><stop offset="1" style="stop-color:'+col+';stop-opacity:0"/></linearGradient></defs>'
     +ticks.map(t=>'<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(t).toFixed(1)+'" y2="'+Y(t).toFixed(1)+'" style="stroke:var(--line)"/><text x="'+(pl-6)+'" y="'+(Y(t)+4).toFixed(1)+'" text-anchor="end" style="fill:var(--mute)">'+esc(yl(t))+'</text>').join('')
     +'<polygon points="'+vPts[0].x.toFixed(1)+','+(H-pb)+' '+line+' '+vPts[vPts.length-1].x.toFixed(1)+','+(H-pb)+'" fill="url(#vGrad)"/><polyline points="'+line+'" fill="none" style="stroke:'+col+'" stroke-width="2" stroke-linejoin="round"/>';
-  if(showPaid){const y=Y(mine);h+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'" style="stroke:var(--ink)" stroke-dasharray="5 4" opacity=".6"/><text x="'+(W-pr)+'" y="'+(y-5).toFixed(1)+'" text-anchor="end" style="fill:var(--ink);stroke:var(--card);stroke-width:3px;paint-order:stroke">pagaste '+esc(fmt(mine))+'</text>'}
+  if(showPaid){const y=Y(mine);h+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'" style="stroke:var(--ink)" stroke-dasharray="5 4" opacity=".6"/><text x="'+(W-pr)+'" y="'+(y-5).toFixed(1)+'" text-anchor="end" style="fill:var(--ink);stroke:var(--card);stroke-width:3px;paint-order:stroke">'+(w?'quieres pagar ':'pagaste ')+esc(fmt(mine))+'</text>'}
   const lbl=(x,anchor,d)=>'<text x="'+x.toFixed(1)+'" y="'+(H-4)+'" text-anchor="'+anchor+'" style="fill:var(--mute)">'+esc(dayLbl(d))+'</text>';
   h+=lbl(pl,'start',a.d)+lbl(W-pr,'end',z.d);
   if(t1-t0>=2*864e5&&W-pl>200)h+=lbl((pl+W-pr)/2,'middle',new Date((t0+t1)/2).toISOString().slice(0,10));
@@ -1654,7 +1662,7 @@ const syncTheme=()=>{const l=document.documentElement.dataset.theme==='light';do
 document.querySelectorAll('.themeBtn').forEach(b=>b.addEventListener('click',()=>{const t=document.documentElement.dataset.theme==='light'?'dark':'light';document.documentElement.dataset.theme=t;try{localStorage.setItem('tcg-theme',t)}catch(e){}const mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.content=t==='light'?'#ececf0':'#050506';syncTheme();if(typeof draw==='function')try{draw();drawView()}catch(e){}}));syncTheme();
 // What app.js (top bar, tabs, catalogue, profile) needs from this block
 window.TCG={get cards(){return cards},get prices(){return prices},get loaded(){return loaded},get me(){return ME},get prof(){return MYPROF},get owner(){return OWNER},get sb(){return sb},booted:false,
-  priceOf,pick,imgOf,foilHtml,fmt,esc,cut,openView,openDlg,SETS_,setById,setGameOf,gameOf,shown,GAME,setGame,numOf,loadDb,loadPa,findCards,openLook,setPic,priceTag,flagOf,GLOGO,toast};
+  priceOf,pick,imgOf,foilHtml,fmt,esc,cut,openView,openDlg,SETS_,setById,setGameOf,gameOf,shown,GAME,setGame,numOf,loadDb,loadPa,findCards,openLook,setPic,priceTag,lookPrice,ctLow,viewSeries,wantData,eurosOf,refreshView:()=>{if($('viewDlg').open)fillView()},flagOf,GLOGO,toast};
 render();renderStatus();
 // The app chrome appears once we know this is not the landing page
 const appStart=()=>{window.TCG.booted=true;window.TCGapp?.start()};
