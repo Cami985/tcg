@@ -2,7 +2,7 @@
 
 Qué está hecho, qué falta y qué se ha dejado para más adelante. **Actualizado: 24 de diciembre de 2026.**
 
-Entre paréntesis va el número de la propuesta de cambio en GitHub (por ejemplo, #37 es https://github.com/Cami985/tcg/pull/37).
+Entre paréntesis va el número de la propuesta de cambio en GitHub (por ejemplo, #37 es https://github.com/Cartuka/tcg/pull/37).
 
 ## En una mirada
 
@@ -51,6 +51,7 @@ Empieza cuando la persona dueña diga que la va a lanzar, no antes.
 ## Hecho
 
 ### 24 de diciembre de 2026
+- El código pasa a la organización «Cartuka» de GitHub, con sus tareas y claves (#81). La web de juegos sigue en la cuenta personal.
 - Aviso por Telegram cuando la web se acerca a los límites gratis de Supabase y GitHub, o la tarea de precios a su tiempo máximo.
 - Catálogo: unas 2.600 cartas que salían sin foto ya la tienen (de 2.900), y las nuevas se rellenan solas cada semana.
 - «Añadir carta» y «Editar carta»: botones − y + para la cantidad (también se puede escribir el número).

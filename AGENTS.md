@@ -48,8 +48,9 @@ Web para guardar colecciones de cartas **Pokémon**, **Riftbound** y **Dragon Ba
 sus amigos); cada uno gestiona su colección, y una colección pública se ve en solo lectura con su nombre de usuario exacto.
 
 - **Web:** https://tcgtracker.es (dominio comprado en Hostinger; DNS en Cloudflare). Colecciones: `https://tcgtracker.es/<usuario>`,
-  por ejemplo https://tcgtracker.es/carles. La dirección antigua `https://cami985.github.io/tcg/` redirige al dominio.
-- **Repositorio:** https://github.com/Cami985/tcg (público). Hay otra web de la misma persona, **juegos**
+  por ejemplo https://tcgtracker.es/carles. La dirección antigua `https://cami985.github.io/tcg/` dejó de funcionar al traspasar el repositorio.
+- **Repositorio:** https://github.com/Cartuka/tcg (público), en la organización gratuita «Cartuka» de GitHub, que maneja la persona dueña desde su cuenta personal
+  (traspasado el 24-12-2026; los enlaces a `Cami985/tcg` redirigen: no crees nunca un repositorio con ese nombre). Hay otra web de la misma persona, **juegos**
   (https://github.com/Cami985/juegos), que comparte el proyecto de Supabase y las cuentas de usuario (ver más abajo).
 
 ## Arquitectura
@@ -192,7 +193,7 @@ También avisa de cada registro nuevo (con el email enmascarado, por ejemplo `c*
   «Verify JWT» está **desactivado** en esta función: Telegram no manda JWT.
 - **Secretos de la función** (Supabase → Edge Functions → Secrets): `TELEGRAM_TOKEN`, `TELEGRAM_CHAT_ID`, `CLOUDFLARE_TOKEN` (opcional: token de **usuario** de Cloudflare,
   no de cuenta, solo con «Workers Builds Configuration: Read», para `/almacenamiento`) y `GITHUB_TOKEN`
-  (token *fine-grained* de GitHub con «Actions: read and write» solo en `tcg`, para `/auditoria`; con la caducidad que se eligió al crearlo; recomendado 1 año).
+  (token *fine-grained* de GitHub con «Actions: read and write» e «Issues: read» solo en `tcg` y **dueño «Cartuka»**: uno creado para la cuenta personal no sirve; con la caducidad que se eligió al crearlo; recomendado 1 año).
   `SUPABASE_URL` y la clave secreta las pone Supabase solo.
 - **Publicar cambios:** no hay CLI ni clave de administración. La persona dueña pega el código en Supabase → Edge Functions →
   `telegram-bot` → editor → Deploy. Dale el enlace «raw» del archivo en la rama. Si cambias el menú de órdenes, que ejecute también
