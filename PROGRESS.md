@@ -28,7 +28,6 @@ Comprobado por la persona dueña el 24 de diciembre de 2026:
 
 ## Pendiente
 
-- [ ] **Tabla `deseos` en Supabase** (`supabase/deseos.sql`). Mientras falte, la lista de deseos se guarda solo en cada dispositivo y sin historial; al crearla se sube sola.
 - [ ] **Contraseña de 8 caracteres como mínimo en Supabase** (donde se guardan las cuentas). La web ya lo pide; falta confirmarlo en su panel.
 - [ ] **Web de juegos:** claves de eBay para el precio estimado de los precintados. El programa ya está hecho. Pasos en el
   [`PENDIENTE.md` de juegos](https://github.com/Cami985/juegos/blob/main/PENDIENTE.md).
@@ -52,7 +51,7 @@ Empieza cuando la persona dueña diga que la va a lanzar, no antes.
 ## Hecho
 
 ### 24 de diciembre de 2026
-- Lista de deseos: las cartas que buscas, el precio que quieres pagar y el seguimiento de su precio.
+- Lista de deseos: las cartas que buscas, el precio que quieres pagar y el seguimiento de su precio (#73).
 - Cartas jumbo (tamaño grande): 369 en un set propio, en «Añadir carta», la lupa y el Catálogo, con su foto y el precio de su producto en Cardmarket (340 lo tienen).
 - «Añadir carta»: foto pequeña en cada resultado, etiqueta «30 aniversario» y búsqueda por «30 aniversario». Las promos MEP y la Colección Clásica del 30.º ya tienen foto en el catálogo.
 - Las cartas brillantes brillan en la Colección, el Inicio, el Catálogo y la ficha.
