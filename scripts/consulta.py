@@ -22,7 +22,8 @@ CT = "https://api.cardtrader.com/api/v2/"
 UA = {"User-Agent": "tcg-tracker"}
 # Same list as in refresh_prices.py: Cardmarket products that CardTrader lists without a card_market_ids link.
 RB_CT_EXTRA = {923947: 400787, 923946: 400788, 923945: 400789, 923944: 400790, 923943: 400791}
-CT_PK_SETS = {"151c": 4010}  # Pokémon sets of cards.js whose pictures come from CardTrader
+CT_PK_SETS = {"151c": 4010, "30th-c": 4679, "mep": 4280}  # Pokémon sets of cards.js whose pictures come from CardTrader
+CT_PK_NUM = {"mep": "MEP"}   # of those, the ones that TCGdex prices: only the picture is saved, found by this code and the number
 NEWEST = 40                  # older sets with a missing picture are not asked again every week
 
 
@@ -113,6 +114,9 @@ def pokemon():
         p, f = printed.get(s, {}), fix.get(s, {})
         known = [(r[0], p[r[0]][1], 0) if len(p.get(r[0]) or []) > 1 and p[r[0]][1] else (r[0], *f[str(r[0])])
                  for r in rows if len(p.get(r[0]) or []) > 1 and p[r[0]][1] or str(r[0]) in f]
+        if s in CT_PK_NUM:
+            have = {k[0] for k in known}
+            known += [(r[0], 0, 0) for r in rows if r[0] not in have]
         if known:
             out[s] = known
     return out, {s: e for s, e in CT_PK_SETS.items() if s in out}
@@ -124,6 +128,16 @@ GAMES = [("Riftbound", riftbound, 22, True), ("Dragon Ball", dragonball, 13, Tru
 
 
 # ---- CardTrader pictures ----
+
+def by_number(blueprints, code):
+    """{printed number: blueprint} of the normal version of each promo («MEP 096»): no staff stamps, no jumbo cards."""
+    out = {}
+    for b in blueprints or []:
+        m = re.search(r"\b%s ?(\d+)\b" % code, b.get("version") or "")
+        if m and b.get("category_id") == 73 and "staff" not in b["version"].lower():
+            out.setdefault(m[1], b["id"])
+    return out
+
 
 class Pictures:
     """Blueprints of the expansions asked to CardTrader, and the picture file name of each."""
@@ -223,13 +237,14 @@ def game(name, loader, guide, created, with_foil):
         sets = {s: [(cid, cm, by_cm.get(cm, 0) or (field(((old[s] or {}).get(cid)), 5, 0) if failed else 0))
                     for cid, cm, _ in rows] for s, rows in sets.items()}
     elif name.startswith("Pokémon ("):
-        # 151c: blueprint and picture by Cardmarket id
+        # Blueprint and picture by Cardmarket id, or by printed number
         got = pics.export(exps.values())
         for s, e in exps.items():
             by_cm = {cm: b["id"] for b in got[e] or [] for cm in b.get("card_market_ids") or []}
+            nums = by_number(got[e], CT_PK_NUM[s]) if s in CT_PK_NUM else {}
             keep = got[e] is None
             ok = ok and not keep
-            sets[s] = [(cid, cm, by_cm.get(cm, 0) or (field((old[s] or {}).get(cid), 5, 0) if keep else 0))
+            sets[s] = [(cid, cm, by_cm.get(cm, 0) or nums.get(cid, 0) or (field((old[s] or {}).get(cid), 5, 0) if keep else 0))
                        for cid, cm, _ in sets[s]]
     else:
         newest = set(sorted((s for s in sets if exps.get(s)), key=lambda s: -exps[s])[:NEWEST])
@@ -264,7 +279,7 @@ def game(name, loader, guide, created, with_foil):
             if name.startswith("Pokémon ("):
                 g = guide.get(cm) or {}
                 row += [round(next((g[k] for k in ("avg7-holo", "trend-holo") if (g.get(k) or 0) > 0), 0), 2),
-                        cheapest(bp) if bp and not cm else 0]
+                        cheapest(bp) if bp and not cm and s not in CT_PK_NUM else 0]
             if not (any(price) or cm or bp):
                 continue
             while row and row[-1] in (0, ""):
