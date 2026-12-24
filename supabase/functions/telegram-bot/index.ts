@@ -14,8 +14,8 @@
 // Secretos de la función (Supabase → Edge Functions → Secrets):
 //   TELEGRAM_TOKEN    token del bot (de @BotFather)
 //   TELEGRAM_CHAT_ID  tu chat: el bot ignora a cualquier otra persona
-//   GITHUB_TOKEN      token de GitHub con permiso «Actions: read and write» solo en el repositorio tcg
-//                     (si juegos pasa a ser privado, necesitará también permiso sobre ese repositorio para contar sus minutos)
+//   GITHUB_TOKEN      token de GitHub con permisos «Actions: read and write» e «Issues: read» solo en el repositorio tcg (dueño: Cartuka)
+//                     (juegos es de otro dueño: si pasa a ser privado, hará falta otro token para contar sus minutos)
 //   CLOUDFLARE_TOKEN  (opcional) token de usuario de Cloudflare con un solo permiso, «Workers Builds Configuration: Read»,
 //                     para contar en /almacenamiento los minutos de publicación. Sin él, /almacenamiento funciona y dice que falta.
 // Supabase ya da a la función su propia dirección y clave secreta (no hay que añadirlas): las usa
@@ -23,9 +23,9 @@
 // Seguridad: Telegram firma cada llamada con una clave derivada del token del bot (la configura
 // el workflow «Configurar bot de Telegram»), así que nadie más puede hacerse pasar por Telegram.
 
-const REPO = "Cami985/tcg";
+const REPO = "Cartuka/tcg";
 // Repositorios cuyo tamaño da /almacenamiento (los públicos se leen sin permisos extra).
-const REPOS_TAMANO: [string, string][] = [["Cami985/tcg", "Cartas (tcg)"], ["Cami985/juegos", "Juegos"]];
+const REPOS_TAMANO: [string, string][] = [["Cartuka/tcg", "Cartas (tcg)"], ["Cami985/juegos", "Juegos"]];
 const WORKFLOW = "auditoria.yml";
 const TOKEN = Deno.env.get("TELEGRAM_TOKEN") ?? "";
 const CHAT = Deno.env.get("TELEGRAM_CHAT_ID") ?? "";

@@ -38,7 +38,7 @@ Pedido por la persona dueña para que no le copien la web. **Pasos 1 a 5 hechos 
 **Orden (cada paso, con el «sí» de la persona dueña):**
 1. Copia de prueba en `*.workers.dev` de las dos webs, conectadas a GitHub. El dominio sigue en GitHub.
 2. Añadir `tcgtracker.es` a Cloudflare con los mismos registros de hoy, en modo «solo DNS»: A `185.199.108.153`, `.109.153`, `.110.153` y `.111.153`;
-   `www` CNAME `cami985.github.io`; MX `0 .`; TXT `v=spf1 -all`; `_dmarc` TXT `v=DMARC1; p=reject`. No hay DNSSEC (sin registro DS).
+   `www` CNAME `cami985.github.io` (desde el traspaso del 24-12-2026 sería `cartuka.github.io`); MX `0 .`; TXT `v=spf1 -all`; `_dmarc` TXT `v=DMARC1; p=reject`. No hay DNSSEC (sin registro DS).
 3. Cambiar los servidores de nombres en Hostinger (hoy `aurora` y `nebula.dns-parking.com`). La web sigue saliendo de GitHub. Hasta 24 horas.
 4. Pasar `tcgtracker.es` a la copia de Cloudflare; `www` redirige al dominio. Activar «Always Use HTTPS» y desactivar
    «Email Address Obfuscation» (cambia el HTML). Volver atrás: poner otra vez los registros del paso 2, mientras GitHub Pages siga encendido.
@@ -57,8 +57,9 @@ Desde el 24-12-2026 «Precios» busca cartas nuevas cada 3 horas en vez de cada 
 
 **Qué hay que adaptar antes de hacerlos privados:**
 - Hecho: `scripts/auditoria.mjs` ya no depende de GitHub Pages ni de leer el repositorio `juegos`.
-- Bot: con `tcg` en privado, `/estado` lee el informe de un issue y `GITHUB_TOKEN` necesitará también «Issues: read» (lo cambia la persona dueña en GitHub).
+- Bot: con `tcg` en privado, `/estado` lee el informe de un issue: la clave `GITHUB_TOKEN` necesita «Issues: read» (pedido al crear la del 24-12-2026).
   El botón `publicar:<id>` ya no se usa y se puede quitar.
-- Bot: el token `GITHUB_TOKEN` solo ve `tcg`, así que `/almacenamiento` (tamaño y minutos) dirá «no se pudo consultar» para `juegos`, hasta que se le dé permiso «Actions: read» y «Metadata: read» también sobre ese repositorio (en GitHub, sin cambiar el token). El enlace «raw» para publicar funciones pide sesión.
+- Bot: `tcg` es de la organización Cartuka y `juegos` de la cuenta personal, y una clave limitada de GitHub solo vale para un dueño. Con `juegos` en privado, `/almacenamiento` y
+  `scripts/crecimiento.mjs` no podrán leerlo: harían falta una segunda clave o quitarlo de la cuenta. Los 2.000 minutos son por dueño, así que ya no se comparten. El enlace «raw» para publicar funciones pide sesión.
 - Quitar los archivos `CNAME` y `.nojekyll`.
 - Pendiente en Supabase (Authentication → URL Configuration): añadir `https://juegos.tcgtracker.es/**`. Solo afecta a registrarse desde la web de juegos.

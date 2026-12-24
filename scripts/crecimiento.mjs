@@ -7,7 +7,7 @@
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 
-const REPO = process.env.GITHUB_REPOSITORY || "Cami985/tcg";
+const REPO = process.env.GITHUB_REPOSITORY || "Cartuka/tcg";
 const REPOS = [REPO, "Cami985/juegos"];
 const MB = 1024 ** 2;
 
