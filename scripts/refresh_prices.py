@@ -218,6 +218,28 @@ def fetch(url):
     FAILED.add(url)
     return None
 
+# Cardmarket price guides: fewest products with a price a complete file has, about 85 % of the count on 2026-12-24
+# (73,395 Pokémon, 14,185 Dragon Ball, 1,907 Riftbound). The guides only grow.
+GUIDE_MIN = {6: 62000, 13: 12000, 22: 1600}
+SHORT = set()  # games whose guide arrived incomplete during this process: sync.py ends in red
+
+def price_guide(game):
+    """Cardmarket's price guide of a game, or None if it cannot be downloaded or arrives incomplete (then it counts as
+    a failed source, so the cards keep their previous price)."""
+    url = CM + "priceGuide/price_guide_%d.json" % game
+    g = fetch(url)
+    if g is None:
+        return None
+    n = sum(1 for p in (g.get("priceGuides") or []) if any((p.get(k) or 0) > 0 for k in
+            ("trend", "avg", "avg30", "trend-foil", "trend-holo")))
+    if n >= GUIDE_MIN[game]:
+        return g
+    warn("aviso: la lista de precios %d de Cardmarket llega incompleta (%d con precio, mínimo %d): no se usa" % (game, n, GUIDE_MIN[game]))
+    FAILED.add(url)
+    SHORT.add(game)
+    _cache.pop(url, None)  # ask again for the next user
+    return None
+
 def norm(n):
     n = str(n or "").strip().split("/")[0].strip().upper()
     m = re.match(r"^([A-Z]*)0*(\d+)([A-Z]*)$", n)
@@ -430,7 +452,7 @@ def is_rb(c):
 def rb_data():
     """Riftbound guide (Cardmarket game 22) and the dotgg list: printed code -> {cm, img, usd}."""
     if "rb" not in _cache:
-        g = fetch(CM + "priceGuide/price_guide_22.json") or {"priceGuides": []}
+        g = price_guide(22) or {"priceGuides": []}
         pr = fetch(CM + "productList/products_singles_22.json") or {"products": []}
         d = fetch(RB_API) or {"names": [], "data": []}
         rows = [dict(zip(d["names"], r)) for r in d["data"]]
@@ -585,7 +607,7 @@ def db_catalog():
 def db_data():
     """Cardmarket guide and product list of Dragon Ball Super (game 13, Masters and Fusion World together)."""
     if "db" not in _cache:
-        g = fetch(CM + "priceGuide/price_guide_13.json") or {"priceGuides": []}
+        g = price_guide(13) or {"priceGuides": []}
         pr = fetch(CM + "productList/products_singles_13.json") or {"products": []}
         if not g["priceGuides"]:
             FAILED.add("db")
@@ -732,10 +754,10 @@ def main(src, dst, existing=None, imgdir=None):
     cards = json.load(open(src, encoding="utf8"))
     old = json.load(open(existing, encoding="utf8")) if existing else {}
     imgs = {}
-    guide = fetch(CM + "priceGuide/price_guide_6.json")
+    guide = price_guide(6)
     prods = fetch(CM + "productList/products_singles_6.json")
     if not guide:
-        sys.exit("No se pudo descargar el índice de precios de Cardmarket")
+        sys.exit("El índice de precios de Cardmarket no se pudo descargar o llegó incompleto")
     G = {p["idProduct"]: p for p in guide["priceGuides"]}
     P = {p["idProduct"]: p for p in (prods or {}).get("products", [])}
     token = ct_token()

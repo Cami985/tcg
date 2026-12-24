@@ -23,7 +23,7 @@ Abrirla al público general es una posibilidad, no una decisión tomada.
 | Botón + | Añadir una carta: set, número, idioma, estado y cantidad |
 | Colección | Las tres cartas más valiosas, el valor total, las variaciones de precio y tus cartas, con buscador, filtros y orden. Siempre dice de qué juego son |
 | Ficha de carta | Precio, historial, precio orientativo por estado, tiendas y lo que pagaste |
-| Perfil | Nombre de usuario, colección pública o privada, foto, estilo, tema claro u oscuro y eliminar la cuenta |
+| Perfil | Nombre de usuario, colección pública o privada, foto, estilo, tema claro u oscuro, descargar la colección (archivo CSV para Excel) y eliminar la cuenta |
 | Entrar | Entrar, crear cuenta y recuperar la contraseña con un enlace por email |
 
 **Visitantes** (sin cuenta, o en la colección de otra persona): solo Inicio y Colección, con precios y sin poder cambiar nada. El enlace de una colección se abre en Colección.
