@@ -55,7 +55,9 @@ const cache=new Map();
 function resolve(key,fn){let e=cache.get(key);if(!e){e={url:undefined};e.p=Promise.resolve().then(fn).catch(()=>null).then(u=>new Promise(ok=>{if(!u)return ok(null);const i=new Image();i.referrerPolicy='no-referrer';i.onload=()=>ok(u);i.onerror=()=>ok(null);i.src=u})).then(u=>(e.url=u));cache.set(key,e)}return e}
 const dexUrl=(serie,setId,rest)=>DEX[serie]?'https://assets.tcgdex.net/en/'+DEX[serie]+'/'+encodeURIComponent(setId)+'/'+rest:null;
 function catImg(setId,num,serie){return resolve('i|'+setId+'|'+num,async()=>{if(window.TCG_IMG){const u=await window.TCG_IMG(setId,num);if(u)return u}
-  await loadMeta();return meta.imgs.includes(setId)?dexUrl(serie,setId,encodeURIComponent(num)+'/low.webp'):T.setPic(setId,num)})}
+  // First the pictures of our own lists: they are there because TCGdex does not have that card
+  const u=await T.setPic(setId,num).catch(()=>null);if(u)return u;
+  await loadMeta();return meta.imgs.includes(setId)?dexUrl(serie,setId,encodeURIComponent(num)+'/low.webp'):null})}
 function logoOf(setId){return resolve('l|'+setId,async()=>{if(window.TCG_LOGO){const u=await window.TCG_LOGO(setId);if(u)return u}
   await loadMeta();const st=T.setById.get(setId);return st&&(meta.logos||meta.imgs).includes(setId)?dexUrl(st[3],setId,'logo.webp'):null})}
 // A series shows the logo of its most representative set: the one with its name, otherwise the oldest one with a logo

@@ -1053,8 +1053,14 @@ const CT_IMG='https://www.cardtrader.com/uploads/blueprints/image/',packs=new Ma
 const CT_PICS=new Set(['mep','30th-c']);
 const packOf=id=>{let e=packs.get(id);if(!e){e=fetch('vendor/consulta/'+encodeURIComponent(id)+'.json?v='+Math.floor(Date.now()/864e5)).then(r=>{if(r.status===404)return{};if(!r.ok)throw new Error(r.status);return r.json()});e.catch(()=>packs.delete(id));packs.set(id,e)}return e};
 const packImg=r=>r&&r[5]&&r[6]?CT_IMG+r[5]+'/show_'+encodeURIComponent(r[6]):null;
-// Picture of a catalogue card that TCGdex does not have, or null
-const setPic=async(id,num)=>{const st=setById.get(id);return st&&(noDex(st)||setGameOf(st)!=='pk'||CT_PICS.has(id))?packImg(((await packOf(id)).c||{})[num]):null};
+// vendor/fotos.json (scripts/fotos.py, every week): pictures of the cards that the usual source of their set does not have.
+// "123/file.jpg" is from CardTrader and "es/sm/sm3.5/1" from TCGdex; with "=" in front, it is the normal version of the same card.
+let fotoP=null;
+const fotoOf=async(id,num)=>{fotoP=fotoP||fetch('vendor/fotos.json?v='+Math.floor(Date.now()/864e5)).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+  try{return((await fotoP).c[id]||{})[num]||''}catch(e){fotoP=null;return''}};
+const fotoUrl=(v,big)=>{const m=/^=?(\d+)\/([^/]+)$/.exec(v);return m?packImg([,,,,,m[1],m[2]]):/^=?[a-z]{2}\/./.test(v)?'https://assets.tcgdex.net/'+v.replace('=','')+(big?'/high.webp':'/low.webp'):null};
+// Picture of a catalogue card that TCGdex does not have in English, or null
+const setPic=async(id,num,big)=>{const st=setById.get(id);return(st&&(noDex(st)||setGameOf(st)!=='pk'||CT_PICS.has(id))?packImg(((await packOf(id)).c||{})[num]):null)||fotoUrl(await fotoOf(id,num),big)};
 // A card of TCGdex in one language, or null if it does not have it. Kept for 6 hours, so the search and the sheet share it.
 const dexes=new Map();
 function dexGet(l,tid){const k=l+'|'+tid;let e=dexes.get(k);if(e&&Date.now()-e.t<216e5)return e.p;
@@ -1081,11 +1087,12 @@ async function lookPrice(st,num){const pr=typeof PRINTED==='object'&&PRINTED&&PR
 async function priceTag(id,num){const st=setById.get(id);if(!st)return'';const {p}=await lookPrice(st,num),x=pick({look:true,p});return x?(p.lowOnly?'desde ':'')+fmt(x.v):p.err?'No disponible':ctLow(p)?'desde '+fmt(ctLow(p))+' en CardTrader':p.dup?'Sin confirmar':'Sin precio'}
 // Everything the sheet shows; texts and picture in the language of the card if TCGdex has them
 async function lookUp(st,num,lang){const l=VLANG[lang],[P,L]=await Promise.all([lookPrice(st,num),l&&l!=='en'&&setGameOf(st)==='pk'&&!noDex(st)?dexGet(l,st[0]+'-'+num).catch(()=>null):null]);
-  const D=L||P.D,im=L&&L.image||P.D&&P.D.image;return{p:P.p,img:im?im+'/high.webp':packImg(P.r)||await setPic(st[0],num).catch(()=>null),D}}
+  const D=L||P.D,im=L&&L.image||P.D&&P.D.image,own=im?im+'/high.webp':packImg(P.r);
+  return{p:P.p,img:own||await setPic(st[0],num,true).catch(()=>null),near:!own&&(await fotoOf(st[0],num))[0]==='=',D}}
 async function openLook(id,num){const x=cardIdx().find(x=>x.st[0]===id&&x.n===num);if(!x)return;const st=x.st;
   const c=look={look:true,id:'look:'+id+'|'+num,num,game:x.g,name:x.es,en:x.g==='pk'?x.en:'',rar:x.g==='pk'?'':x.en,setId:id,setName:st[1],number:numOf(x).split('~')[0],lang:SLANG[id]||st[6]||ls.lang||'Español',cond:'',qty:1,cmId:x.cm||null,p:undefined};
   openView(c);let r;try{r=await lookUp(st,num,c.lang)}catch(e){console.warn(e);r={p:{ok:false,err:true}}}
-  c.p=r.p;c.D=r.D;if(look!==c||!$('viewDlg').open)return;fillView();
+  c.p=r.p;c.D=r.D;c.near=r.near;if(look!==c||!$('viewDlg').open)return;fillView();
   if(r.img){const i=new Image();i.referrerPolicy='no-referrer';i.onload=()=>{if(look===c&&$('viewDlg').open)viewImg(i.src)};i.src=r.img}}
 // What the wish list keeps of a catalogue card (column data of supabase/deseos.sql), or null if it is not in the lists loaded
 function wantData(id,num){const x=cardIdx().find(x=>x.st[0]===id&&x.n===num);if(!x)return null;
@@ -1127,7 +1134,8 @@ function fillView(){const v=$('viewDlg'),c=sheetCard(v.dataset.c);if(!c)return;
     h='<div class="vshops">'+L.map((r,i)=>(i===1?'<p class="vother">Otras tiendas, para comparar</p>':'')+'<a'+(i?'':' class="main"')+' href="'+esc(r[1])+'" target="_blank" rel="noopener"><span>'+esc(r[0])+'<small>'+esc(r[3])+'</small></span><b>'+esc(r[2]||'Ver')+'</b></a>').join('')+(c.look?'':sellLink(c))+'</div>';
     if(p.ok&&!p.lowOnly&&!(p.src&&p.src.est)){const F=[['Tendencia',p.trend],['Media 7 días',p.avg7],['Media 30 días',p.avg30],['Desde',p.low],['Holo reverse',p.rev]].filter(f=>f[1]>0);
       if(F.length)h+='<p class="vnote">En Cardmarket</p><div class="vfigs" style="margin-top:6px">'+F.map(f=>'<div><span>'+f[0]+'</span><b>'+esc(fmt(f[1]))+'</b></div>').join('')+'</div>'}
-    if(c.look){if(p.err)h+='<p class="vnote">No hemos podido leer su precio. Comprueba la conexión y vuelve a abrir la carta.</p>';
+    if(c.look){if(c.near)h+='<p class="vnote">La foto es de la versión normal de esta carta: no hemos encontrado la de esta edición.</p>';
+      if(p.err)h+='<p class="vnote">No hemos podido leer su precio. Comprueba la conexión y vuelve a abrir la carta.</p>';
       else if(p.dup)h+='<p class="vnote">No podemos asegurar cuál es esta carta en Cardmarket, así que no damos un precio que podría ser de otra.'+(ctLow(p)?' Mira el de CardTrader, que sí es de esta.':'')+'</p>';
       else if(p.ok)h+='<p class="vnote">'+(p.foil?'Es el precio de la versión foil (brillante). ':'')+(p.at?'Precios del '+esc(dayLbl(p.at))+(p.live?'.':'; se renuevan cada semana.'):'')+' No distinguen idioma ni estado.</p>'}
     else if(no.length)h+='<p class="vnote">No está en '+esc(no.join(' ni en '))+'.</p>'}
