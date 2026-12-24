@@ -41,7 +41,7 @@ Empieza cuando la persona dueña diga que la va a lanzar, no antes.
 
 ## Para más adelante
 
-- **GitHub privado** (cartas y juegos). Aprobado, sin empezar. Antes hay que mover la web a Cloudflare Pages, otro alojamiento gratuito.
+- **GitHub privado** (cartas y juegos). Aprobado. La web ya está en Cloudflare; falta esperar unos días y hacerlos privados.
   Detalles en `PENDIENTE.md`.
 - **Avisos por email cuando una carta sube de precio.** Idea aprobada, sin empezar. Detalles en `PENDIENTE.md`.
 - **App en App Store y Google Play.** Sin decidir. De momento la web se puede instalar en el móvil.
@@ -49,6 +49,7 @@ Empieza cuando la persona dueña diga que la va a lanzar, no antes.
 ## Hecho
 
 ### 24 de diciembre de 2026
+- La web sale de Cloudflare en vez de GitHub, y la de juegos se abre en https://juegos.tcgtracker.es (#64). La auditoría, adaptada, comprueba también que esté publicada la última versión.
 - Precio correcto en las cartas Pokémon antiguas (~2.600 llevaban el precio de otra carta o ninguno), al añadirlas y en el buscador; las 38 que no se pueden asegurar enseñan el de CardTrader si hay ofertas (#69).
 - Buscador para consultar cualquier carta (imagen, precio, datos y tiendas) sin añadirla a la colección (#65), con el precio en cada resultado (#68).
 - Los precios de las cartas nuevas se buscan cada 3 horas, en vez de cada hora, para gastar menos minutos de GitHub (#67).

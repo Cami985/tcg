@@ -8,7 +8,7 @@ La explicación detallada de cada archivo y tarea está en [AGENTS.md](AGENTS.md
 | Pieza | Qué hace |
 |---|---|
 | **GitHub** | Guarda el código |
-| **GitHub Pages** | Publica la web en tcgtracker.es desde la rama `main` (la versión oficial del código) |
+| **Cloudflare** | Publica la web en tcgtracker.es desde la rama `main` (la versión oficial del código) y lleva los DNS del dominio |
 | **GitHub Actions** | Ejecuta las tareas automáticas |
 | **Supabase** | Cuentas, base de datos e imágenes de las cartas |
 | **Bot de Telegram** | Avisa a Carles y lanza algunas tareas |
@@ -56,4 +56,4 @@ Si una fuente falla, se conserva el precio anterior.
 
 ## Pendiente
 
-- Mover la web a Cloudflare Pages para tener el código en privado: es una idea aprobada, en [PENDIENTE.md](PENDIENTE.md).
+- Poner los repositorios en privado: aprobado, en [PENDIENTE.md](PENDIENTE.md). La web ya está en Cloudflare.
