@@ -1,0 +1,6 @@
+# Protecciones que Cloudflare añade a todas las páginas. Este archivo no se publica como página.
+# Ninguna otra web puede enseñar Cartuka dentro de la suya (evita pulsaciones engañosas), y el navegador respeta el tipo de cada archivo.
+/*
+  Content-Security-Policy: frame-ancestors 'none'
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff

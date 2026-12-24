@@ -7,6 +7,7 @@
 create or replace function public.check_card()
 returns trigger
 language plpgsql
+set search_path = ''
 as $$
 declare
   d jsonb := new.data;
