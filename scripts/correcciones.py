@@ -158,7 +158,7 @@ def singles(expansion):
 
 
 def main(args):
-    cat = {s: [str(r[0]) for r in rows] for s, rows in const("cards.js", "CARDS").items() if rows and s not in CT_PK_SETS and s != "metal"}
+    cat = {s: [str(r[0]) for r in rows] for s, rows in const("cards.js", "CARDS").items() if rows and s not in CT_PK_SETS and s not in ("metal", "jumbo")}
     try:
         old = json.loads(OUT.read_text(encoding="utf8"))
     except OSError:

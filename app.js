@@ -33,7 +33,7 @@ let meta={sets:{},imgs:[],logos:null},metaP=null;
 function loadMeta(){return metaP||(metaP=fetch('catalogo.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{meta={sets:j.sets||{},imgs:j.imgs||[],logos:j.logos||null};schedule()}).catch(()=>{}))}
 const yearOf=id=>{const y=parseInt(meta.sets[id],10);return y>1990?y:0};
 function series(){const M=new Map();for(const s of sets()){let x=M.get(s[3]);if(!x){x={k:s[3],sets:[],g:T.setGameOf(s),y0:0,y1:0};M.set(s[3],x)}x.sets.push(s);const y=yearOf(s[0]);if(y){x.y1=Math.max(x.y1,y);x.y0=x.y0?Math.min(x.y0,y):y}}
-  const last=k=>['Metálicas','Miscellaneous','McDonald\'s Collection','Trainer kits','POP'].includes(k)?1:0;
+  const last=k=>['Jumbo','Metálicas','Miscellaneous','McDonald\'s Collection','Trainer kits','POP'].includes(k)?1:0;
   return [...M.values()].sort((a,b)=>last(a.k)-last(b.k)||(a.y1&&b.y1?b.y1-a.y1:0))}
 const years=x=>x.y1?(x.y0===x.y1?String(x.y1):x.y0+' – '+x.y1):'';
 
