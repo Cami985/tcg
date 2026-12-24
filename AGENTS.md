@@ -175,9 +175,9 @@ Si se lanza desde una rama que no es `main`, no publica nada: sirve para probar 
 
 ## Bot de Telegram (`supabase/functions/telegram-bot/index.ts`)
 
-Edge Function de Supabase (Deno), sin IA. Órdenes: `/auditoria` (lanza el workflow de auditoría), `/estado` (último informe y, encima, los minutos del mes: GitHub Actions, de 2.000, y publicaciones en Cloudflare, de 3.000; son estimaciones propias que suman la duración de cada tarea y cada publicación de `tcg` y `juegos`),
+Edge Function de Supabase (Deno), sin IA. Órdenes: `/auditoria` (lanza el workflow de auditoría), `/estado` (último informe),
 `/usuarios` (cuentas y actividad, separando cartas y juegos), `/almacenamiento` (base de datos por web, imágenes y tamaño de los
-repositorios `tcg` y `juegos`), `/copia` (última copia de seguridad, tamaño y cuántas hay guardadas; con botón si falló) y `/ayuda`. Cada lunes llega solo el informe de la auditoría, y cualquier otro día si encuentra errores.
+repositorios `tcg` y `juegos`; debajo, los minutos del mes: GitHub Actions, de 2.000, y publicaciones en Cloudflare, de 3.000; son estimaciones propias que suman la duración de cada tarea y cada publicación de `tcg` y `juegos`), `/copia` (última copia de seguridad, tamaño y cuántas hay guardadas; con botón si falló) y `/ayuda`. Cada lunes llega solo el informe de la auditoría, y cualquier otro día si encuentra errores.
 También avisa de cada registro nuevo (con el email enmascarado, por ejemplo `c***@g***.com`), una sola vez por cuenta: la marca `aviso_registro` va en el `app_metadata` de la cuenta, que solo cambia la clave secreta.
 
 - **Botones:** `callback_data` = `fix:precios`, `fix:catalogo`, `fix:copia` o `fix:publicar:<id de la ejecución>`; cualquier otra
@@ -186,7 +186,7 @@ También avisa de cada registro nuevo (con el email enmascarado, por ejemplo `c*
   `X-Telegram-Bot-Api-Secret-Token` igual al **sha256 (hex) del token del bot**. El workflow la configura con `setWebhook`.
   «Verify JWT» está **desactivado** en esta función: Telegram no manda JWT.
 - **Secretos de la función** (Supabase → Edge Functions → Secrets): `TELEGRAM_TOKEN`, `TELEGRAM_CHAT_ID`, `CLOUDFLARE_TOKEN` (opcional: token de **usuario** de Cloudflare,
-  no de cuenta, solo con «Workers Builds Configuration: Read», para `/estado`) y `GITHUB_TOKEN`
+  no de cuenta, solo con «Workers Builds Configuration: Read», para `/almacenamiento`) y `GITHUB_TOKEN`
   (token *fine-grained* de GitHub con «Actions: read and write» solo en `tcg`, para `/auditoria`; con la caducidad que se eligió al crearlo; recomendado 1 año).
   `SUPABASE_URL` y la clave secreta las pone Supabase solo.
 - **Publicar cambios:** no hay CLI ni clave de administración. La persona dueña pega el código en Supabase → Edge Functions →

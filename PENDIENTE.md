@@ -59,6 +59,6 @@ Desde el 24-12-2026 «Precios» busca cartas nuevas cada 3 horas en vez de cada 
 - Hecho: `scripts/auditoria.mjs` ya no depende de GitHub Pages ni de leer el repositorio `juegos`.
 - Bot: con `tcg` en privado, `/estado` lee el informe de un issue y `GITHUB_TOKEN` necesitará también «Issues: read» (lo cambia la persona dueña en GitHub).
   El botón `publicar:<id>` ya no se usa y se puede quitar.
-- Bot: el token `GITHUB_TOKEN` solo ve `tcg`, así que `/almacenamiento` y los minutos de `/estado` dirán «no se pudo consultar» para `juegos`, hasta que se le dé permiso «Actions: read» y «Metadata: read» también sobre ese repositorio (en GitHub, sin cambiar el token). El enlace «raw» para publicar funciones pide sesión.
+- Bot: el token `GITHUB_TOKEN` solo ve `tcg`, así que `/almacenamiento` (tamaño y minutos) dirá «no se pudo consultar» para `juegos`, hasta que se le dé permiso «Actions: read» y «Metadata: read» también sobre ese repositorio (en GitHub, sin cambiar el token). El enlace «raw» para publicar funciones pide sesión.
 - Quitar los archivos `CNAME` y `.nojekyll`.
 - Pendiente en Supabase (Authentication → URL Configuration): añadir `https://juegos.tcgtracker.es/**`. Solo afecta a registrarse desde la web de juegos.

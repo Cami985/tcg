@@ -1,8 +1,9 @@
 // Bot de Telegram de la auditoría (sin IA): responde a órdenes fijas.
 //   /auditoria → lanza ahora la auditoría en GitHub Actions (el informe llega por Telegram en unos minutos)
-//   /estado    → envía el último informe y los minutos gastados este mes en GitHub Actions y en Cloudflare
+//   /estado    → envía el último informe
 //   /usuarios  → cuántos usuarios tiene la web y cuántos han entrado últimamente
-//   /almacenamiento → cuánto ocupan la base de datos, las imágenes y los repositorios de GitHub
+//   /almacenamiento → cuánto ocupan la base de datos, las imágenes y los repositorios de GitHub,
+//                y los minutos gastados este mes en GitHub Actions y en Cloudflare
 //   /copia     → cuándo se hizo la última copia de seguridad, cuánto ocupa y cuántas hay guardadas
 //   /ayuda     → lista de órdenes
 // Si la auditoría encuentra un fallo con arreglo conocido, el informe trae botones (también en /estado):
@@ -16,7 +17,7 @@
 //   GITHUB_TOKEN      token de GitHub con permiso «Actions: read and write» solo en el repositorio tcg
 //                     (si juegos pasa a ser privado, necesitará también permiso sobre ese repositorio para contar sus minutos)
 //   CLOUDFLARE_TOKEN  (opcional) token de usuario de Cloudflare con un solo permiso, «Workers Builds Configuration: Read»,
-//                     para contar en /estado los minutos de publicación. Sin él, /estado funciona y dice que falta.
+//                     para contar en /almacenamiento los minutos de publicación. Sin él, /almacenamiento funciona y dice que falta.
 // Supabase ya da a la función su propia dirección y clave secreta (no hay que añadirlas): las usa
 // /usuarios y /almacenamiento para llamar a bot_estadisticas() (supabase/estadisticas.sql).
 // Seguridad: Telegram firma cada llamada con una clave derivada del token del bot (la configura
@@ -87,7 +88,11 @@ async function usuarios(): Promise<string> {
 }
 
 async function almacenamiento(): Promise<string> {
-  const e = await estadisticas();
+  const [e, minutosGithub, minutosPublicar] = await Promise.all([
+    estadisticas(),
+    minutosActions().catch(() => "⏱ Minutos de GitHub: no se pudieron consultar."),
+    minutosCloudflare().catch(() => "☁️ Minutos de Cloudflare: no se pudieron consultar."),
+  ]);
   const lineas = [
     "💾 Almacenamiento",
     "",
@@ -111,6 +116,7 @@ async function almacenamiento(): Promise<string> {
       lineas.push(`• ${etiqueta}: no se pudo consultar`);
     }
   }
+  lineas.push("", minutosGithub, "", minutosPublicar);
   return lineas.join("\n");
 }
 
@@ -333,18 +339,6 @@ async function minutosCloudflare(): Promise<string> {
   ].join("\n");
 }
 
-// /estado: el último informe y, encima, los minutos del mes. Si falla una parte, se envía la otra.
-async function estado(): Promise<Respuesta> {
-  const [informe, github, publicar] = await Promise.all([
-    ultimoInforme().catch((): Respuesta => "No se pudo leer el último informe."),
-    minutosActions().catch(() => "⏱ Minutos de GitHub: no se pudieron consultar."),
-    minutosCloudflare().catch(() => "☁️ Minutos de Cloudflare: no se pudieron consultar."),
-  ]);
-  const { texto, botones } = typeof informe === "string" ? { texto: informe, botones: [] } : informe;
-  // Los minutos van primero: si el mensaje pasa de 4.000 caracteres, responder() corta por el final.
-  return { texto: `${github}\n\n${publicar}\n\n${texto}`, botones };
-}
-
 async function ultimoInforme(): Promise<Respuesta> {
   const issues = await (await github("/issues?state=open&labels=informe-auditoria&per_page=1")).json();
   const num = Array.isArray(issues) && issues[0]?.number;
@@ -407,8 +401,8 @@ async function avisoRegistro(userId: string) {
     `\nTiene que confirmar su email antes de poder entrar.${total}`);
 }
 
-const AYUDA = "Órdenes:\n/auditoria – lanza la auditoría ahora\n/estado – último informe y minutos gastados (GitHub y Cloudflare)\n" +
-  "/usuarios – usuarios de la web\n/almacenamiento – espacio ocupado en Supabase y GitHub\n" +
+const AYUDA = "Órdenes:\n/auditoria – lanza la auditoría ahora\n/estado – último informe\n" +
+  "/usuarios – usuarios de la web\n/almacenamiento – espacio ocupado y minutos gastados (GitHub y Cloudflare)\n" +
   "/copia – última copia de seguridad\n/ayuda – esta lista";
 
 Deno.serve(async (req) => {
@@ -443,7 +437,7 @@ Deno.serve(async (req) => {
   const orden = String(msg.text ?? "").trim().split(/[\s@]/)[0].toLowerCase();
   try {
     if (orden === "/auditoria") await responder(await lanzarAuditoria());
-    else if (orden === "/estado") await responder(await estado());
+    else if (orden === "/estado") await responder(await ultimoInforme());
     else if (orden === "/usuarios") await responder(await usuarios());
     else if (orden === "/almacenamiento") await responder(await almacenamiento());
     else if (orden === "/copia") await responder(await copias());
