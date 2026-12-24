@@ -49,6 +49,8 @@ create policy "borrar mis cartas" on public.docs for delete
 grant select on public.profiles, public.docs to anon, authenticated;
 grant insert, update on public.profiles to authenticated;
 grant insert, update, delete on public.docs to authenticated;
+-- Permisos que Supabase da de serie y la web no usa (vaciar la tabla entera, entre otros)
+revoke truncate, references, trigger, maintain on public.profiles, public.docs from anon, authenticated;
 grant all on public.profiles, public.docs to service_role;
 
 -- Imágenes de las cartas: carpeta pública de solo lectura (solo la tarea automática sube)
