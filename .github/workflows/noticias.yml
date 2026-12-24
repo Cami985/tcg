@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   noticias:
-    if: github.repository == 'Cami985/tcg'
+    if: github.repository_id == '1499194248' # tcg: el número no cambia aunque cambie de dueño o de nombre
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
