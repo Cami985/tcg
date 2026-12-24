@@ -751,6 +751,9 @@ def main(src, dst, existing=None, imgdir=None):
         # to imgdir/<cardId>.webp; Claude uploads it as an artifact asset and writes its url as `img`.
         o = old.get(c["id"]) or {}
         pic = {"tid": "ct%s" % bp if ctset and bp else tid, "il": c.get("lang")}
+        variants = (LAST_CARD[0] or {}).get("variants") or {} if tid and not ctset else {}
+        if variants.get("holo") and not variants.get("normal"):
+            pic["holo"] = True  # only sold as holo: the page makes it shine
         if o.get("img") and o.get("tid") == pic["tid"] and o.get("il") == c.get("lang"):
             pic["img"] = o["img"]
         elif imgdir and ctset:

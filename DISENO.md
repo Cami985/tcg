@@ -44,6 +44,7 @@ Los campos para escribir usan 16 px como mínimo: con menos, el iPhone amplía l
 - **Acciones de cada carta (Colección):** una sola franja al pie de la carta: comprar, − / + juntos y editar. Iconos del color del texto, sin rojo ni verde.
 - **Panel inferior:** sube desde abajo para un producto o una carta que te falta. Se cierra con la X o tocando fuera.
 - **Aviso breve:** mensaje corto abajo, con «Deshacer» cuando se puede.
+- **Carta brillante:** arcoíris suave sobre la foto en la Colección, el Inicio y el Catálogo, con un destello cada pocos segundos; en la ficha, la luz se mueve sola y sigue al dedo o al ratón. En las Holo reverse brilla todo menos la ilustración. Es un efecto parecido, no el dibujo exacto de cada carta. Con «menos animaciones» el brillo queda fijo.
 - **Carta que no tienes:** apagada y con borde discontinuo.
 - **Cuenta creada:** al registrarse, el formulario se cambia por una pantalla de confirmación: un sobre con una marca verde (animación corta, una sola vez; fija con «menos animaciones»), «¡Cuenta creada!», el email escrito, el aviso de mirar en spam y dos botones.
 - **Pie legal:** al final de cada pantalla, cuatro enlaces (aviso legal, condiciones, privacidad y cookies) y la frase de que la web no es oficial. Letra pequeña y gris.
