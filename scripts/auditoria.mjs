@@ -109,6 +109,14 @@ try {
   if (!(Math.floor((Date.now() - Date.parse(nuevo)) / 864e5) <= 21)) { avisos.push(`Los precios para consultar cartas son del ${nuevo || "(sin fecha)"}.`); accion("catalogo", "📚 Actualizar catálogo"); }
 } catch (e) { errores.push(`No se pudieron leer los precios para consultar cartas (vendor/consulta): ${e.message}`); }
 
+// Pictures of the cards their usual source has none of (vendor/fotos.json): without it the catalogue has empty boxes.
+try {
+  const c = JSON.parse(fs.readFileSync("vendor/fotos.json", "utf8")).c, fotos = Object.values(c).flatMap(x => Object.values(x));
+  const malas = fotos.filter(v => !/^=?(\d+\/[^/]+|[a-z]{2}\/[\w./-]+)$/.test(v));
+  if (fotos.length < 1500 || malas.length) errores.push(`\`vendor/fotos.json\`: ${malas.length} fotos mal formadas y ${fotos.length} en total.`);
+  else ok.push(`Fotos de las cartas que no la tenían: ${fotos.length}.`);
+} catch (e) { errores.push(`No se pudieron leer las fotos añadidas (vendor/fotos.json): ${e.message}`); }
+
 // Cardmarket product of the cards TCGdex has wrong (vendor/cm-fix.json): without it old cards get another card's price.
 try {
   const c = JSON.parse(fs.readFileSync("vendor/cm-fix.json", "utf8")).c, filas = Object.values(c).flatMap(x => Object.values(x));
