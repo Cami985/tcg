@@ -164,6 +164,11 @@ Sin IA. Se ejecuta con Node y Playwright en GitHub Actions contra la web publica
    que su `config.js` lleva la clave pública, que va por HTTPS y que no hay claves secretas en la web ni en su repositorio (esto último, solo mientras sea público).
    Sus fallos no tienen botón de arreglo en Telegram (el bot solo actúa sobre `tcg`).
 
+8. **Crecimiento** (`scripts/crecimiento.mjs`, justo antes de la auditoría): avisa por Telegram, una vez por nivel, al llegar a 200 y 400 usuarios confirmados,
+   250 y 400 MB de base de datos, 512 y 820 MB de imágenes, 1.500 y 1.900 minutos de GitHub en el mes, 400 y 480 MB de copias en GitHub, y si «Precios» tarda
+   20 o 26 minutos (se corta a los 28). Los niveles están en `NIVELES`. Lo ya avisado se guarda en etiquetas del repositorio (`aviso-…`): al borrar una, vuelve a avisar.
+   El registro y el informe son públicos: ahí nunca van las cifras. Pasar a Supabase Pro lo decide y lo paga la persona dueña. Pruebas: `node --test scripts/test_crecimiento.mjs`.
+
 **Arreglos desde Telegram (sin IA):** si encuentra un fallo con solución conocida, el informe lleva botones que el bot
 ejecuta: reintentar «Precios», lanzar «Catálogo» o lanzar «Copia de seguridad».
 Lo que no tenga arreglo conocido, la persona dueña lo pasa a un agente.
