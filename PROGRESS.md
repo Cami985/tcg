@@ -51,6 +51,7 @@ Empieza cuando la persona dueña diga que la va a lanzar, no antes.
 ## Hecho
 
 ### 25 de diciembre de 2026
+- La web abre antes: pide perfil, cartas y precios a la vez, no espera a la lista grande de cartas y el navegador guarda las letras y las imágenes propias (#86).
 - La dirección de la web pasa a ser https://cartuka.com. Los enlaces antiguos de tcgtracker.es siguen valiendo y la web de juegos no cambia (#83).
 - Privacidad: explica mejor cómo se guarda la contraseña y de quién es la cookie de seguridad (#83).
 
