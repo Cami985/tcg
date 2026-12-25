@@ -19,6 +19,7 @@ Está publicado, pero la revisión automática no puede verlo. Marca con `[x]` l
 - [ ] Con la lupa de arriba, en el iPhone: el teclado se abre solo y las cartas de cada juego salen con foto y precio (#65).
 - [ ] En el iPhone, las cartas brillantes brillan en la Colección y en la ficha, y la lista se mueve con fluidez.
 - [ ] En el iPhone, la pestaña «Deseos» y los corazones van bien.
+- [ ] En una carta, los enlaces «PSA vendidas en eBay» y «TAG vendidas en eBay» abren ventas de esa carta (#88).
 
 Comprobado por la persona dueña el 24 de diciembre de 2026:
 
@@ -28,7 +29,6 @@ Comprobado por la persona dueña el 24 de diciembre de 2026:
 
 ## Pendiente
 
-- [ ] **Precios de cartas gradeadas (PSA y TAG)** en la ficha: preparado, sin publicar. Falta la clave gratis de PokeInvest (secreto `POKEINVEST_KEY` en GitHub) y publicarlo.
 - [ ] **Contraseña de 8 caracteres como mínimo en Supabase** (donde se guardan las cuentas). La web ya lo pide; falta confirmarlo en su panel.
 - [ ] **Web de juegos:** claves de eBay para el precio estimado de los precintados. El programa ya está hecho. Pasos en el
   [`PENDIENTE.md` de juegos](https://github.com/Cami985/juegos/blob/main/PENDIENTE.md).
@@ -52,6 +52,7 @@ Empieza cuando la persona dueña diga que la va a lanzar, no antes.
 ## Hecho
 
 ### 25 de diciembre de 2026
+- Precios de cartas gradeadas (PSA y TAG) en la ficha de las cartas Pokémon, con ventas reales de PokeInvest (#88). Se completan y se renuevan solos cada noche.
 - La web abre antes: pide perfil, cartas y precios a la vez, no espera a la lista grande de cartas y el navegador guarda las letras y las imágenes propias (#86).
 - La dirección de la web pasa a ser https://cartuka.com. Los enlaces antiguos de tcgtracker.es siguen valiendo y la web de juegos no cambia (#83).
 - Privacidad: explica mejor cómo se guarda la contraseña y de quién es la cookie de seguridad (#83).
