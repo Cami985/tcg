@@ -1240,9 +1240,9 @@ function drawView(){const v=$('viewDlg');if(!v.open)return;const c=sheetCard(v.d
   const T=d=>Date.parse(d+'T12:00:00Z'),t0=T(a.d),t1=T(z.d),X=d=>pl+(t1>t0?(T(d)-t0)/(t1-t0):.5)*(W-pl-pr),Y=n=>pt+(H-pt-pb)*(1-(n-lo)/(hi-lo));
   vPts=P.map(h=>({d:h.d,v:h.v,x:X(h.d),y:Y(h.v)}));
   const line=vPts.map(o=>o.x.toFixed(1)+','+o.y.toFixed(1)).join(' '),col=diff>=-0.004?'var(--up)':'var(--down)';
-  let h='<defs><linearGradient id="vGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:'+col+';stop-opacity:.28"/><stop offset="1" style="stop-color:'+col+';stop-opacity:0"/></linearGradient></defs>'
+  let h='<defs><linearGradient id="vLine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:'+col+';stop-opacity:.28"/><stop offset="1" style="stop-color:'+col+';stop-opacity:0"/></linearGradient></defs>'
     +ticks.map(t=>'<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(t).toFixed(1)+'" y2="'+Y(t).toFixed(1)+'" style="stroke:var(--line)"/><text x="'+(pl-6)+'" y="'+(Y(t)+4).toFixed(1)+'" text-anchor="end" style="fill:var(--mute)">'+esc(yl(t))+'</text>').join('')
-    +'<polygon points="'+vPts[0].x.toFixed(1)+','+(H-pb)+' '+line+' '+vPts[vPts.length-1].x.toFixed(1)+','+(H-pb)+'" fill="url(#vGrad)"/><polyline points="'+line+'" fill="none" style="stroke:'+col+'" stroke-width="2" stroke-linejoin="round"/>';
+    +'<polygon points="'+vPts[0].x.toFixed(1)+','+(H-pb)+' '+line+' '+vPts[vPts.length-1].x.toFixed(1)+','+(H-pb)+'" fill="url(#vLine)"/><polyline points="'+line+'" fill="none" style="stroke:'+col+'" stroke-width="2" stroke-linejoin="round"/>';
   if(showPaid){const y=Y(mine);h+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'" style="stroke:var(--ink)" stroke-dasharray="5 4" opacity=".6"/><text x="'+(W-pr)+'" y="'+(y-5).toFixed(1)+'" text-anchor="end" style="fill:var(--ink);stroke:var(--card);stroke-width:3px;paint-order:stroke">'+(w?'quieres pagar ':'pagaste ')+esc(fmt(mine))+'</text>'}
   const lbl=(x,anchor,d)=>'<text x="'+x.toFixed(1)+'" y="'+(H-4)+'" text-anchor="'+anchor+'" style="fill:var(--mute)">'+esc(dayLbl(d))+'</text>';
   h+=lbl(pl,'start',a.d)+lbl(W-pr,'end',z.d);
