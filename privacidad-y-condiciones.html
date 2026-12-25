@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="vendor/fonts/fonts.css">
 <style>
 /* Legal page: plain text, same graphite look as entrar.html. Its name has more than 20 characters on purpose:
-   no user name can be that long, so it never clashes with tcgtracker.es/<user>. */
+   no user name can be that long, so it never clashes with cartuka.com/<user>. */
 :root{color-scheme:dark;--bg:#09090b;--ink:#f2f2f4;--mute:#9a9aa3;--line:#222227;--card:#111114}
 :root[data-theme=light]{color-scheme:light;--bg:#f5f5f7;--ink:#131316;--mute:#5d5e66;--line:#dfdfe4;--card:#fff}
 *{box-sizing:border-box;min-width:0}
@@ -36,7 +36,7 @@ dt{font-weight:600;padding-top:12px}dd{margin:0;padding-bottom:12px;color:var(--
 <header>
   <a class="back" href="./">← Volver a Cartuka</a>
   <h1>Privacidad y condiciones</h1>
-  <p class="mute">Última actualización: 24 de diciembre de 2026</p>
+  <p class="mute">Última actualización: 25 de diciembre de 2026</p>
   <nav aria-label="Apartados"><a href="#aviso">Aviso legal</a><a href="#condiciones">Condiciones</a><a href="#privacidad">Privacidad</a><a href="#cookies">Cookies</a></nav>
 </header>
 <main>
@@ -44,7 +44,7 @@ dt{font-weight:600;padding-top:12px}dd{margin:0;padding-bottom:12px;color:var(--
 <section id="aviso">
 <h2>Aviso legal</h2>
 <h3>Quién está detrás</h3>
-<p>Cartuka (tcgtracker.es) es un proyecto personal, gratuito y sin publicidad de Carlos Ramon Hernandez. Para cualquier cosa, escribe a <a href="mailto:cartukatcg@gmail.com">cartukatcg@gmail.com</a>.</p>
+<p>Cartuka (cartuka.com) es un proyecto personal, gratuito y sin publicidad de Carlos Ramon Hernandez. Para cualquier cosa, escribe a <a href="mailto:cartukatcg@gmail.com">cartukatcg@gmail.com</a>.</p>
 <h3>No es una web oficial</h3>
 <p>Cartuka no pertenece a ninguna marca de cartas ni a ninguna tienda, y ninguna la patrocina ni la aprueba. Los nombres, las marcas y las imágenes de las cartas son de sus dueños y aquí solo sirven para identificar cada carta:</p>
 <ul>
@@ -95,7 +95,7 @@ dt{font-weight:600;padding-top:12px}dd{margin:0;padding-bottom:12px;color:var(--
 <p>Carlos Ramon Hernandez · <a href="mailto:cartukatcg@gmail.com">cartukatcg@gmail.com</a></p>
 <h3>Qué se guarda y para qué</h3>
 <dl>
-<dt>Tu email y tu contraseña</dt><dd>Para crear tu cuenta, dejarte entrar y enviarte los emails de confirmación y de contraseña. La contraseña se guarda cifrada de forma que nadie puede leerla, tampoco el titular.</dd>
+<dt>Tu email y tu contraseña</dt><dd>Para crear tu cuenta, dejarte entrar y enviarte los emails de confirmación y de contraseña. La contraseña no se guarda tal cual: Supabase guarda solo un resumen calculado a partir de ella, que sirve para comprobarla y no se puede convertir de nuevo en la contraseña. Nadie puede leerla ahí, tampoco el titular.</dd>
 <dt>Tu nombre de usuario, tu foto y si tu colección es pública</dt><dd>Para mostrar tu perfil. La foto es opcional.</dd>
 <dt>Tus cartas, su precio y el historial de valor</dt><dd>Para enseñarte tu colección y lo que vale.</dd>
 <dt>Lo que pagaste y tus productos sellados</dt><dd>Es opcional y solo lo ves tú en la web, aunque tu colección sea pública.</dd>
@@ -142,7 +142,7 @@ dt{font-weight:600;padding-top:12px}dd{margin:0;padding-bottom:12px;color:var(--
 <h2>Cookies</h2>
 <p>Cartuka <b>no usa cookies de publicidad, de analítica ni de seguimiento</b>. Solo hay esto:</p>
 <h3>Una cookie de seguridad</h3>
-<p>Supabase, el servicio que guarda las colecciones, puede poner una cookie técnica llamada <b>__cf_bm</b>. Sirve para distinguir a personas de programas automáticos y caduca a los 30 minutos.</p>
+<p>Al conectar con Supabase, el servicio que guarda las colecciones, tu navegador puede recibir una cookie técnica llamada <b>__cf_bm</b>. Es de Cloudflare, la empresa que protege los servidores de Supabase. Sirve para distinguir a personas de programas automáticos y caduca a los 30 minutos.</p>
 <h3>Datos guardados en tu navegador</h3>
 <p>No son cookies, pero se parecen. Hacen falta para que la web funcione como has elegido:</p>
 <dl>

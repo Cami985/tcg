@@ -8,7 +8,7 @@ La explicación detallada de cada archivo y tarea está en [AGENTS.md](AGENTS.md
 | Pieza | Qué hace |
 |---|---|
 | **GitHub** | Guarda el código |
-| **Cloudflare** | Publica la web en tcgtracker.es desde la rama `main` (la versión oficial del código) y lleva los DNS del dominio |
+| **Cloudflare** | Publica la web en cartuka.com desde la rama `main` (la versión oficial del código) y lleva los DNS del dominio |
 | **GitHub Actions** | Ejecuta las tareas automáticas |
 | **Supabase** | Cuentas, base de datos e imágenes de las cartas |
 | **Bot de Telegram** | Avisa a Carles y lanza algunas tareas |

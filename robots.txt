@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://tcgtracker.es/sitemap.xml
+Sitemap: https://cartuka.com/sitemap.xml
