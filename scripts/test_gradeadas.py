@@ -36,6 +36,8 @@ def fake_open(req, timeout=0):
     cid = urllib.parse.unquote(req.full_url.rsplit("/", 1)[1])
     if "/api/sales/" in req.full_url:
         cid = "ventas " + cid.split("?")[0]
+    if "/api/price-history/" in req.full_url:
+        cid = "historia " + cid
     ASKED.append(cid)
     r = API.get(cid, 404)
     if isinstance(r, list):
@@ -98,7 +100,7 @@ def saved():
              urllib.parse.parse_qs(p[1].split("?")[1])["id"][0][3:]): p[2]["data"]["gr"] for p in PATCHES}
 
 
-db = {"u1": user(one("058/102", 1, 5), one("7", 2, lang="Japonés"), one("7", 3, game="rb"), one("7", 4, lang="Coreano"),
+db = {"u1": user(one("058/102", 1, 5), one("7", 2, lang="Japonés", dx={"pid": 5}), one("7", 3, game="rb"), one("7", 4, lang="Coreano"),
                  one("7", 5, lang="Chino"), one("TG05/TG30", 6, 50)),
       "u2": user(one("58", 1, 9, lang="Español"))}
 check("sin clave: sale con 0 y no pide nada", (run(db, {}, key=""), ASKED, PATCHES), (0, [], []))
@@ -171,7 +173,7 @@ run({"u": user(one("1", 1, 1), one("2", 2, 3), one("3", 3, 2), one("4", 4, dx={"
                one("5", 5, dx={"gr": old(5, 2)}), one("6", 6, dx={"gr": {"at": now, "pid": 6, "v": G.VERSION, "q": []}}))}, {})
 check("tope de nuevas y antiguas (la más vieja primero); las recientes no se piden", ASKED, ["2", "3", "5"])
 G.NEW_MAX, G.OLD_MAX = keep
-fresh = {"at": now, "pid": 1, "q": [["PSA", "10", 1.0, 1, 14, None, "m"]]}
+fresh = {"at": now, "pid": 1, "pop": None, "q": [["PSA", "10", 1.0, 1, 14, None, "m"]]}
 run({"u1": user(one("1", 1, dx={"gr": fresh})), "u2": user(one("1", 1))}, {})
 check("copia lo ya consultado sin gastar llamada", (ASKED, saved()), ([], {("u2", "c0"): {**fresh, "tp": 1}}))
 
@@ -216,6 +218,48 @@ run({"u": user(one("4/102", 1, 5, setId="30th-c"))}, api)
 check("carta barata: no gasta la segunda llamada", ASKED, ["1"])
 run({"u": user(one("4/102", 1, 160, setId="base1"))}, api)
 check("otro set con el mismo número: nada", saved()[("u", "c0")]["q"], [])
+
+# PSA count and chart
+point = lambda d, usd, basis="median": {"date": d, "price_usd": usd, "basis": basis}
+full = answer(1, "1", pokeinvest_id="pi_1", population={"psa_10": 647, "psa_total": 849, "psa_last_updated": "2026-12-25"})
+past = {"grades": {"PSA 10": [point("2026-11-08", 90), point("2026-11-01", 80), point("2026-10-01", 5, "last"), None],
+                   "PSA 9": [point("2026-11-01", 20)], "CGC 10": [point("2026-11-01", 20)], "TAG 10": [point("x", 20)]}}
+today = datetime.now(timezone.utc).date().isoformat()
+run({"u": user(one("1", 1))}, {"1": full, "historia pi_1": past})
+one_ = saved()[("u", "c0")]
+check("copias en PSA 10, con su fecha", one_["pop"], [647, 849, "2026-12-25"])
+check("historia: solo medianas de las notas del gráfico, en orden, y el punto de hoy", one_["h"],
+      {"PSA 10": [["2026-11-01", 40.0], ["2026-11-08", 45.0], [today, 50.0]], "PSA 9": [["2026-11-01", 10.0]]})
+aged = {**one_, "at": "2026-01-02T00:00:00+00:00", "h": {"PSA 10": [["2026-01-02", 7.0]]}}
+run({"u": user(one("1", 1, dx={"gr": aged}))}, {"1": full})
+check("al renovar solo se añade un punto, sin pedir la historia otra vez", (ASKED, saved()[("u", "c0")]["h"]),
+      (["1"], {"PSA 10": [["2026-01-02", 7.0], [today, 50.0]]}))
+before = {"at": now, "pid": 1, "v": G.VERSION, "q": fresh["q"]}
+run({"u": user(one("1", 1, dx={"gr": before}), one("2", 2, dx={"gr": {**before, "pid": 2, "q": []}}))}, {"1": full, "historia pi_1": 404})
+check("las guardadas antes se completan si tienen ventas; sin historia, empieza hoy", (ASKED, saved()[("u", "c0")]["h"]),
+      (["1", "historia pi_1"], {"PSA 10": [[today, 50.0]]}))
+run({"u": user(one("1", 1))}, {"1": full, "historia pi_1": 429})
+check("cupo agotado en la historia: se guarda el precio", (len(saved()[("u", "c0")]["q"]), "h" in saved()[("u", "c0")]), (1, False))
+check("recuentos sin sentido: nada", [G.population({"population": x}) for x in (None, {}, {"psa_10": 5, "psa_total": 2}, {"psa_10": 0, "psa_total": 0})],
+      [None] * 4)
+long = G.thin([[(datetime(2022, 1, 1) + timedelta(days=7 * i)).date().isoformat(), i] for i in range(200)])
+check("gráfico largo: se aligera sin perder los extremos", (len(long), long[0][1], long[-1][1]), (G.POINTS, 0, 199))
+
+# Japanese cards: their own product, never the English one that TCGdex gives
+JP = {251260: {"id": 251260, "tcg_player_id": 90, "card_market_ids": [719472], "fixed_properties": {"collector_number": "031"}},
+      403171: {"id": 403171, "tcg_player_id": 91, "card_market_ids": [900114], "fixed_properties": {"collector_number": "088"}}}
+G._pka[""] = [(3387, ["031/165", "Nidoqueen", 719472, 251260]), (4690, ["088/076", "Kecleon", 900114, 403171]),
+              (3387, ["032/165", "Nidoran", 1, 2])]
+S.rp.ct_get = lambda t, path: list(JP.values())
+os.environ["CARDTRADER_TOKEN"] = "x"
+run({"u": user(one("031/165", 516004, lang="Japonés", setId="sv03.5", name="Nidoqueen", dx={"pid": 733626}),
+               one("", None, lang="Japonés", setId="me06", name="Kecleon", cmId=900114, dx={"pid": 900114}),
+               one("036/128", 696680, lang="Japonés", setId="30th", name="Pikachu", dx={"pid": 907643}))},
+    {"90": answer(90, "31"), "91": answer(91, "88")})
+check("japonesas: por su producto de Cardmarket o su número; la que no se puede asegurar, fuera",
+      (sorted(ASKED), {k[1]: (v["pid"], v["tp"], len(v["q"])) for k, v in saved().items()}),
+      (["90", "91"], {"c0": (90, 516004, 1), "c1": (91, None, 1)}))
+del os.environ["CARDTRADER_TOKEN"]
 
 S.rp.to_eur = lambda v, cur: None
 code = run(three, {})
