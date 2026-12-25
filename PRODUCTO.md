@@ -22,7 +22,7 @@ Abrirla al público general es una posibilidad, no una decisión tomada.
 | Lupa (arriba) y buscador del Catálogo | Consultar cualquier carta, la tengas o no: imagen, precio, datos y dónde comprarla. No guarda nada; añadirla es un botón aparte |
 | Botón + | Añadir una carta: set, número, idioma, estado y cantidad |
 | Colección | Las tres cartas más valiosas, el valor total, las variaciones de precio y tus cartas, con buscador, filtros y orden. Siempre dice de qué juego son |
-| Ficha de carta | Precio, historial, precio orientativo por estado, tiendas y lo que pagaste |
+| Ficha de carta | Precio, historial, precio orientativo por estado, precios de cartas gradeadas (PSA y TAG, solo cartas Pokémon de tu colección), tiendas y lo que pagaste |
 | Perfil | Nombre de usuario, colección pública o privada, foto, estilo, tema claro u oscuro, descargar la colección (archivo CSV para Excel) y eliminar la cuenta |
 | Entrar | Entrar, crear cuenta y recuperar la contraseña con un enlace por email |
 
@@ -34,6 +34,7 @@ Juegos: Pokémon, Riftbound y Dragon Ball Super (Masters y Fusion World).
 
 - **El valor de una carta es el de Cardmarket.** Las demás tiendas solo sirven para comparar. Si Cardmarket no tiene precio, puede usarse una estimación, y siempre se avisa.
 - **El precio por estado es orientativo.** Cardmarket no lo publica: Near Mint (casi perfecta) usa el precio general y el resto son cálculos nuestros.
+- **Las cartas gradeadas solo enseñan ventas reales** (de PokeInvest, edición en inglés), nunca estimaciones, y no suman en el valor de la colección.
 - **Solo cartas reales.** Se eligen del catálogo. Una carta especial se añade con su enlace de Cardmarket, y los visitantes no la ven hasta que se comprueba.
 - **Lo que pagaste es privado**, aunque tu colección sea pública.
 - **Eliminar la cuenta borra todo**, también los juegos: la web de juegos usa la misma cuenta. Se avisa antes y se pide la contraseña.

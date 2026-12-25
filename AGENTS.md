@@ -128,7 +128,7 @@ DNS, HTTPS obligatorio y la redirección de `www` están en Cloudflare, en la zo
 
 | Workflow | Cuándo | Qué hace |
 |---|---|---|
-| `precios.yml` («Precios») | Cada día ~06:17 (completa) y cada 3 horas (solo cartas nuevas) | `scripts/sync.py` + `scripts/refresh_prices.py`: precios de Cardmarket (guía oficial; Dragon Ball usa la guía 13 y la imagen de CardTrader), TCGdex, TCGplayer (en euros con el cambio del BCE) y CardTrader. También sigue el precio de las cartas de la lista de deseos (`deseos`, sin imágenes). Una vez al mes hace un commit pequeño (`.ultima-actualizacion`) para que GitHub no pause las tareas programadas. Lee las cartas por páginas de 1.000 (límite de Supabase); si una fuente falla, o una lista de Cardmarket llega incompleta (`GUIDE_MIN` en `refresh_prices.py`), la carta conserva su precio anterior. Si falla en `main`, avisa por Telegram con botón para repetir. |
+| `precios.yml` («Precios») | Cada día ~06:17 (completa) y cada 3 horas (solo cartas nuevas) | `scripts/sync.py` + `scripts/refresh_prices.py`: precios de Cardmarket (guía oficial; Dragon Ball usa la guía 13 y la imagen de CardTrader), TCGdex, TCGplayer (en euros con el cambio del BCE) y CardTrader. También sigue el precio de las cartas de la lista de deseos (`deseos`, sin imágenes). En la ejecución completa, después, `scripts/gradeadas.py` añade los precios de cartas gradeadas (ver «Cartas gradeadas»). Una vez al mes hace un commit pequeño (`.ultima-actualizacion`) para que GitHub no pause las tareas programadas. Lee las cartas por páginas de 1.000 (límite de Supabase); si una fuente falla, o una lista de Cardmarket llega incompleta (`GUIDE_MIN` en `refresh_prices.py`), la carta conserva su precio anterior. Si falla en `main`, avisa por Telegram con botón para repetir. |
 | `catalogo.yml` («Catálogo») | Lunes ~04:23 | `scripts/catalogo.py`: añade sets y cartas nuevos (Pokémon de TCGdex, Riftbound de dotgg, Dragon Ball de CardTrader con `CARDTRADER_TOKEN`, y las cartas jumbo, también de CardTrader). Al catálogo solo añade, nunca cambia ni borra. Después `scripts/app_datos.py` renueva `catalogo.json` y `sellados.json`, `scripts/correcciones.py` revisa el producto de Cardmarket de los sets nuevos y de una doceava parte de los demás (`vendor/cm-fix.json`), `scripts/consulta.py` los de `vendor/consulta/` y `scripts/fotos.py` las fotos que falten (`vendor/fotos.json`). Si falla una parte, guarda las demás, sale en rojo y avisa por Telegram (en `main`). |
 | `noticias.yml` («Noticias») | Cada 3 días ~05:37 y a mano | `scripts/noticias.py`: añade a `noticias.json` lo nuevo de sus fuentes, respetando el `robots.txt` de cada web, y quita lo caducado. Si falla una fuente, guarda lo de las demás, sale en rojo y avisa por Telegram (en `main`). |
 | `auditoria.yml` («Auditoría semanal») | Cada día ~08:23 y a mano | Ver «Auditoría». El informe completo (issue y Telegram) sale los lunes, a mano y con `/auditoria`; los demás días solo avisa por Telegram si hay errores. |
@@ -138,11 +138,24 @@ DNS, HTTPS obligatorio y la redirección de `www` están en Cloudflare, en la zo
 **Secretos del repositorio** (Settings → Secrets and variables → Actions). Solo se listan los nombres:
 - `SUPABASE_SECRET_KEY`: clave secreta de Supabase (precios).
 - `CARDTRADER_TOKEN`: API de CardTrader (opcional).
+- `POKEINVEST_KEY`: API de PokeInvest, precios de cartas gradeadas (opcional: sin ella no se buscan).
 - `TELEGRAM_TOKEN`: token del bot (de @BotFather). Debe ser **una sola línea**, sin texto extra.
 - `TELEGRAM_CHAT_ID`: chat de la persona dueña, al que el bot escribe.
 - `BACKUP_PASSWORD`: contraseña con la que se cifran las copias de seguridad. Sin ella la copia falla (y la auditoría avisa).
 
 `.github/dependabot.yml` abre cada mes una pull request si hay versiones nuevas de las acciones de los workflows.
+
+### Cartas gradeadas (PokeInvest)
+
+`scripts/gradeadas.py` (sin IA) guarda en el documento de precio de cada carta Pokémon el campo `gr`:
+`{at, pid, url, q: [[casa, nota, euros, ventas, días, fecha de la última venta, "m" mediana | "l" última venta]]}`. Solo PSA y TAG, notas de 7 para arriba.
+La ficha lo enseña en «Precios de cartas gradeadas» (`gradHtml()` en `index.html`). `sync.py` lo conserva mientras la carta sea la misma.
+
+- **Qué cartas:** las que tienen producto de TCGplayer (`tp.pid`) y no están en un idioma asiático (los datos son de la edición en inglés). Se comprueba el número impreso; si hay dudas, `q` queda vacío.
+- **Cupo:** 1.000 llamadas al mes con la clave gratis. Cada noche, hasta 300 de cartas nunca consultadas y 20 de cartas consultadas hace más de 30 días; para al acercarse al límite.
+- **Si falla,** no afecta a los demás precios ni avisa por Telegram: deja un aviso (`::warning::`) en la ejecución.
+- **Condiciones de PokeInvest:** el crédito «Prices by PokeInvest» con enlace es **obligatorio** donde se enseñen sus precios, y prohíben publicar o repartir los datos en bruto: **no los guardes en un archivo del repositorio**.
+- **Pruebas:** `python3 scripts/test_gradeadas.py` (sin red).
 
 ## Auditoría semanal (`scripts/auditoria.mjs`)
 

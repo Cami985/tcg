@@ -28,6 +28,7 @@ Comprobado por la persona dueña el 24 de diciembre de 2026:
 
 ## Pendiente
 
+- [ ] **Precios de cartas gradeadas (PSA y TAG)** en la ficha: preparado, sin publicar. Falta la clave gratis de PokeInvest (secreto `POKEINVEST_KEY` en GitHub) y publicarlo.
 - [ ] **Contraseña de 8 caracteres como mínimo en Supabase** (donde se guardan las cuentas). La web ya lo pide; falta confirmarlo en su panel.
 - [ ] **Web de juegos:** claves de eBay para el precio estimado de los precintados. El programa ya está hecho. Pasos en el
   [`PENDIENTE.md` de juegos](https://github.com/Cami985/juegos/blob/main/PENDIENTE.md).

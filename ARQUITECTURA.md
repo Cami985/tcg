@@ -19,7 +19,7 @@ La web de juegos es otro repositorio, pero comparte Supabase y las cuentas. Un c
 
 1. Añades una carta y la web la guarda en Supabase. Si es de Pokémon, busca al momento un precio provisional.
 2. Una tarea revisa las cartas nuevas cada 3 horas, y todas una vez al día.
-3. La tarea consulta Cardmarket, TCGdex, TCGplayer y CardTrader, y guarda precio, historial e imagen.
+3. La tarea consulta Cardmarket, TCGdex, TCGplayer y CardTrader, y guarda precio, historial e imagen. Una vez al día pide también a PokeInvest las ventas de cartas gradeadas.
 4. La web lee esos datos y los muestra.
 
 Si una fuente falla, se conserva el precio anterior.

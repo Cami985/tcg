@@ -22,7 +22,7 @@ jobs:
     # In forks the secrets do not exist: the job would only fail there.
     if: github.repository_id == '1499194248' # tcg: el número no cambia aunque cambie de dueño o de nombre
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     env:
       TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
       TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -49,6 +49,16 @@ jobs:
           else
             python -I scripts/sync.py
           fi
+      # Only in the full run. A failure of this source must not spoil the main prices (nor send the Telegram warning).
+      - name: Precios de cartas gradeadas
+        if: github.event.schedule != '47 */3 * * *' && inputs.mode != 'new'
+        timeout-minutes: 10
+        continue-on-error: true
+        env:
+          SUPABASE_URL: https://ldjxonmaqorxgfcrdpfn.supabase.co
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          POKEINVEST_KEY: ${{ secrets.POKEINVEST_KEY }}
+        run: python -I scripts/gradeadas.py
       # GitHub pauses scheduled tasks in public repositories after 60 days without commits:
       # the daily run leaves one small commit a month so they keep running.
       - name: Mantener activa la tarea
