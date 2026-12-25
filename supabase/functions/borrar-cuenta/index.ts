@@ -22,7 +22,7 @@ const SECRETA = clave("SUPABASE_SECRET_KEYS", "SUPABASE_SERVICE_ROLE_KEY");
 // The new keys (sb_...) go only in `apikey`; the old ones are also sent as Bearer.
 const admin = () => ({ apikey: SECRETA, "Content-Type": "application/json", ...(SECRETA.startsWith("sb_") ? {} : { Authorization: `Bearer ${SECRETA}` }) });
 
-const ORIGENES = ["https://tcgtracker.es", "https://cami985.github.io"];
+const ORIGENES = ["https://cartuka.com", "https://tcgtracker.es", "https://cami985.github.io"];
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 
 async function borrarImagenes(id: string) {

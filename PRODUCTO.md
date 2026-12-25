@@ -1,6 +1,6 @@
 # 1. Producto
 
-Describe la web **Cartuka** (antes TCG Tracker), publicada en tcgtracker.es el 23 de diciembre de 2026.
+Describe la web **Cartuka** (antes TCG Tracker), publicada el 23 de diciembre de 2026; su dirección es cartuka.com.
 
 ## Qué hace
 

@@ -6,8 +6,8 @@
 <title>Cartuka · Tu colección de cartas y su valor</title>
 <meta name="description" content="Guarda tus cartas de Pokémon, Riftbound y Dragon Ball, mira cuánto valen hoy y enseña tu colección a quien quieras.">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Cartuka"><meta property="og:locale" content="es_ES">
-<meta property="og:title" content="Cartuka · Tu colección de cartas y su valor"><meta property="og:description" content="Guarda tus cartas de Pokémon, Riftbound y Dragon Ball, mira cuánto valen hoy y enseña tu colección a quien quieras."><meta property="og:url" content="https://tcgtracker.es/">
-<meta property="og:image" content="https://tcgtracker.es/img/compartir.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Cartuka: guarda tus cartas y mira cuánto valen hoy">
+<meta property="og:title" content="Cartuka · Tu colección de cartas y su valor"><meta property="og:description" content="Guarda tus cartas de Pokémon, Riftbound y Dragon Ball, mira cuánto valen hoy y enseña tu colección a quien quieras."><meta property="og:url" content="https://cartuka.com/">
+<meta property="og:image" content="https://cartuka.com/img/compartir.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Cartuka: guarda tus cartas y mira cuánto valen hoy">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="app.webmanifest"><meta name="apple-mobile-web-app-title" content="Cartuka">
 <link rel="icon" href="img/icono.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="img/icono-180.png">
@@ -773,7 +773,7 @@ function docRef(coll,id){return {id,
   onSnapshot:(cb,err)=>{subs.push({coll,id,cb,err});refresh()}}}
 const DB={collection:coll=>({doc:id=>docRef(coll,id||newId()),onSnapshot:(cb,err)=>{subs.push({coll,cb,err});refresh()}}),
   doc:path=>{const [c,i]=path.split('/');return docRef(c,i)}};
-// Base folder of the site (/ on tcgtracker.es, /tcg/ on github.io). /<user> does not exist on GitHub Pages: 404.html sends it here as ?u=<user>.
+// Base folder of the site (/ on cartuka.com, /tcg/ on github.io). /<user> does not exist on GitHub Pages: 404.html sends it here as ?u=<user>.
 const BASE=location.pathname.replace(/[^/]*$/,'');const SLUG_RE=/^[a-z0-9][a-z0-9_-]{2,19}$/;const RESERVED=['entrar','index','404','img','vendor','scripts','supabase'];
 let MYPROF=null;
 // Exact user name -> {user_id, slug} of a public collection. The function only answers exact names, so nobody can list users.

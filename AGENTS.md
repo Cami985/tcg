@@ -42,13 +42,13 @@ Lee el que toque antes de cambiar algo, y actualízalo si tu cambio lo deja anti
 
 ## Qué es
 
-La web se llama **Cartuka** (antes TCG Tracker); el dominio sigue siendo tcgtracker.es.
+La web se llama **Cartuka** (antes TCG Tracker); desde diciembre de 2026 su dirección es cartuka.com y tcgtracker.es redirige a ella.
 
 Web para guardar colecciones de cartas **Pokémon**, **Riftbound** y **Dragon Ball Super** (Masters y Fusion World) con su valor de mercado. Varios usuarios (la persona dueña y
 sus amigos); cada uno gestiona su colección, y una colección pública se ve en solo lectura con su nombre de usuario exacto.
 
-- **Web:** https://tcgtracker.es (dominio comprado en Hostinger; DNS en Cloudflare). Colecciones: `https://tcgtracker.es/<usuario>`,
-  por ejemplo https://tcgtracker.es/carles. La dirección antigua `https://cami985.github.io/tcg/` dejó de funcionar al traspasar el repositorio.
+- **Web:** https://cartuka.com (dominio comprado en Hostinger; DNS en Cloudflare). Colecciones: `https://cartuka.com/<usuario>`,
+  por ejemplo https://cartuka.com/carles. **tcgtracker.es no se puede dejar caducar:** redirige los enlaces antiguos y de él cuelga la web de juegos. La dirección antigua `https://cami985.github.io/tcg/` dejó de funcionar al traspasar el repositorio.
 - **Repositorio:** https://github.com/Cartuka/tcg (público), en la organización gratuita «Cartuka» de GitHub, que maneja la persona dueña desde su cuenta personal
   (traspasado el 24-12-2026; los enlaces a `Cami985/tcg` redirigen: no crees nunca un repositorio con ese nombre). Hay otra web de la misma persona, **juegos**
   (https://github.com/Cami985/juegos), que comparte el proyecto de Supabase y las cuentas de usuario (ver más abajo).
@@ -56,7 +56,7 @@ sus amigos); cada uno gestiona su colección, y una colección pública se ve en
 ## Arquitectura
 
 Web **estática, sin paso de compilación**, publicada con **Cloudflare** (Workers Static Assets, worker `cartuka`) desde `main`: cada cambio en `main` se publica solo en uno o dos minutos.
-DNS, HTTPS obligatorio y la redirección de `www` están en Cloudflare, en la zona `tcgtracker.es`. GitHub Pages sigue encendido unos días solo como repuesto (`CNAME`, `.nojekyll`).
+DNS, HTTPS obligatorio y la redirección de `www` están en Cloudflare, en la zona `cartuka.com`. En la zona `tcgtracker.es`, una regla (Rules → Redirect Rules) lleva `tcgtracker.es` y su `www` a la misma página de cartuka.com, sin tocar `juegos.tcgtracker.es`; para volver atrás, se cambia esa regla. GitHub Pages sigue encendido unos días solo como repuesto (`CNAME`, `.nojekyll`).
 
 | Archivo | Qué es |
 |---|---|
@@ -91,8 +91,8 @@ DNS, HTTPS obligatorio y la redirección de `www` están en Cloudflare, en la zo
 ## Supabase
 
 - **Proyecto:** «Mi-Coleccion», `https://ldjxonmaqorxgfcrdpfn.supabase.co`, plan gratuito (500 MB de base de datos y 1 GB de archivos).
-- **Cuentas:** email y contraseña, con **confirmación por email activada**. Site URL `https://tcgtracker.es/`; también se admiten
-  como vuelta las direcciones de `https://cami985.github.io/tcg/` y `/juegos/` (comprobado el 23-12-2026). Las cuentas son las mismas que en la web de juegos.
+- **Cuentas:** email y contraseña, con **confirmación por email activada**. Site URL `https://cartuka.com/`; también se admiten
+  como vuelta las direcciones de `https://cartuka.com/`, `https://tcgtracker.es/`, `https://cami985.github.io/tcg/` y `/juegos/` (las dos últimas, comprobadas el 23-12-2026). Las cuentas son las mismas que en la web de juegos.
 - **Tablas:**
   - `profiles` (`user_id`, `slug` = nombre de usuario, `public`): una fila por usuario.
   - `docs` (`user_id`, `coll`, `id`, `data` jsonb): `coll` es `cards` (cartas, las escribe el usuario), `prices` y `meta`
@@ -146,7 +146,7 @@ DNS, HTTPS obligatorio y la redirección de `www` están en Cloudflare, en la zo
 
 ## Auditoría semanal (`scripts/auditoria.mjs`)
 
-Sin IA. Se ejecuta con Node y Playwright en GitHub Actions contra la web publicada (`https://tcgtracker.es/`):
+Sin IA. Se ejecuta con Node y Playwright en GitHub Actions contra la web publicada (`https://cartuka.com/`):
 1. Sintaxis de los JS (`node --check`) y de los Python (`py_compile`).
 2. Coherencia del catálogo: sets repetidos o mal formados, cartas de sets que no existen y sets sin cartas. También noticias, `catalogo.json` y `sellados.json` (formato y antigüedad).
 3. Navegador: portada (ordenador y móvil), `entrar.html`, `privacidad-y-condiciones.html` y la colección `carles` (cambiable con la variable `USUARIO`).

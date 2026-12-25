@@ -1,12 +1,12 @@
 # Progreso de Cartuka
 
-Qué está hecho, qué falta y qué se ha dejado para más adelante. **Actualizado: 24 de diciembre de 2026.**
+Qué está hecho, qué falta y qué se ha dejado para más adelante. **Actualizado: 25 de diciembre de 2026.**
 
 Entre paréntesis va el número de la propuesta de cambio en GitHub (por ejemplo, #37 es https://github.com/Cartuka/tcg/pull/37).
 
 ## En una mirada
 
-- **La web funciona:** https://tcgtracker.es. La última revisión automática (23-12, 21:51 hora española) salió «Todo correcto».
+- **La web funciona:** https://cartuka.com (tcgtracker.es lleva a la misma página de la dirección nueva). La última revisión automática (23-12, 21:51 hora española) salió «Todo correcto».
 - **El rediseño como Cartuka está publicado** desde el 23 de diciembre, y no queda ningún cambio a medias en GitHub.
 - **Aún no se ha abierto al público general.** No hay fecha.
 
@@ -49,6 +49,10 @@ Empieza cuando la persona dueña diga que la va a lanzar, no antes.
 - **App en App Store y Google Play.** Sin decidir. De momento la web se puede instalar en el móvil.
 
 ## Hecho
+
+### 25 de diciembre de 2026
+- La dirección de la web pasa a ser https://cartuka.com. Los enlaces antiguos de tcgtracker.es siguen valiendo y la web de juegos no cambia (#83).
+- Privacidad: explica mejor cómo se guarda la contraseña y de quién es la cookie de seguridad (#83).
 
 ### 24 de diciembre de 2026
 - Perfil: botón «Descargar mi colección» (archivo CSV para Excel). La web se recupera sola de una conexión colgada, y una lista incompleta de Cardmarket ya no borra precios.
