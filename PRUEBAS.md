@@ -28,7 +28,7 @@ El informe completo llega los lunes por Telegram. Otros días solo avisa si hay 
 
 ## Antes de publicar un cambio
 
-Si se toca `scripts/noticias.py`: `python3 scripts/test_noticias.py` (sin red). Si se toca `scripts/fotos.py`: `python3 scripts/test_fotos.py` (sin red). Si se toca `scripts/correcciones.py`: `python3 scripts/test_correcciones.py` (sin red). Si se toca `scripts/sync.py`: `python3 scripts/test_deseos.py` (sin red).
+Si se toca `scripts/noticias.py`: `python3 scripts/test_noticias.py` (sin red). Si se toca `scripts/fotos.py`: `python3 scripts/test_fotos.py` (sin red). Si se toca `scripts/correcciones.py`: `python3 scripts/test_correcciones.py` (sin red). Si se toca `scripts/sync.py` o `scripts/refresh_prices.py`: `python3 scripts/test_deseos.py` y `python3 scripts/test_precios.py` (sin red).
 
 Con una cuenta de prueba, en móvil y en ordenador:
 

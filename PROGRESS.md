@@ -1,6 +1,6 @@
 # Progreso de Cartuka
 
-Qué está hecho, qué falta y qué se ha dejado para más adelante. **Actualizado: 24 de diciembre de 2026.**
+Qué está hecho, qué falta y qué se ha dejado para más adelante. **Actualizado: 25 de diciembre de 2026.**
 
 Entre paréntesis va el número de la propuesta de cambio en GitHub (por ejemplo, #37 es https://github.com/Cartuka/tcg/pull/37).
 
@@ -50,8 +50,15 @@ Empieza cuando la persona dueña diga que la va a lanzar, no antes.
 
 ## Hecho
 
+### 25 de diciembre de 2026
+- La dirección de la web pasa a ser https://cartuka.com. Los enlaces antiguos de tcgtracker.es siguen valiendo y la web de juegos no cambia (#83).
+- Privacidad: explica mejor cómo se guarda la contraseña y de quién es la cookie de seguridad (#83).
+
 ### 24 de diciembre de 2026
-- La dirección de la web pasa a ser https://cartuka.com. Los enlaces antiguos de tcgtracker.es siguen valiendo y la web de juegos no cambia.
+<<<<<<< HEAD
+=======
+- Perfil: botón «Descargar mi colección» (archivo CSV para Excel). La web se recupera sola de una conexión colgada, y una lista incompleta de Cardmarket ya no borra precios.
+>>>>>>> origin/main
 - El código pasa a la organización «Cartuka» de GitHub, con sus tareas y claves (#81). La web de juegos sigue en la cuenta personal.
 - Aviso por Telegram cuando la web se acerca a los límites gratis de Supabase y GitHub, o la tarea de precios a su tiempo máximo.
 - Catálogo: unas 2.600 cartas que salían sin foto ya la tienen (de 2.900), y las nuevas se rellenan solas cada semana.

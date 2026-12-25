@@ -644,7 +644,7 @@ header.hero{padding-top:max(clamp(24px,4vw,56px),64px)}
   <div class="pv-stats" id="pvStats"></div>
   <section class="pv-box" id="setBox"><h3>Estilo</h3><div class="stylePick"><div class="smenu" role="menu"><p>Estilo</p><button type="button" role="menuitemradio" data-st="graphite"><span class="swatch sw-graphite" aria-hidden="true"></span>Grafito</button><button type="button" role="menuitemradio" data-st="pokemon"><span class="swatch sw-pokemon" aria-hidden="true"></span>Pokémon</button><button type="button" role="menuitemradio" data-st="tcg"><span class="swatch sw-tcg" aria-hidden="true"></span>TCG</button><button type="button" role="menuitemradio" data-st="dbz"><span class="swatch sw-dbz" aria-hidden="true"></span>Dragon Ball</button></div></div>
     <div class="pv-row"><span>Tema oscuro</span><button type="button" class="themeBtn" role="switch" aria-label="Tema oscuro" title="Tema claro / oscuro"><span class="sw-ico sw-sun" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg></span><span class="sw-ico sw-moon" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></span><span class="sw-knob" aria-hidden="true"></span></button></div></section>
-  <section class="pv-box pv-acct" id="acct"><span id="acctWho"></span><button type="button" id="acctBtn2" hidden>Datos del perfil</button><button type="button" id="acctBtn">Entrar</button><button type="button" class="lnk" id="acctDel" hidden>Eliminar cuenta</button></section>
+  <section class="pv-box pv-acct" id="acct"><span id="acctWho"></span><button type="button" id="acctBtn2" hidden>Datos del perfil</button><button type="button" id="csvBtn" hidden>Descargar mi colección</button><button type="button" id="acctBtn">Entrar</button><button type="button" class="lnk" id="acctDel" hidden>Eliminar cuenta</button></section>
 </div></section>
 
 <section class="band upd" data-screen="perfil"><div class="in"><details class="more"><summary>Más información</summary><p class="note" id="foot"></p><div class="cols updb">
@@ -747,7 +747,10 @@ const byId=id=>document.getElementById(id);const CFG=window.MC_CONFIG||{};
 // The user whose collection is asked for (/<user> arrives as ?u=<user>). It goes in a header: the database
 // only lets visitors read a public collection when they ask for it by its exact user name (supabase/privacidad.sql).
 const WANT=(new URLSearchParams(location.search).get('u')||'').toLowerCase().replace(/\/+$/,'').replace(/^@/,'');
-const sb=window.supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,detectSessionInUrl:true},global:{headers:{'x-tcg-user':/^[a-z0-9_-]{1,40}$/.test(WANT)?WANT:''}}});
+// A read, or a session renewal, that hangs is cut after 45 s, so the next refresh can try again. Writes are never cut: they may already be saved.
+const READ_MS=45000,cutFetch=(url,o={})=>{const u=String(url&&url.url||url),m=(o.method||'GET').toUpperCase();
+  return fetch(url,!o.signal&&AbortSignal.timeout&&(m==='GET'||m==='HEAD'||u.includes('/rest/v1/rpc/')||u.includes('/auth/v1/token'))?{...o,signal:AbortSignal.timeout(READ_MS)}:o)};
+const sb=window.supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,detectSessionInUrl:true},global:{fetch:cutFetch,headers:{'x-tcg-user':/^[a-z0-9_-]{1,40}$/.test(WANT)?WANT:''}}});
 let OWNER=null,ME=null,SEEN='';/* SEEN: user name of the collection a visitor is looking at */const subs=[];
 const newId=()=>{const a='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789',r=crypto.getRandomValues(new Uint8Array(20));return Array.from(r,x=>a[x%62]).join('')};
 // Supabase returns at most 1000 rows per request, so a whole collection is read in pages of 1000 (ordered by id so pages never overlap).
@@ -781,7 +784,7 @@ async function openDb(){
   if(ME){const {data,error}=await sb.from('profiles').select('slug,public').eq('user_id',ME.id).maybeSingle();if(error)throw error;MYPROF=data||null}
   const want=WANT;
   byId('acctWho').textContent=ME?(MYPROF&&MYPROF.slug?'@'+MYPROF.slug:(ME.email||'')):'';byId('acctBtn').textContent=ME?'Salir':'Entrar';
-  byId('acctBtn2').hidden=byId('acctDel').hidden=!ME;if(ME&&!(MYPROF&&MYPROF.slug)){byId('acctBtn2').textContent='Elige tu usuario';byId('acctBtn2').classList.add('need')}
+  byId('acctBtn2').hidden=byId('acctDel').hidden=!ME;byId('csvBtn').hidden=!ME||!!WANT&&WANT!==(MYPROF&&MYPROF.slug);if(ME&&!(MYPROF&&MYPROF.slug)){byId('acctBtn2').textContent='Elige tu usuario';byId('acctBtn2').classList.add('need')}
   if(!want&&!ME){document.documentElement.classList.add('lmode');byId('landing').hidden=false;document.title=document.querySelector('meta[property="og:title"]').content;wireLanding();return 'landing'}
   let slug=null;
   if(want){const data=SLUG_RE.test(want)?await findUser(want):null;OWNER=data?data.user_id:null;slug=data?data.slug:want}
@@ -790,7 +793,7 @@ async function openDb(){
   const own=!!(ME&&OWNER===ME.id);document.documentElement.classList.toggle('ro',!own);
   if(!own&&slug&&OWNER){byId('whoLine').textContent='Colección de @'+slug;byId('cardsH').textContent='Cartas de @'+slug;SEEN=slug;document.title='Cartuka · @'+slug}
   if(!OWNER)return null;
-  setInterval(()=>{if(!document.hidden)refresh()},5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+  setInterval(()=>{if(!document.hidden)refresh()},5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});addEventListener('online',()=>refresh());
   return DB}
 /* landing: sign-in buttons and the user search (exact name only: no suggestions) */
 function wireLanding(){const q=byId('uQ');
@@ -1687,6 +1690,22 @@ document.addEventListener('click',e=>{document.querySelectorAll('.stylePick[open
 const syncTheme=()=>{const l=document.documentElement.dataset.theme==='light';document.querySelectorAll('.themeBtn').forEach(b=>{b.setAttribute('aria-checked',String(!l));b.title=l?'Tema claro (pulsa para oscuro)':'Tema oscuro (pulsa para claro)'})};
 document.querySelectorAll('.themeBtn').forEach(b=>b.addEventListener('click',()=>{const t=document.documentElement.dataset.theme==='light'?'dark':'light';document.documentElement.dataset.theme=t;try{localStorage.setItem('tcg-theme',t)}catch(e){}const mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.content=t==='light'?'#ececf0':'#050506';syncTheme();if(typeof draw==='function')try{draw();drawView()}catch(e){}}));syncTheme();
 // What app.js (top bar, tabs, catalogue, profile) needs from this block
+/* ---- download my collection: a CSV that Excel in Spanish opens as it is (semicolons, decimal commas, BOM) ---- */
+function csvOf(){
+  // Text that starts like a formula gets an apostrophe, so a spreadsheet never runs it
+  const T=v=>{let s=String(v??'');if(/^[=+\-@\t\r]/.test(s))s="'"+s;return /[";\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s},E=n=>n>0||n===0?n.toFixed(2).replace('.',','):'';
+  const L=[['Juego','Carta','Colección','Número','Idioma','Estado','Acabado','Cantidad','Precio por unidad (€)','Tipo de precio','Valor total (€)','Pagado por unidad (€)']];
+  const by=(a,b)=>String(a??'').localeCompare(String(b??''),'es',{numeric:true});
+  for(const c of [...cards.values()].sort((a,b)=>by(gameOf(a),gameOf(b))||by(a.setName,b.setName)||by(a.number,b.number))){
+    const x=pick(c),q=+c.qty||1,cond=CONDS.find(k=>k[0]===c.cond),n=paid&&paid.get(c.id);
+    L.push([GAMES[gameOf(c)],c.name,c.setName,String(c.number??'').replace(/^(\d+)\/(\d+)$/,'$1 de $2')/* Excel reads 4/12 as a date */,c.lang,cond?cond[1]:c.cond,finTag(c).replace(' · ',''),q,E(x&&x.v),x?(x.s==='est'?'Estimación manual':'Cardmarket, '+x.l):'Sin precio',E(x&&x.v*q),E(n)])}
+  return '\ufeff'+L.map(r=>r.map(T).join(';')).join('\r\n')+'\r\n'}
+$('csvBtn').onclick=async()=>{if(!db||!loaded)return toast('Tu colección todavía se está cargando. Prueba en unos segundos.');
+  if(!cards.size)return toast('Todavía no tienes cartas que descargar.');
+  const d=new Date(),name='cartuka-'+[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-')+'.csv',f=new File([csvOf()],name,{type:'text/csv'});
+  // The app installed on an iPhone or iPad cannot download files: the share sheet has «Guardar en Archivos»
+  if(navigator.standalone===true&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]})}catch(e){if(e.name!=='AbortError')toast('No se pudo guardar el archivo. Prueba desde Safari.')}return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);toast('Colección descargada.')};
 window.TCG={get cards(){return cards},get prices(){return prices},get loaded(){return loaded},get me(){return ME},get prof(){return MYPROF},get owner(){return OWNER},get sb(){return sb},booted:false,
   priceOf,pick,imgOf,foilHtml,fmt,esc,cut,openView,openDlg,SETS_,setById,setGameOf,gameOf,shown,GAME,setGame,numOf,loadDb,loadPa,findCards,openLook,setPic,priceTag,lookPrice,ctLow,viewSeries,wantData,eurosOf,refreshView:()=>{if($('viewDlg').open)fillView()},flagOf,GLOGO,toast};
 render();renderStatus();
@@ -1697,7 +1716,7 @@ const appStart=()=>{window.TCG.booted=true;window.TCGapp?.start()};
   try{db=await openDb()}
   catch(e){console.error(e);clearTimeout(timer);db=null;loaded=true;notFound=true;
     $('listWrap').innerHTML='<div class="state">No se pudo conectar con tu colección. Comprueba la conexión a internet. <button type="button" id="retryBtn">Reintentar</button></div>';
-    $('retryBtn').onclick=()=>location.reload();renderStatus();appStart();return}
+    $('retryBtn').onclick=()=>location.reload();addEventListener('online',()=>location.reload(),{once:true});renderStatus();appStart();return}
   if(db==='landing'){clearTimeout(timer);db=null;return}
   appStart();
   // No public collection with that name: show only the notice (app.css hides the collection when html has "nf")
@@ -1705,7 +1724,8 @@ const appStart=()=>{window.TCG.booted=true;window.TCGapp?.start()};
     $('nfText').innerHTML='No hay ninguna colección pública con el alias <b>@'+esc(WANT)+'</b>. Revisa que esté bien escrito; también puede ser privada.';
     $('nfHome').href=BASE;$('nFound').hidden=false;renderStatus();return}
   if(ME&&!document.documentElement.classList.contains('ro'))loadPaid();
-  const fail=e=>{console.error(e);clearTimeout(timer);if(loaded)return;loaded=true;$('listWrap').innerHTML='<div class="state">No se pudo leer la colección ('+esc(e&&e.code||'error')+').</div>';renderStatus()};
+  const fail=e=>{console.error(e);clearTimeout(timer);if(loaded)return;$('listWrap').innerHTML='<div class="state">No se pudo leer la colección. Lo volvemos a intentar en unos segundos. <button type="button" id="retryBtn">Reintentar ahora</button></div>';
+    $('retryBtn').onclick=()=>location.reload();setTimeout(refresh,15000)};
   db.collection('cards').onSnapshot(s=>{cards=new Map(s.docs.map(d=>[d.id,{...d.data(),id:d.id}]));if(!s.metadata.fromCache){clearTimeout(timer);loaded=true}if(loaded||s.size){loaded=true;render();renderStatus()}},fail);
   db.collection('prices').onSnapshot(s=>{prices=new Map(s.docs.map(d=>[d.id,d.data()]));render()},()=>{});
   db.doc('meta/status').onSnapshot(s=>{status=s.exists?s.data():null;renderStatus()},()=>{});
