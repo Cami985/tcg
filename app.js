@@ -91,14 +91,16 @@ catIn.innerHTML='<div id="catHead"><h2 class="vtitle">Catálogo</h2><div class="
   +'<div id="catSealed" role="tabpanel" hidden></div><div id="catWants" role="tabpanel" hidden></div>';
 let route={view:'inicio',sub:'list',id:''},setFilter='all',setSig='';
 const needsDb=()=>T.GAME()==='db'||/^(set|serie)-(db-|dragon)/.test(location.hash.slice(1));
+// The lists of cards are still on their way: cards.js right after opening, db.js the first time it is needed
+const waiting=()=>!T.catOk||needsDb()&&!dbLoaded();
 const dbLoaded=()=>T.SETS_.some(s=>String(s[3]).startsWith('Dragon Ball'));
 const backBtn=(to)=>'<button type="button" class="back" data-back="'+to+'">'+ico('back')+'<span>Atrás</span></button>';
 
 function drawList(){const S=series(),box=$('serList');
   setH($('serChips'),S.map(x=>'<a class="schip" href="#serie-'+slug(x.k)+'" aria-label="'+esc(sName(x.k))+'"><span class="lg" data-slogo="'+esc(x.k)+'"><span class="lg-ph">'+esc(sName(x.k))+'</span></span></a>').join(''))&&watch($('serChips'));
   let h=S.map(x=>{const p=progress(x.sets),n=x.sets.length;return '<a class="scard" href="#serie-'+slug(x.k)+'">'+logoBox('data-slogo="'+esc(x.k)+'"',x.g)+'<span class="st"><b>'+esc(sName(x.k))+'</b><small>'+n+(n===1?' expansión':' expansiones')+(years(x)?' · '+years(x):'')+'</small></span>'+ico('next')+bar(p)+'</a>'}).join('');
-  if(T.GAME()==='all'&&!dbLoaded())h+='<button type="button" class="scard" id="dbMore">'+logoBox('','db')+'<span class="st"><b>Dragon Ball</b><small>Toca para cargar sus expansiones</small></span>'+ico('next')+'</button>';
-  if(!h)h='<div class="state">'+(T.GAME()==='db'?'Cargando las expansiones de Dragon Ball…':'No hay expansiones que mostrar.')+'</div>';
+  if(!T.catOk)h='';else if(T.GAME()==='all'&&!dbLoaded())h+='<button type="button" class="scard" id="dbMore">'+logoBox('','db')+'<span class="st"><b>Dragon Ball</b><small>Toca para cargar sus expansiones</small></span>'+ico('next')+'</button>';
+  if(!h)h='<div class="state">'+(!T.catOk?'Cargando…':T.GAME()==='db'?'Cargando las expansiones de Dragon Ball…':'No hay expansiones que mostrar.')+'</div>';
   setH(box,h)&&watch(box)}
 // The sets of the collection closest to being complete
 function drawMySets(){const L=sets().filter(s=>own.get(s[0])?.size).map(s=>[s,progress([s])]).sort((a,b)=>b[1].pct-a[1].pct||b[1].have-a[1].have).slice(0,4),box=$('mySets');box.hidden=!L.length;
@@ -108,9 +110,9 @@ let resSig='',asia=false,dbAsked=false;
 function drawSearch(){const typed=$('catQ').value.trim(),w=fold(typed).split(/\s+/).filter(Boolean),g=T.GAME();
   $('catResults').hidden=!w.length;$('catBrowse').hidden=$('catHint').hidden=!!w.length;if(!w.length){if(resSig){resSig='';moreIO?.disconnect();$('resCards').innerHTML=''}return}
   // Dragon Ball is loaded with the first search; when it arrives this is drawn again
-  const wait=(g==='all'||g==='db')&&!dbLoaded();if(wait&&!dbAsked){dbAsked=true;T.loadDb().then(ok=>{if(!ok){dbAsked=false;T.toast('No se pudieron cargar las cartas de Dragon Ball. Revisa la conexión.')}})}
+  const noDb=(g==='all'||g==='db')&&!dbLoaded(),wait=noDb||!T.catOk;if(noDb&&!dbAsked){dbAsked=true;T.loadDb().then(ok=>{if(!ok){dbAsked=false;T.toast('No se pudieron cargar las cartas de Dragon Ball. Revisa la conexión.')}})}
   let have='';for(const [s,M] of own)for(const [n,e] of M)have+=s+n+e.qty+(T.imgOf(T.priceOf(e.cards[0]))?'i':'')+T.foilHtml(e.cards[0])+(T.pick(e.cards[0])?.v||'');
-  const sig=[typed,g,T.SETS_.length,asia,$('metric').value,hash(have)].join('|');if(sig===resSig)return;
+  const sig=[typed,g,T.SETS_.length,T.catOk,asia,$('metric').value,hash(have)].join('|');if(sig===resSig)return;
   const same=resSig.split('|',2).join('|')===sig.split('|',2).join('|'),y=scrollY,had=$('resCards').querySelectorAll('.ccard').length;resSig=sig;
   const has=t=>w.every(x=>t.includes(x)),hs=sets().filter(s=>has(fold(s[1]+' '+s[2]+' '+s[3]+' '+sName(s[3])+' '+s[0]))).slice(0,12);
   const isAsia=x=>/^ct\d+$/.test(x.st[0]),found=T.findCards(typed),hc=(found||[]).filter(x=>asia||!isAsia(x));
@@ -123,7 +125,7 @@ function drawSearch(){const typed=$('catQ').value.trim(),w=fold(typed).split(/\s
 const setRow=s=>'<a class="scard set" href="#set-'+slug(s[0])+'">'+logoBox('data-logo="'+esc(s[0])+'"',T.setGameOf(s))+'<span class="st"><b>'+esc(s[1])+'</b><small>'+(yearOf(s[0])||esc(sName(s[3])))+'</small></span>'+ico('next')+bar(progress([s]))+'</a>';
 function drawSerie(){const x=series().find(x=>slug(x.k)===route.id),box=$('catSerie');
   const h=backBtn('catalogo')+(x?'<h2 class="vtitle">'+esc(sName(x.k))+'</h2><p class="note">'+x.sets.length+(x.sets.length===1?' expansión':' expansiones')+(years(x)?' · '+years(x):'')+'</p>'+bar(progress(x.sets))+'<div class="slist">'+x.sets.map(setRow).join('')+'</div>'
-    :'<div class="state">'+(needsDb()&&!dbLoaded()?'Cargando…':'No encuentro esa serie en este juego.')+'</div>');
+    :'<div class="state">'+(waiting()?'Cargando…':'No encuentro esa serie en este juego.')+'</div>');
   setH(box,h)&&watch(box)}
 // One card of the catalogue: in colour if owned, dimmed with its number if not
 function cardCell(s,r,withSet){const num=String(r[0]),e=own.get(s[0])?.get(num),lb=label(s,num),name=String(r[1]);
@@ -138,7 +140,7 @@ function cardCell(s,r,withSet){const num=String(r[0]),e=own.get(s[0])?.get(num),
       :'<span class="cm2">'+esc(e?(x?fmt(x.v):'Sin precio'):lb)+'</span>')+'</button>'+(e?'':heartB(s[0]+'|'+num,name)+'</div>')}
 const setBySlug=id=>sets().find(s=>slug(s[0])===id)||T.SETS_.find(s=>slug(s[0])===id&&listOf(s[0]).length);
 function drawSet(){const s=setBySlug(route.id),head=$('setHead'),grid=$('setGrid');$('setSeg').hidden=!s;
-  if(!s){setSig='';setH(head,backBtn('catalogo')+'<div class="state">'+(needsDb()&&!dbLoaded()?'Cargando…':'No encuentro ese set.')+'</div>');grid.innerHTML='';return}
+  if(!s){setSig='';setH(head,backBtn('catalogo')+'<div class="state">'+(waiting()?'Cargando…':'No encuentro ese set.')+'</div>');grid.innerHTML='';return}
   const p=progress([s]),g=T.setGameOf(s);
   setH(head,backBtn('serie-'+slug(s[3]))+'<div class="sethead">'+logoBox('data-logo="'+esc(s[0])+'"',g)+'<h2>'+esc(s[1])+'</h2><p class="note">'+esc([sName(s[3]),yearOf(s[0])||''].filter(Boolean).join(' · '))+'</p>'+bar(p)+'</div>')&&watch(head);
   $('setSeg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===setFilter)));
@@ -333,7 +335,7 @@ function drawWants(){const box=$('catWants'),g=T.GAME();
       +'<p class="note" id="wNote">Precio de Cardmarket, renovado cada día. Las flechas dicen cuánto ha cambiado desde que añadiste la carta (hasta 4 meses). Toca una carta para poner lo que quieres pagar y ver dónde comprarla. Esta lista solo la ves tú.<span id="wLocal"> De momento se guarda solo en este dispositivo.</span></p>';
     $('wSort').onchange=()=>{wSort=$('wSort').value;drawWants()};
     box.addEventListener('click',e=>{if(e.target.closest('#wRetry')){wantsOpen();return}const o=e.target.closest('.wopen');if(!o)return;const id=o.parentNode.dataset.id,i=id.indexOf('|');
-      if(T.setById.has(id.slice(0,i)))T.openLook(id.slice(0,i),id.slice(i+1));else T.toast('Cargando esa carta. Prueba en un momento.')})}
+      if(T.catOk&&T.setById.has(id.slice(0,i)))T.openLook(id.slice(0,i),id.slice(i+1));else T.toast('Cargando esa carta. Prueba en un momento.')})}
   if(wStore!=='wait'&&Date.now()-wAt>6e5&&wStore!=='bad'){wAt=Date.now();wantsOpen()}
   // The lists of these games are not loaded with the page
   const ids=[...W.values()].map(w=>w.data.setId);
