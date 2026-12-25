@@ -1,6 +1,6 @@
 """Tests of gradeadas.py (and of how sync.py keeps `gr`) without network: python3 scripts/test_gradeadas.py"""
 import contextlib, io, json, os, sys, urllib.error, urllib.parse
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 os.environ["SUPABASE_URL"] = "https://example.invalid"
@@ -197,7 +197,8 @@ check("si el número tampoco es el de CardTrader, vacío", [v["q"] for v in save
 del os.environ["CARDTRADER_TOKEN"]
 
 # Sales that PokeInvest sets aside
-sale = lambda t, usd, grade="10", **x: {"title": t, "price_usd": usd, "grader": "PSA", "grade": grade, "date": "2026-12-20", **x}
+ago = lambda n: (datetime.now(timezone.utc) - timedelta(days=n)).date().isoformat()
+sale = lambda t, usd, grade="10", **x: {"title": t, "price_usd": usd, "grader": "PSA", "grade": grade, "date": ago(20), **x}
 T30 = "2026 Pokemon 30th Celebration Charizard 4/102 PSA 10"
 api = {"1": answer(1, "4", [], "Charizard", pokeinvest_id="pi_9"),
        "ventas pi_9": {"sales": [sale(T30, 400), sale(T30, 420), sale(T30, 500), sale(T30, 9000, outlier=True),
@@ -206,7 +207,11 @@ api = {"1": answer(1, "4", [], "Charizard", pokeinvest_id="pi_9"),
                                  sale(T30, 170, "9"), sale(T30, 180, "9")]}}
 run({"u": user(one("4/102", 1, 160, setId="30th-c"))}, api)
 check("ventas apartadas: solo las de esta edición, y con tres o más", saved()[("u", "c0")]["q"],
-      [["PSA", "10", 210.0, 3, 90, "2026-12-20", "c"]])
+      [["PSA", "10", 210.0, 3, 90, ago(20), "c"]])
+api["ventas pi_9"]["sales"] += [sale(T30, 300, date=ago(2)) for _ in range(5)]
+run({"u": user(one("4/102", 1, 160, setId="30th-c", dx={"gr": {"at": now, "pid": 1, "v": 2, "url": "x", "q": [["PSA", "10", 1, 3, 90, None, "c"]]}}))}, api)
+check("ventas apartadas: manda lo más reciente, y se rehace la mediana antigua", saved()[("u", "c0")]["q"],
+      [["PSA", "10", 150.0, 5, 14, ago(2), "c"]])
 run({"u": user(one("4/102", 1, 5, setId="30th-c"))}, api)
 check("carta barata: no gasta la segunda llamada", ASKED, ["1"])
 run({"u": user(one("4/102", 1, 160, setId="base1"))}, api)
