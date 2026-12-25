@@ -34,6 +34,8 @@ class Resp(io.BytesIO):
 
 def fake_open(req, timeout=0):
     cid = urllib.parse.unquote(req.full_url.rsplit("/", 1)[1])
+    if "/api/sales/" in req.full_url:
+        cid = "ventas " + cid.split("?")[0]
     ASKED.append(cid)
     r = API.get(cid, 404)
     if isinstance(r, list):
@@ -55,8 +57,8 @@ def card(num, lang="Inglés", game="pk", **x):
     return {"name": "X", "setId": "s", "number": num, "lang": lang, "game": game, **x}
 
 
-def doc(c, pid, value=1.0, **x):
-    return {"ok": True, "trend": value, "tp": {"pid": pid}, "sig": S.sig(c), **x}
+def doc(c, tp, value=1.0, **x):
+    return {"ok": True, "trend": value, "tp": {"pid": tp}, "sig": S.sig(c), **x}
 
 
 def user(*items):
@@ -162,16 +164,54 @@ code = run(many, {str(i): 503 for i in range(1, 9)})
 check("5 fallos seguidos: para y sale con error", (str(code).startswith("::warning::"), len(ASKED)), (True, 10))
 
 now = datetime.now(timezone.utc).isoformat()
-old = lambda pid, d: {"at": f"2026-01-{d:02d}T00:00:00+00:00", "pid": pid, "q": []}
+old = lambda pid, d: {"at": f"2026-01-{d:02d}T00:00:00+00:00", "pid": pid, "v": G.VERSION, "q": []}
 keep = G.NEW_MAX, G.OLD_MAX
 G.NEW_MAX, G.OLD_MAX = 2, 1
 run({"u": user(one("1", 1, 1), one("2", 2, 3), one("3", 3, 2), one("4", 4, dx={"gr": old(4, 9)}),
-               one("5", 5, dx={"gr": old(5, 2)}), one("6", 6, dx={"gr": {"at": now, "pid": 6, "q": []}}))}, {})
+               one("5", 5, dx={"gr": old(5, 2)}), one("6", 6, dx={"gr": {"at": now, "pid": 6, "v": G.VERSION, "q": []}}))}, {})
 check("tope de nuevas y antiguas (la más vieja primero); las recientes no se piden", ASKED, ["2", "3", "5"])
 G.NEW_MAX, G.OLD_MAX = keep
 fresh = {"at": now, "pid": 1, "q": [["PSA", "10", 1.0, 1, 14, None, "m"]]}
 run({"u1": user(one("1", 1, dx={"gr": fresh})), "u2": user(one("1", 1))}, {})
-check("copia lo ya consultado sin gastar llamada", (ASKED, saved()), ([], {("u2", "c0"): fresh}))
+check("copia lo ya consultado sin gastar llamada", (ASKED, saved()), ([], {("u2", "c0"): {**fresh, "tp": 1}}))
+
+# Cards that came back empty with an older version
+empty = {"at": now, "pid": 1, "q": []}
+run({"u": user(one("1", 1, 5, dx={"gr": empty}), one("2", 2, 5, dx={"gr": {**empty, "pid": 2, "url": "https://x"}}),
+               one("3", 3, 50, dx={"gr": {**empty, "pid": 3, "url": "https://x"}}))}, {})
+check("vacías de antes: se repiten las no reconocidas y las caras", ASKED, ["3", "1"])
+
+# CardTrader: right product when TCGdex has none or another card's
+BPS = {7: {"id": 7, "tcg_player_id": 70, "card_market_ids": [700], "fixed_properties": {"collector_number": "BS 004"}},
+       8: {"id": 8, "tcg_player_id": 80, "card_market_ids": [999], "fixed_properties": {"collector_number": "8"}}}
+S.rp.ct_offers = lambda t, bp, lang: [{"expansion": {"id": 1}}] if bp in BPS else []
+S.rp.ct_get = lambda t, path: list(BPS.values())
+os.environ["CARDTRADER_TOKEN"] = "x"
+ct = {"u": user(one("CC002", None, 185, dx={"bp": 7, "pid": 700}), one("CC020", 5, 19, setId="cel25cc", dx={"bp": 7, "pid": 700}),
+                one("8", None, 9, dx={"bp": 8, "pid": 800}))}
+run(ct, {"70": answer(70, "4")})
+check("CardTrader da el producto y el número impreso", (sorted(set(ASKED)), {k: (v["pid"], v["tp"], len(v["q"])) for k, v in saved().items()}),
+      (["70"], {("u", "c0"): (70, None, 1), ("u", "c1"): (70, 5, 1)}))
+run(ct, {"70": answer(70, "5")})
+check("si el número tampoco es el de CardTrader, vacío", [v["q"] for v in saved().values()], [[], []])
+del os.environ["CARDTRADER_TOKEN"]
+
+# Sales that PokeInvest sets aside
+sale = lambda t, usd, grade="10", **x: {"title": t, "price_usd": usd, "grader": "PSA", "grade": grade, "date": "2026-12-20", **x}
+T30 = "2026 Pokemon 30th Celebration Charizard 4/102 PSA 10"
+api = {"1": answer(1, "4", [], "Charizard", pokeinvest_id="pi_9"),
+       "ventas pi_9": {"sales": [sale(T30, 400), sale(T30, 420), sale(T30, 500), sale(T30, 9000, outlier=True),
+                                 sale("1999 Pokemon Base Set Charizard 4/102 PSA 10 30th", 15000), sale("Charizard 4/102 PSA 10", 14000),
+                                 sale("Celebrations 25th Charizard 4/102 PSA 10", 430), sale("30th Celebration Pikachu 4/102 PSA 10", 5),
+                                 sale(T30, 170, "9"), sale(T30, 180, "9")]}}
+run({"u": user(one("4/102", 1, 160, setId="30th-c"))}, api)
+check("ventas apartadas: solo las de esta edición, y con tres o más", saved()[("u", "c0")]["q"],
+      [["PSA", "10", 210.0, 3, 90, "2026-12-20", "c"]])
+run({"u": user(one("4/102", 1, 5, setId="30th-c"))}, api)
+check("carta barata: no gasta la segunda llamada", ASKED, ["1"])
+run({"u": user(one("4/102", 1, 160, setId="base1"))}, api)
+check("otro set con el mismo número: nada", saved()[("u", "c0")]["q"], [])
+
 S.rp.to_eur = lambda v, cur: None
 code = run(three, {})
 check("sin cambio de moneda: error y nada", (str(code).startswith("::warning::"), ASKED, PATCHES), (True, [], []))
@@ -198,3 +238,5 @@ check("sync: se conserva", kept({"tp": {"pid": 1}}, a, a), True)
 check("sync: se conserva si falta el producto", kept({}, a, a), True)
 check("sync: se quita si cambia la carta", kept({"tp": {"pid": 1}}, a, card("2")), False)
 check("sync: se quita si cambia el producto", kept({"tp": {"pid": 2}}, a, a), False)
+check("sync: se conserva con el producto de CardTrader", "gr" in (lambda: (NEW.clear(), NEW.update({"tp": {"pid": 5}}), S.price(
+    "", {"c": a}, {"c": {"sig": S.sig(a), "gr": {"pid": 70, "tp": 5, "q": []}}}, pics=False))[2])()["prices"]["c"], True)

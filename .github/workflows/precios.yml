@@ -58,6 +58,7 @@ jobs:
           SUPABASE_URL: https://ldjxonmaqorxgfcrdpfn.supabase.co
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
           POKEINVEST_KEY: ${{ secrets.POKEINVEST_KEY }}
+          CARDTRADER_TOKEN: ${{ secrets.CARDTRADER_TOKEN }}
         run: python -I scripts/gradeadas.py
       # GitHub pauses scheduled tasks in public repositories after 60 days without commits:
       # the daily run leaves one small commit a month so they keep running.

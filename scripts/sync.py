@@ -147,7 +147,8 @@ def price(user, cards, old, pics=True):
             o = old.get(cid) or {}
             gr = o.get("gr")
             pid = (doc.get("tp") or {}).get("pid")
-            if gr and "gr" not in doc and o.get("sig") == doc["sig"] and (not pid or str(pid) == str(gr.get("pid"))):
+            if gr and "gr" not in doc and o.get("sig") == doc["sig"] and (
+                    not pid or str(pid) == str(gr["tp"] if "tp" in gr else gr.get("pid"))):
                 doc["gr"] = gr
         for cid, fp in out.get("imgs", {}).items():
             if cid in out["prices"]:
