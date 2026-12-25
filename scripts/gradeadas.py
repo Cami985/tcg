@@ -14,14 +14,24 @@ import sync as S
 
 API = "https://www.pokeinvest.io/api/prices/"
 SALES = "https://www.pokeinvest.io/api/sales/"
+HISTORY = "https://www.pokeinvest.io/api/price-history/"
 SITE = "https://www.pokeinvest.io/"
 NEW_MAX = 300    # calls per run for cards never asked (the free key allows 1,000 a month)
+BACK_MAX = 300   # calls per run to complete results saved before the PSA count and the history existed
 OLD_MAX = 20     # calls per run to refresh old results
 OLD_DAYS = 30
 RESERVE = 20     # calls of the monthly quota left unused
 MAX_FAILS = 5    # failed cards in a row before giving up
 PAUSE = 0.3
-ASIAN = {"Japonés", "Coreano", "Chino"}  # the data is about the English print
+JAPANESE = "Japonés"
+NO_DATA = {"Coreano", "Chino"}  # they are in PokeInvest without TCGplayer product (no safe way to tell them) and without sales
+# English sets whose Japanese edition has the same numbers: {set: its CardTrader expansion in pka.js}. Not the 30th
+# anniversary one: its Japanese numbers are other cards.
+SAME_NUMBERS = {"sv03.5": 3387}
+# Japanese promos that CardTrader has without TCGplayer product, checked by hand: {Cardmarket product: TCGplayer product}
+PROMOS = {839259: 649586}  # Pikachu 020/M-P
+TRACKED = (("PSA", "10"), ("PSA", "9"), ("TAG", "10"))  # grades with a chart
+POINTS = 40      # points kept in each chart: the page downloads them all
 GRADERS = ("PSA", "TAG")
 VERSION = 3      # raise it to ask again for the cards that came back empty or with a median of ours
 HELD_MIN = 20    # euros: from this value on, a card without graded prices is also looked for in the sales they set aside
@@ -168,6 +178,58 @@ def rows(graded):
     return [r for _, r in sorted(out.values(), key=lambda x: (GRADERS.index(x[1][0]), -x[0]))]
 
 
+def population(data):
+    """[copies in PSA 10, copies graded by PSA, date of the count], or None."""
+    p = data.get("population")
+    ten, total = (count(p.get("psa_10")), count(p.get("psa_total"))) if isinstance(p, dict) else (None, None)
+    return [ten, total, day(p.get("psa_last_updated"))] if ten is not None and total and ten <= total else None
+
+
+def thin(points):
+    """At most POINTS: the inner point that is closest to its neighbours goes first, never the ends."""
+    points = list(points)
+    at = [date.fromisoformat(p[0]).toordinal() for p in points]
+    while len(points) > POINTS:
+        i = min(range(1, len(points) - 1), key=lambda j: at[j + 1] - at[j - 1])
+        del points[i], at[i]
+    return points
+
+
+def history(client, pi):
+    """{"PSA 10": [[date, eur]]}: the medians PokeInvest keeps, in euros at today's rate (single sales are left out)."""
+    grades = (client.get(pi, HISTORY) or {}).get("grades")
+    out = {}
+    for grader, grade in TRACKED:
+        rows_ = grades.get(f"{grader} {grade}") if isinstance(grades, dict) else None
+        points = {}
+        for x in rows_ if isinstance(rows_, list) else []:
+            if isinstance(x, dict) and x.get("basis") == "median" and day(x.get("date")) and finite(x.get("price_usd")) \
+                    and x["price_usd"] > 0:
+                points[x["date"]] = S.rp.to_eur(x["price_usd"], "USD")
+        if points:
+            out[f"{grader} {grade}"] = thin([d, v] for d, v in sorted(points.items()))
+    return out
+
+
+def track(client, gr, pi, before):
+    """Fills gr["h"]. PokeInvest's history is asked once for each card (one call); later every new median adds its point."""
+    medians = {f"{q[0]} {q[1]}": q[2] for q in gr["q"] if (q[0], q[1]) in TRACKED and q[6] != "l"}
+    h = before.get("h") if isinstance(before, dict) else None
+    if isinstance(h, dict):
+        h = {k: list(v) for k, v in h.items()}
+    elif medians and re.fullmatch(r"[A-Za-z0-9_-]{1,40}", pi):
+        try:
+            h = history(client, pi)
+        except (Stop, Spent, Failed):
+            return  # without `h` it is asked again the next time
+    else:
+        return
+    today = gr["at"][:10]
+    for k, eur in medians.items():
+        h[k] = thin([p for p in h.get(k, []) if p[0] < today] + [[today, eur]])
+    gr["h"] = h
+
+
 def title_ok(title, name, set_id, num):
     """Whether a listing's title says beyond doubt that it is this card: the 30th anniversary print (it shares name and
     number with the original one) or a promo whose code is unique (SWSH145)."""
@@ -207,9 +269,9 @@ def held(client, pi, name, set_id, num):
     return [q[:6] + ["c"] for q in out]
 
 
-def lookup(client, pid, reverse, num, printed=None, set_id="", value=0):
+def lookup(client, pid, reverse, num, printed=None, set_id="", value=0, before=None):
     """The `gr` of a card. Empty q: no sales, or we cannot be sure it is this card."""
-    gr = {"at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "pid": pid, "v": VERSION, "q": []}
+    gr = {"at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "pid": pid, "v": VERSION, "q": [], "pop": None}
     data = client.get(pid)
     if not data or str(data.get("tcgplayer_id")) != str(pid) or not same_number(data, num, printed):
         return gr
@@ -232,6 +294,8 @@ def lookup(client, pid, reverse, num, printed=None, set_id="", value=0):
     pi = str(data.get("pokeinvest_id") or "")
     if not gr["q"] and value >= HELD_MIN and re.fullmatch(r"[A-Za-z0-9_-]{1,40}", pi):
         gr["q"] = held(client, pi, data.get("name"), set_id, num)
+    gr["pop"] = population(data)
+    track(client, gr, pi, before)
     return gr
 
 
@@ -251,13 +315,40 @@ def blueprint(token, doc):
                 _bps[key] = next((b for b in S.rp.ct_get(token, "/blueprints/export?expansion_id=%s" % exp) or []
                                   if b.get("id") == bp), None)
                 break
-    b = _bps[key]
+    return product(_bps[key], cm)
+
+
+def product(b, cm):
+    """(TCGplayer product, printed number) of a CardTrader blueprint, if it is linked to Cardmarket product cm."""
     if not b or not b.get("tcg_player_id") or str(cm) not in [str(x) for x in b.get("card_market_ids") or []]:
         return None
     return int(b["tcg_player_id"]), str((b.get("fixed_properties") or {}).get("collector_number") or "")
 
 
-_bps = {}
+def japanese(token, c, doc):
+    """The same for a Japanese card. Its row in pka.js (Japanese sets, from CardTrader) comes from its Cardmarket product or,
+    in the English sets of SAME_NUMBERS, from its number and name. TCGdex's product is the one of the English card."""
+    if "" not in _pka:
+        text = (Path(__file__).resolve().parent.parent / "pka.js").read_text(encoding="utf8")
+        sets, cards = (json.JSONDecoder().raw_decode(text, text.index("const %s=" % n) + len("const %s=" % n))[0]
+                       for n in ("PA_SETS", "PA_CARDS"))
+        _pka[""] = [(s[5], r) for s in sets if s[6] == JAPANESE for r in cards.get(s[0], [])]
+    cm, exp = str(c.get("cmId") or doc.get("pid") or ""), SAME_NUMBERS.get(c.get("setId"))
+    if exp:
+        num, name = norm_num(c.get("number")), str(c.get("name") or "").strip().lower()
+        found = [(e, r) for e, r in _pka[""] if e == exp and norm_num(r[0]) == num and r[1].lower() == name]
+    else:
+        found = [(e, r) for e, r in _pka[""] if r[2] and str(r[2]) == cm]
+    if not token or len(found) != 1:
+        return None
+    exp, row = found[0]
+    if row[2] in PROMOS:
+        return PROMOS[row[2]], row[0]
+    return product(next((b for b in S.rp.ct_get(token, "/blueprints/export?expansion_id=%s" % exp) or []
+                         if b.get("id") == row[3]), None), row[2])
+
+
+_bps, _pka = {}, {}
 
 
 def groups(token=None):
@@ -271,7 +362,7 @@ def groups(token=None):
             doc = prices.get(cid)
             if not isinstance(c, dict) or not isinstance(doc, dict):
                 continue
-            if c.get("game") not in (None, "", "pk") or c.get("lang") in ASIAN:
+            if c.get("game") not in (None, "", "pk") or c.get("lang") in NO_DATA:
                 continue
             if doc.get("sig") and doc["sig"] != S.sig(c):
                 continue  # the card changed and has not been priced again yet
@@ -280,10 +371,13 @@ def groups(token=None):
             pid = int(pid) if re.fullmatch(r"[1-9]\d*", pid) else None
             gr, printed = doc.get("gr"), None
             # Ask CardTrader when TCGdex has no product, or when with its product the card was not recognised.
-            if not pid or c.get("setId") in ("cel25cc", "30th-c") or isinstance(gr, dict) and not gr.get("url"):
+            if c.get("lang") == JAPANESE:
+                pid, printed = japanese(token, c, doc) or (None, None)
+            elif not pid or c.get("setId") in ("cel25cc", "30th-c") or isinstance(gr, dict) and not gr.get("url"):
                 pid, printed = blueprint(token, doc) or (pid, None)
             if pid:
-                key = (pid, bool(c.get("reverse")), norm_num(c.get("number")))
+                num = printed if c.get("lang") == JAPANESE else c.get("number")
+                key = (pid, bool(c.get("reverse")), norm_num(num))
                 out.setdefault(key, []).append((user, cid, doc))
                 if printed or key not in INFO:
                     INFO[key] = (printed, c.get("setId") or "")
@@ -324,7 +418,7 @@ def run(key):
     if not S.rp.to_eur(1, "USD"):
         sys.exit("::warning::Precios gradeados: no hay cambio de moneda del BCE, no se guarda nada")
     all_ = groups(os.environ.get("CARDTRADER_TOKEN"))
-    new, old, copied = [], [], 0
+    new, back, old, before, copied = [], [], [], {}, 0
     limit = datetime.now(timezone.utc) - timedelta(days=OLD_DAYS)
     for k, members in all_.items():
         have = [g for g in (stored(d, k[0]) for _, _, d in members) if g]
@@ -332,7 +426,10 @@ def run(key):
             new.append(k)
             continue
         best = max(have, key=when)
-        if when(best) < limit:
+        before[k] = best
+        if best["q"] and "pop" not in best:
+            back.append(k)
+        elif when(best) < limit:
             old.append((when(best), k))
         for user, cid, doc in members:
             mine = stored(doc, k[0])
@@ -340,18 +437,19 @@ def run(key):
                 save(user, cid, doc, best)
                 doc["gr"] = best
                 copied += 1
-    new.sort(key=lambda k: -max(S.rp.ref_value(d)[0] or 0 for _, _, d in all_[k]))
+    worth = lambda k: max(S.rp.ref_value(d)[0] or 0 for _, _, d in all_[k])
+    new.sort(key=lambda k: -worth(k))
+    back.sort(key=lambda k: -worth(k))
     old = [k for _, k in sorted(old)]
 
     client = Client(key)
     found = empty = failed = streak = own = 0
-    for todo, budget in ((new, NEW_MAX), (old, OLD_MAX)):
+    for todo, budget in ((new, NEW_MAX), (back, BACK_MAX), (old, OLD_MAX)):
         client.left = budget
         try:
             for k in todo:
                 try:
-                    value = max(S.rp.ref_value(d)[0] or 0 for _, _, d in all_[k])
-                    gr = lookup(client, *k, *INFO[k], value)
+                    gr = lookup(client, *k, *INFO[k], worth(k), before.get(k))
                 except Failed:
                     failed += 1
                     streak += 1
@@ -369,7 +467,7 @@ def run(key):
             break
         if streak >= MAX_FAILS:
             break
-    print(f"precios gradeados: {len(all_)} carta(s) distinta(s), {len(new)} nueva(s) y {len(old)} antigua(s) por consultar")
+    print(f"precios gradeados: {len(all_)} carta(s) distinta(s), {len(new)} nueva(s), {len(back)} por completar y {len(old)} antigua(s) por consultar")
     print(f"{client.calls} llamada(s): {found} con ventas, {empty} sin ventas, {own} con mediana propia, {failed} fallida(s), {copied} copiada(s)")
     if client.full:
         print("cupo de PokeInvest agotado: se seguirá más adelante")

@@ -382,6 +382,7 @@ html:has(#viewDlg[open]),html:has(#viewDlg[open]) body{overflow:hidden}
 #viewDlg .vcond small{display:block;font-size:12px;color:var(--mute)}#viewDlg .vcond b{font:500 14px var(--mono);white-space:nowrap}#viewDlg .vcond b.none{color:var(--mute);font-weight:400}
 #viewDlg .vcond em{font:500 11px Inter,sans-serif;font-style:normal;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:1px 7px;margin-left:8px;white-space:nowrap}
 #viewDlg .vgrad li{grid-template-columns:minmax(0,1fr) auto}#viewDlg .vgh{margin:12px 0 4px;padding:0 10px;font:600 14px "Space Grotesk",sans-serif;text-transform:none;color:var(--ink)}#viewDlg .vgh:first-child{margin-top:0}#viewDlg .vgrad+.vnote,#viewDlg .vgh+.vnote{margin-top:6px}#viewDlg .vgh+.vnote{padding:0 10px}
+#viewDlg .vpop{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;margin:8px 0 0;padding:10px;border:1px solid var(--line);border-radius:12px}#viewDlg .vpop small{display:block;font-size:12px;color:var(--mute)}#viewDlg .vpop b{font:500 16px var(--mono);white-space:nowrap}#viewDlg #gPer{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
 #viewDlg .vlinks{display:flex;flex-wrap:wrap;column-gap:18px}
 #viewDlg .vclose{flex:none;margin-left:auto;width:44px;height:44px;min-height:0;padding:0;display:grid;place-items:center;border-radius:50%;background:rgb(30 30 36/.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgb(255 255 255/.22);color:#fff}
 #viewDlg #toast{position:absolute;bottom:calc(20px + env(safe-area-inset-bottom) + 100lvh - 100dvh);cursor:auto}
@@ -664,7 +665,7 @@ header.hero{padding-top:max(clamp(24px,4vw,56px),64px)}
       <li><b>Solo cuenta Cardmarket.</b> Si una carta no tiene precio allí, sale como “Sin precio en Cardmarket” y no suma en el total, aunque otra tienda sí la venda.</li>
       <li>Por defecto se usa la <b>media de los últimos 7 días</b> en Cardmarket, que no se dispara con una venta suelta. En Filtros puedes cambiarla por “Precio tendencia”, la media de 30 días o “Precio desde” (la oferta más barata en cualquier estado).</li>
       <li><b>Precios por estado:</b> Cardmarket no los publica. Near Mint usa su precio general y los demás estados son estimaciones nuestras.</li>
-      <li><b>Precios de cartas gradeadas:</b> ventas reales de cartas con nota de PSA o TAG, según PokeInvest. Solo en las cartas Pokémon de tu colección, son de la edición en inglés, se añaden poco a poco y no suman en el total.</li>
+      <li><b>Precios de cartas gradeadas:</b> ventas reales de cartas con nota de PSA o TAG, según PokeInvest. Solo en las cartas Pokémon de tu colección, son de la edición en inglés (o japonesa, si tu carta lo es), se añaden poco a poco y no suman en el total.</li>
       <li>Elige el set de la lista y escribe el número tal como viene en la carta (p. ej. 199/165): así se localiza su producto en Cardmarket. Bajo cada carta verás cómo se ha identificado, para comprobar que es la buena.</li><li>Si una carta sale como “Sin precio” (p. ej. solo japonesas o promos raras), pon su ID de producto de Cardmarket al editarla.</li>
       <li>TCGdex no es una tienda: es una base de datos gratuita que identifica cada carta y recoge los precios de Cardmarket y TCGplayer.</li>
       <li>“TCGplayer” es el precio de mercado en EE. UU. convertido a euros: sirve de comparación, pero comprar allí desde Europa sale más caro por envío y aduanas.</li>
@@ -1067,13 +1068,17 @@ function gradHtml(c,p){
   const say=t=>'<p class="vnote">'+esc(t)+'</p>'+ebay,game=gameOf(c);
   if(c.look)return say('Estos precios salen solo en las cartas de tu colección.');
   if(game!=='pk')return say('Todavía no tenemos precios de cartas gradeadas de '+(game==='rb'?'Riftbound':'Dragon Ball')+'.');
-  if(['Japonés','Coreano','Chino'].includes(c.lang))return say('No hay datos fiables para cartas '+LNAME[c.lang]+'.');
+  if(['Coreano','Chino'].includes(c.lang))return say('No hemos encontrado precios fiables de PSA ni TAG para las cartas '+LNAME[c.lang]+'.');
   const pid=p&&p.tp&&p.tp.pid,gr=p&&!p.quick&&p.gr;
   if(!gr||!Array.isArray(gr.q)||pid&&String('tp' in gr?gr.tp:gr.pid)!==String(pid))
-    return say(p&&!p.quick&&!pid&&!p.bp?'No podemos identificar esta carta con seguridad para darte su precio gradeado.':'Se está buscando: los precios se añaden poco a poco cada noche.');
+    return say(c.lang==='Japonés'?'Se está buscando: los precios se añaden poco a poco cada noche. Si no llegan en unos días, edita la carta y elige su colección japonesa: así podremos identificarla.':p&&!p.quick&&!pid&&!p.bp?'No podemos identificar esta carta con seguridad para darte su precio gradeado.':'Se está buscando: los precios se añaden poco a poco cada noche.');
   const num=g=>parseFloat((String(g).match(/\d+(\.\d+)?/)||[0])[0]);
   const Q=gr.q.filter(r=>Array.isArray(r)&&(r[0]==='PSA'||r[0]==='TAG')&&typeof r[1]==='string'&&Number.isFinite(r[2])&&r[2]>0);
-  if(!Q.length)return say('No hemos encontrado ventas de esta carta con PSA ni TAG.');
+  // Copies graded by PSA: [with a 10, all, day of the count]
+  const P=Array.isArray(gr.pop)&&gr.pop[0]>=0&&gr.pop[1]>0?gr.pop:null,nn=n=>Math.round(n).toLocaleString('es-ES',{useGrouping:'always'});
+  const pop=P?'<p class="vpop"><span>Copias con PSA 10<small>de '+esc(nn(P[1]))+(P[1]===1?' gradeada':' gradeadas')+' por PSA'+(P[2]?' · recuento del '+esc(longDay(P[2])):'')+'</small></span><b>'+esc(nn(P[0]))+'</b></p>':'';
+  const credit=u=>'<p class="vnote vlinks">'+a('https://www.pokeinvest.io','Prices by PokeInvest')+(u?a(u,'Ver las ventas'):'')+'</p>';
+  if(!Q.length)return '<p class="vnote">No hemos encontrado ventas de esta carta con PSA ni TAG.</p>'+(pop?pop+credit(''):'')+ebay;
   const sub=r=>{const d=typeof r[5]==='string'?longDay(r[5]):'';if(r[6]==='l')return 'Última venta'+(d?': '+d:'');
     const n=Number.isInteger(r[3])&&r[3]>0?r[3]:0;return 'Mediana de '+(n?n+(n===1?' venta':' ventas'):'las ventas')+(r[6]==='c'?', calculada por nosotros':'')+(d?' · última: '+d:'')};
   const group=g=>{const L=Q.filter(r=>r[0]===g);
@@ -1081,9 +1086,17 @@ function gradHtml(c,p){
     L.sort((x,y)=>num(y[1])-num(x[1]));
     return '<h4 class="vgh">'+g+'</h4>'+(L.length?'<ul class="vcond vgrad">'+L.map(r=>'<li><span>'+g+' '+esc(r[1])+'<small>'+esc(r[2]?sub(r):'Sin ventas')+'</small></span>'+(r[2]?'<b>'+esc(fmt(r[2]))+'</b>':'<b class="none">—</b>')+'</li>').join('')+'</ul>':'<p class="vnote">No hay ventas registradas con '+g+'.</p>')};
   const url=typeof gr.url==='string'&&gr.url.startsWith('https://www.pokeinvest.io/')?gr.url:'',at=typeof gr.at==='string'?longDay(gr.at):'';
-  return group('PSA')+group('TAG')
-    +'<p class="vnote">Ventas reales, sobre todo en EE. UU., pasadas a euros. No son ofertas ni entran en el valor de tu colección. La mediana es el precio que queda en medio de todas.'+(c.lang!=='Inglés'?' Son de la edición en inglés: '+esc(LNAME[c.lang]||'en otro idioma')+' el precio puede ser muy distinto.':'')+(at?' Consultado el '+esc(at)+'.':'')+'</p>'
-    +'<p class="vnote vlinks">'+a('https://www.pokeinvest.io','Prices by PokeInvest')+(url?a(url,'Ver las ventas'):'')+'</p>'+ebay}
+  const S=gradSeries(gr),chart=S.length?'<div id="gHist"><h4 class="vgh">Evolución</h4><div class="vper" id="gPer" role="group" aria-label="Nota">'+S.map(k=>'<button type="button" data-g="'+esc(k)+'">'+esc(k)+'</button>').join('')+'</div><div class="vchart" id="gChart"><svg role="img"></svg></div></div>':'';
+  return group('PSA')+pop+group('TAG')+chart
+    +'<p class="vnote">Ventas reales, sobre todo en EE. UU., pasadas a euros. No son ofertas ni entran en el valor de tu colección. La mediana es el precio que queda en medio de todas.'+(c.lang==='Japonés'?' Son de la edición japonesa.':c.lang!=='Inglés'?' Son de la edición en inglés: '+esc(LNAME[c.lang]||'en otro idioma')+' el precio puede ser muy distinto.':'')+(at?' Consultado el '+esc(at)+'.':'')+'</p>'
+    +credit(url)+ebay}
+// Chart of the graded price: gr.h = {"PSA 10": [[day, euros]]}. A grade needs CHART_MIN points.
+const CHART_MIN=3,gradPts=(gr,k)=>(gr&&gr.h&&Array.isArray(gr.h[k])?gr.h[k]:[]).filter(x=>Array.isArray(x)&&/^\d{4}-\d\d-\d\d$/.test(x[0])&&x[1]>0).map(x=>({d:x[0],v:x[1]}));
+const gradSeries=gr=>['PSA 10','PSA 9','TAG 10'].filter(k=>gradPts(gr,k).length>=CHART_MIN);
+function gradDraw(){const box=$('gChart'),c=sheetCard($('viewDlg').dataset.c),p=c&&priceOf(c);if(!box||!p||!p.gr)return;
+  const S=gradSeries(p.gr),k=S.includes(gSel)?gSel:S[0];if(!k)return;const P=gradPts(p.gr,k),a=P[0],z=P[P.length-1];
+  $('gPer').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.g===k)));
+  box.firstElementChild.setAttribute('aria-label','Evolución del precio con '+k+': de '+fmt(a.v)+' el '+dayLbl(a.d)+' a '+fmt(z.v)+' el '+dayLbl(z.d));plot(box,P)}
 // ---- a card of the catalogue that is only being looked at: nothing is saved ----
 // It goes through the same sheet as the owned ones, as a card with look:true and its price in p (undefined while it loads).
 // Price and picture: TCGdex, live, for Pokémon; vendor/consulta/<set>.json (scripts/consulta.py, every week) for the rest.
@@ -1186,7 +1199,7 @@ function fillView(){const v=$('viewDlg'),c=sheetCard(v.dataset.c);if(!c)return;
   setH($('vCond'),p?condHtml(c,p,x):'<p class="vnote">Se calculará cuando llegue su precio.</p>');
   setH($('vGrad'),gradHtml(c,p));
   $('vInfoP').hidden=!c.look;setH($('vInfo'),c.look?lookInfo(c):'');
-  fillPaid(c,x,q);A&&A.wishSheet(c,w,x);drawView()}
+  fillPaid(c,x,q);A&&A.wishSheet(c,w,x);drawView();gradDraw()}
 // What the owner paid (private table "compras"; paid is null when it is not available)
 function fillPaid(c,x,q){const box=$('vInvP');box.hidden=!paid;if(!paid)return;
   const n=paid.get(c.id),inp=$('vPaid'),saved=n==null?'':n.toFixed(2).replace('.',',');
@@ -1216,7 +1229,7 @@ async function loadPaid(){try{const M=new Map();
     for(let f=0;;f+=1000){const {data,error}=await sb.from('compras').select('card_id,paid').eq('user_id',ME.id).order('card_id').range(f,f+999);if(error)throw error;const r=data||[];for(const x of r)M.set(x.card_id,+x.paid);if(r.length<1000)break}
     paid=M;if($('viewDlg').open)fillView()}catch(e){console.warn('compras',e)}}
 // Price history: one line, from a single source, on a real time scale
-let vPer=92,vPts=[];
+let vPer=92,gSel='';
 // Only Cardmarket points (old ones have no source). Follows the field of the chosen price, or the reference value (t)
 // when the last point lacks it. Nothing if the card has no Cardmarket price now or in its last point.
 const cmPt=h=>!h.k||h.k==='cm';
@@ -1225,38 +1238,41 @@ function viewSeries(c,field){const p=priceOf(c),H=(p&&Array.isArray(p.hist)?p.hi
   return H.filter(h=>cmPt(h)&&h[f]>0).map(h=>({d:h.d,v:+h[f]}))}
 function drawView(){const v=$('viewDlg');if(!v.open)return;const c=sheetCard(v.dataset.c),w=c&&c.look&&window.TCGapp?.want(c);if(!c||c.look&&!w)return;
   const all=viewSeries(c);$('vHist').hidden=all.length<2;$('vHno').hidden=all.length>=2;const svg=$('vChart').firstElementChild;
-  if(all.length<2){vPts=[];svg.innerHTML='';return}
+  if(all.length<2){$('vChart')._pts=[];svg.innerHTML='';return}
   const since=d=>{if(!d)return all;const from=new Date(Date.now()-d*864e5).toISOString().slice(0,10);return all.filter(h=>h.d>=from)};
   const per=since(vPer).length>1?vPer:0,P=since(per);
   $('vPer').querySelectorAll('button').forEach(b=>{b.disabled=since(+b.dataset.d).length<2;b.setAttribute('aria-pressed',String(+b.dataset.d===per))});
   const a=P[0],z=P[P.length-1],diff=z.v-a.v;
   $('vHv').textContent=fmt(z.v);$('vHd').textContent=signed(diff,a.v>0?diff/a.v*100:null);$('vHd').className=toneOf(diff);
   svg.setAttribute('aria-label','Historial del precio: de '+fmt(a.v)+' el '+dayLbl(a.d)+' a '+fmt(z.v)+' el '+dayLbl(z.d));
-  const W=$('vChart').clientWidth,H=$('vChart').clientHeight;if(!W||!H)return;
-  const vs=P.map(h=>h.v),min=Math.min(...vs),max=Math.max(...vs),mine=w?w.target:paid&&paid.get(c.id),showPaid=mine!=null&&mine>=min*.5&&mine<=max*2;
+  const mine=w?w.target:paid&&paid.get(c.id);plot($('vChart'),P,mine>0?{v:mine,t:w?'quieres pagar ':'pagaste '}:null)}
+// Draws a line chart in a box (.vchart). mark: an amount to compare with, drawn only if it is near the prices.
+function plot(box,P,mark){const W=box.clientWidth,H=box.clientHeight,a=P[0],z=P[P.length-1];if(!W||!H)return;
+  const vs=P.map(h=>h.v),min=Math.min(...vs),max=Math.max(...vs),mine=mark?mark.v:null,showPaid=mine!=null&&mine>=min*.5&&mine<=max*2;
   let lo=showPaid?Math.min(min,mine):min,hi=showPaid?Math.max(max,mine):max;const pad=(hi-lo)*.12||hi*.05||1;lo=Math.max(0,lo-pad);hi+=pad;
   const yl=n=>n>=1000?Math.round(n).toLocaleString('es-ES')+' €':fmt(n),ticks=[0,1,2,3].map(i=>lo+(hi-lo)*i/3);
   const pl=Math.max(...ticks.map(t=>yl(t).length))*6.7+8,pr=6,pt=20,pb=20;
   const T=d=>Date.parse(d+'T12:00:00Z'),t0=T(a.d),t1=T(z.d),X=d=>pl+(t1>t0?(T(d)-t0)/(t1-t0):.5)*(W-pl-pr),Y=n=>pt+(H-pt-pb)*(1-(n-lo)/(hi-lo));
-  vPts=P.map(h=>({d:h.d,v:h.v,x:X(h.d),y:Y(h.v)}));
-  const line=vPts.map(o=>o.x.toFixed(1)+','+o.y.toFixed(1)).join(' '),col=diff>=-0.004?'var(--up)':'var(--down)';
-  let h='<defs><linearGradient id="vLine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:'+col+';stop-opacity:.28"/><stop offset="1" style="stop-color:'+col+';stop-opacity:0"/></linearGradient></defs>'
+  const pts=box._pts=P.map(h=>({d:h.d,v:h.v,x:X(h.d),y:Y(h.v)}));
+  const line=pts.map(o=>o.x.toFixed(1)+','+o.y.toFixed(1)).join(' '),grad=box.id+'Fill',col=z.v-a.v>=-0.004?'var(--up)':'var(--down)';
+  let h='<defs><linearGradient id="'+grad+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:'+col+';stop-opacity:.28"/><stop offset="1" style="stop-color:'+col+';stop-opacity:0"/></linearGradient></defs>'
     +ticks.map(t=>'<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(t).toFixed(1)+'" y2="'+Y(t).toFixed(1)+'" style="stroke:var(--line)"/><text x="'+(pl-6)+'" y="'+(Y(t)+4).toFixed(1)+'" text-anchor="end" style="fill:var(--mute)">'+esc(yl(t))+'</text>').join('')
-    +'<polygon points="'+vPts[0].x.toFixed(1)+','+(H-pb)+' '+line+' '+vPts[vPts.length-1].x.toFixed(1)+','+(H-pb)+'" fill="url(#vLine)"/><polyline points="'+line+'" fill="none" style="stroke:'+col+'" stroke-width="2" stroke-linejoin="round"/>';
-  if(showPaid){const y=Y(mine);h+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'" style="stroke:var(--ink)" stroke-dasharray="5 4" opacity=".6"/><text x="'+(W-pr)+'" y="'+(y-5).toFixed(1)+'" text-anchor="end" style="fill:var(--ink);stroke:var(--card);stroke-width:3px;paint-order:stroke">'+(w?'quieres pagar ':'pagaste ')+esc(fmt(mine))+'</text>'}
-  const lbl=(x,anchor,d)=>'<text x="'+x.toFixed(1)+'" y="'+(H-4)+'" text-anchor="'+anchor+'" style="fill:var(--mute)">'+esc(dayLbl(d))+'</text>';
+    +'<polygon points="'+pts[0].x.toFixed(1)+','+(H-pb)+' '+line+' '+pts[pts.length-1].x.toFixed(1)+','+(H-pb)+'" fill="url(#'+grad+')"/><polyline points="'+line+'" fill="none" style="stroke:'+col+'" stroke-width="2" stroke-linejoin="round"/>';
+  if(showPaid){const y=Y(mine);h+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'" style="stroke:var(--ink)" stroke-dasharray="5 4" opacity=".6"/><text x="'+(W-pr)+'" y="'+(y-5).toFixed(1)+'" text-anchor="end" style="fill:var(--ink);stroke:var(--card);stroke-width:3px;paint-order:stroke">'+mark.t+esc(fmt(mine))+'</text>'}
+  const day=box._day=a.d.slice(0,4)===z.d.slice(0,4)?dayLbl:longDay;
+  const lbl=(x,anchor,d)=>'<text x="'+x.toFixed(1)+'" y="'+(H-4)+'" text-anchor="'+anchor+'" style="fill:var(--mute)">'+esc(day(d))+'</text>';
   h+=lbl(pl,'start',a.d)+lbl(W-pr,'end',z.d);
-  if(t1-t0>=2*864e5&&W-pl>200)h+=lbl((pl+W-pr)/2,'middle',new Date((t0+t1)/2).toISOString().slice(0,10));
-  svg.innerHTML=h+'<g id="vTip"></g>'}
+  if(t1-t0>=2*864e5&&W-pl>(day===dayLbl?200:290))h+=lbl((pl+W-pr)/2,'middle',new Date((t0+t1)/2).toISOString().slice(0,10));
+  box.firstElementChild.innerHTML=h+'<g class="vtip"></g>'}
 // Point under the finger or the mouse
-function vTip(e){const g=$('vTip');if(!g||!vPts.length)return;const r=$('vChart').getBoundingClientRect(),x=e.clientX-r.left;
-  const o=vPts.reduce((a,b)=>Math.abs(b.x-x)<Math.abs(a.x-x)?b:a),t=dayLbl(o.d)+' · '+fmt(o.v),w=t.length*6.7+14,tx=Math.max(0,Math.min(r.width-w,o.x-w/2));
+function vTip(e){const box=e.target.closest('.vchart'),g=box&&box.querySelector('.vtip'),L=box&&box._pts;if(!g||!L||!L.length)return;const r=box.getBoundingClientRect(),x=e.clientX-r.left;
+  const o=L.reduce((a,b)=>Math.abs(b.x-x)<Math.abs(a.x-x)?b:a),t=box._day(o.d)+' · '+fmt(o.v),w=t.length*6.7+14,tx=Math.max(0,Math.min(r.width-w,o.x-w/2));
   g.innerHTML='<line x1="'+o.x+'" x2="'+o.x+'" y1="18" y2="'+(r.height-20)+'" style="stroke:var(--mute)"/><circle cx="'+o.x+'" cy="'+o.y+'" r="4.5" style="fill:var(--ink);stroke:var(--card)" stroke-width="2"/><rect x="'+tx+'" y="0" width="'+w+'" height="18" rx="9" style="fill:var(--ink)"/><text x="'+(tx+w/2)+'" y="13" text-anchor="middle" style="fill:var(--bg)">'+esc(t)+'</text>'}
-const vTipOff=()=>{const g=$('vTip');if(g)g.innerHTML=''};
-$('vChart').addEventListener('pointerdown',vTip);$('vChart').addEventListener('pointermove',vTip);
-$('vChart').addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')vTipOff()});$('vChart').addEventListener('pointercancel',vTipOff);
+const vTipOff=()=>{for(const g of $('viewDlg').querySelectorAll('.vtip'))g.innerHTML=''};
+$('viewDlg').addEventListener('pointerdown',vTip);$('viewDlg').addEventListener('pointermove',vTip);
+$('viewDlg').addEventListener('pointerout',e=>{const b=e.target.closest('.vchart');if(b&&e.pointerType==='mouse'&&!b.contains(e.relatedTarget))vTipOff()});$('viewDlg').addEventListener('pointercancel',vTipOff);
 $('vPer').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(b){vPer=+b.dataset.d;drawView()}});
-new ResizeObserver(drawView).observe($('vChart'));
+new ResizeObserver(drawView).observe($('vChart'));new ResizeObserver(()=>gradDraw()).observe($('vGrad'));
 // Actions
 $('vAdd').onclick=()=>{if($('viewDlg').classList.contains('look')){const c=look;$('viewDlg').close();if(!db)toast('No se puede guardar: sin conexión con el almacenamiento.');else openDlg(null,{setId:c.setId,num:c.num});return}const c=cards.get($('viewDlg').dataset.c);if(c)changeQty(c,true)};
 $('vDel').onclick=()=>{const c=cards.get($('viewDlg').dataset.c);if(c)changeQty(c,false)};
@@ -1265,9 +1281,10 @@ $('vEdit').onclick=()=>{const c=cards.get($('viewDlg').dataset.c);if(!c)return;$
 function vZoom(on){const v=$('viewDlg');v.classList.toggle('zoom',on);$('vCard').setAttribute('aria-label',on?'Volver a la ficha':'Ver la carta en grande');v.querySelector('.vscroll').scrollTop=0;v.classList.remove('scrolled');if(!on)drawView()}
 $('viewDlg').querySelector('.vscroll').addEventListener('scroll',vBar,{passive:true});
 let vOut=false;const isOut=t=>t===$('viewDlg')||t.classList.contains('vscroll');
-$('viewDlg').addEventListener('pointerdown',e=>{vOut=isOut(e.target);if(!e.target.closest('#vChart'))vTipOff()});
+$('viewDlg').addEventListener('pointerdown',e=>{vOut=isOut(e.target);if(!e.target.closest('.vchart'))vTipOff()});
 $('viewDlg').addEventListener('click',e=>{const v=$('viewDlg'),t=e.target;
   if(t.closest('.vclose'))return v.close();
+  const gb=t.closest('#gPer button');if(gb){gSel=gb.dataset.g;return gradDraw()}
   if(t.closest('#toast'))return;
   if(v.classList.contains('zoom'))return vZoom(false);
   if(t.closest('#vCard'))return vZoom(true);
