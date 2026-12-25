@@ -152,8 +152,8 @@ DNS, HTTPS obligatorio y la redirección de `www` están en Cloudflare, en la zo
 La ficha lo enseña en «Precios de cartas gradeadas» (`gradHtml()` en `index.html`). `sync.py` lo conserva mientras la carta sea la misma.
 
 - **Qué cartas:** las que tienen producto de TCGplayer y no están en un idioma asiático (los datos son de la edición en inglés). El producto sale de TCGdex (`tp.pid`) o, si falta o la carta no se reconoce, de CardTrader (`blueprint()`: solo si su ficha también lleva el mismo producto de Cardmarket). Se comprueba el número impreso; si hay dudas, `q` queda vacío.
-- **Ventas apartadas (`held()`):** PokeInvest no cuenta algunas ventas (p. ej. si la carta comparte nombre y número con otra edición). En cartas de 20 € o más sin precio se miran esas ventas y, si el título no deja dudas (`title_ok()`) y hay tres o más, se guarda nuestra propia mediana (`"c"` en vez de `"m"`; la ficha dice «calculada por nosotros»).
-- **Si mejoras la búsqueda,** sube `VERSION`: vuelve a consultar las que salieron vacías.
+- **Ventas apartadas (`held()`):** PokeInvest no cuenta algunas ventas (p. ej. si la carta comparte nombre y número con otra edición). En cartas de 20 € o más sin precio se miran esas ventas y, si el título no deja dudas (`title_ok()`) y hay tres o más, se guarda nuestra propia mediana de los días más recientes (14, 30 o 90) (`"c"` en vez de `"m"`; la ficha dice «calculada por nosotros»).
+- **Si mejoras la búsqueda,** sube `VERSION`: vuelve a consultar las que salieron vacías y las que llevan mediana nuestra.
 - **Cupo:** 1.000 llamadas al mes con la clave gratis. Cada noche, hasta 300 de cartas nunca consultadas y 20 de cartas consultadas hace más de 30 días; para al acercarse al límite.
 - **Si falla,** no afecta a los demás precios ni avisa por Telegram: deja un aviso (`::warning::`) en la ejecución.
 - **Condiciones de PokeInvest:** el crédito «Prices by PokeInvest» con enlace es **obligatorio** donde se enseñen sus precios, y prohíben publicar o repartir los datos en bruto: **no los guardes en un archivo del repositorio**.

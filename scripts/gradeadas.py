@@ -23,10 +23,12 @@ MAX_FAILS = 5    # failed cards in a row before giving up
 PAUSE = 0.3
 ASIAN = {"Japonés", "Coreano", "Chino"}  # the data is about the English print
 GRADERS = ("PSA", "TAG")
-VERSION = 2      # raise it to ask again for the cards that came back empty
+VERSION = 3      # raise it to ask again for the cards that came back empty or with a median of ours
 HELD_MIN = 20    # euros: from this value on, a card without graded prices is also looked for in the sales they set aside
 HELD_DAYS = 90
 HELD_SALES = 3   # fewer sales than this give no price
+HELD_SPANS = (14, 30, HELD_DAYS)  # the shortest one with HELD_ENOUGH sales is used, so that the price is today's
+HELD_ENOUGH = 5
 # Listings that are never a single genuine graded copy of the card
 BAD_TITLE = re.compile(r"\b(lot|proxy|custom|replica|metal|gold plated|jumbo|1999|shadowless|unlimited|1st edition|japanese|"
                        r"korean|chinese|celebrations|25th|read)\b", re.I)
@@ -189,10 +191,19 @@ def held(client, pi, name, set_id, num):
             continue
         grader, grade = str(x.get("grader") or "").strip().upper(), str(x.get("grade") or "").strip()
         if grader in GRADERS and grade and title_ok(x.get("title"), name, set_id, num):
-            by.setdefault((grader, grade), []).append((x["price_usd"], day(x.get("date"))))
-    out = rows([{"grader": g, "grade": n, "median_usd": statistics.median(p for p, _ in v), "sales": len(v),
-                 "window_days": HELD_DAYS, "newest_sale": {"date": max((d for _, d in v if d), default=None)}}
-                for (g, n), v in by.items() if len(v) >= HELD_SALES])
+            when_ = day(x.get("date"))
+            if when_:
+                by.setdefault((grader, grade), []).append((x["price_usd"], when_))
+    found = []
+    for (g, n), v in by.items():
+        for span in HELD_SPANS:
+            since = (datetime.now(timezone.utc) - timedelta(days=span)).date().isoformat()
+            near = [x for x in v if x[1] >= since]
+            if len(near) >= (HELD_SALES if span == HELD_DAYS else HELD_ENOUGH):
+                found.append({"grader": g, "grade": n, "median_usd": statistics.median(p for p, _ in near), "sales": len(near),
+                              "window_days": span, "newest_sale": {"date": max(d for _, d in near)}})
+                break
+    out = rows(found)
     return [q[:6] + ["c"] for q in out]
 
 
@@ -288,6 +299,8 @@ def stored(doc, pid):
     ok = isinstance(gr, dict) and str(gr.get("pid")) == str(pid) and isinstance(gr.get("q"), list)
     if ok and not gr["q"] and gr.get("v") != VERSION and (not gr.get("url") or (S.rp.ref_value(doc)[0] or 0) >= HELD_MIN):
         return None  # empty with an older way of looking: worth asking again
+    if ok and gr.get("v") != VERSION and any(isinstance(q, list) and q[-1:] == ["c"] for q in gr["q"]):
+        return None
     return gr if ok else None
 
 
