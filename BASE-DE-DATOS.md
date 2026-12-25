@@ -21,7 +21,7 @@ Cuenta
 | Tipo | Qué guarda | Quién lo escribe |
 |---|---|---|
 | `cards` | Una carta: juego, nombre, set, número, idioma, estado, cantidad, acabado y producto de Cardmarket | El usuario |
-| `prices` | Precio, historial e imagen de esa carta, con el mismo identificador que ella | La tarea de precios |
+| `prices` | Precio, historial e imagen de esa carta, con el mismo identificador que ella. En `gr`, las ventas de cartas gradeadas (PSA y TAG) | La tarea de precios |
 | `meta` | `history`: valor diario de la colección, hasta 400 días. `status`: última actualización | La tarea de precios |
 
 **`games`** es de la web de juegos. No se toca desde aquí.

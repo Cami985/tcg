@@ -143,6 +143,12 @@ def price(user, cards, old, pics=True):
         keep_old(cards, old, out)
         for cid, doc in out["prices"].items():
             doc["sig"] = sig(cards[cid])
+            # gradeadas.py adds `gr`: it stays while the card is the same one.
+            o = old.get(cid) or {}
+            gr = o.get("gr")
+            pid = (doc.get("tp") or {}).get("pid")
+            if gr and "gr" not in doc and o.get("sig") == doc["sig"] and (not pid or str(pid) == str(gr.get("pid"))):
+                doc["gr"] = gr
         for cid, fp in out.get("imgs", {}).items():
             if cid in out["prices"]:
                 out["prices"][cid]["img"] = upload(user, cid, fp)

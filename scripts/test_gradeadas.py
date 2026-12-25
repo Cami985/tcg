@@ -1,0 +1,200 @@
+"""Tests of gradeadas.py (and of how sync.py keeps `gr`) without network: python3 scripts/test_gradeadas.py"""
+import contextlib, io, json, os, sys, urllib.error, urllib.parse
+from datetime import datetime, timezone
+from pathlib import Path
+
+os.environ["SUPABASE_URL"] = "https://example.invalid"
+os.environ["SUPABASE_SECRET_KEY"] = "sb_secret_fake"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import sync as S  # noqa: E402
+import gradeadas as G  # noqa: E402
+
+
+def check(what, got, want):
+    if got != want:
+        sys.exit(f"MAL {what}: {got} (debería ser {want})")
+    print("bien:", what)
+
+
+DB, PATCHES, ASKED, API = {}, [], [], {}
+HEAD = {"X-Calls-Used": "1", "X-Calls-Limit": "1000"}
+S.users_with_cards = lambda: sorted(DB)
+S.docs = lambda user, coll: json.loads(json.dumps(DB[user][coll]))
+
+
+def fake_api(method, path, body=None, headers=None, raw=None, ctype="application/json"):
+    PATCHES.append((method, path, body, headers))
+
+
+class Resp(io.BytesIO):
+    def __init__(self, data, headers):
+        super().__init__(json.dumps(data).encode())
+        self.headers = headers
+
+
+def fake_open(req, timeout=0):
+    cid = urllib.parse.unquote(req.full_url.rsplit("/", 1)[1])
+    ASKED.append(cid)
+    r = API.get(cid, 404)
+    if isinstance(r, list):
+        r = r.pop(0) if len(r) > 1 else r[0]
+    if isinstance(r, int):
+        raise urllib.error.HTTPError(req.full_url, r, "x", dict(HEAD), None)
+    if isinstance(r, Exception):
+        raise r
+    if isinstance(r, tuple):
+        return Resp(*r)
+    return Resp(r, HEAD)
+
+
+S.api, G.OPEN, G.PAUSE = fake_api, fake_open, 0
+S.rp.to_eur = lambda v, cur: round(v / 2, 2)
+
+
+def card(num, lang="Inglés", game="pk", **x):
+    return {"name": "X", "setId": "s", "number": num, "lang": lang, "game": game, **x}
+
+
+def doc(c, pid, value=1.0, **x):
+    return {"ok": True, "trend": value, "tp": {"pid": pid}, "sig": S.sig(c), **x}
+
+
+def user(*items):
+    return {"cards": {f"c{i}": c for i, (c, _) in enumerate(items)},
+            "prices": {f"c{i}": d for i, (_, d) in enumerate(items)}}
+
+
+def one(num, pid, value=1.0, lang="Inglés", game="pk", dx=None, **cx):
+    c = card(num, lang, game, **cx)
+    return c, doc(c, pid, value, **(dx or {}))
+
+
+def answer(pid, num, graded=None, name="Umbreon", **x):
+    return {"name": f"{name} #{num}", "tcgplayer_id": str(pid), "page_url": "https://www.pokeinvest.io/card/a",
+            "graded": [{"grader": "PSA", "grade": "10", "basis": "median", "median_usd": 100, "sales": 9,
+                        "window_days": 14, "newest_sale": {"date": "2026-12-15", "usd": 1}}]
+            if graded is None else graded, **x}
+
+
+def run(db, api, key="pi_secret_fake"):
+    DB.clear(), DB.update(db), API.clear(), API.update(api), PATCHES.clear(), ASKED.clear()
+    os.environ["POKEINVEST_KEY"] = key
+    out = io.StringIO()
+    code = 0
+    with contextlib.redirect_stdout(out):
+        try:
+            G.main()
+        except SystemExit as e:
+            code = e.code
+    if key and key in out.getvalue() + str(code):
+        sys.exit("MAL: se ha impreso la clave")
+    return code
+
+
+def saved():
+    return {(urllib.parse.parse_qs(p[1].split("?")[1])["user_id"][0][3:],
+             urllib.parse.parse_qs(p[1].split("?")[1])["id"][0][3:]): p[2]["data"]["gr"] for p in PATCHES}
+
+
+db = {"u1": user(one("058/102", 1, 5), one("7", 2, lang="Japonés"), one("7", 3, game="rb"), one("7", 4, lang="Coreano"),
+                 one("7", 5, lang="Chino"), one("TG05/TG30", 6, 50)),
+      "u2": user(one("58", 1, 9, lang="Español"))}
+check("sin clave: sale con 0 y no pide nada", (run(db, {}, key=""), ASKED, PATCHES), (0, [], []))
+code = run(db, {"1": answer(1, "58"), "6": answer(6, "TG5")})
+check("termina bien", code, 0)
+check("una llamada por carta distinta, la más valiosa primero; asiáticas y otros juegos fuera", ASKED, ["6", "1"])
+check("se guarda en los dos usuarios", sorted(saved()), [("u1", "c0"), ("u1", "c5"), ("u2", "c0")])
+gr = saved()[("u1", "c0")]
+check("filas en euros", gr["q"], [["PSA", "10", 50.0, 9, 14, "2026-12-15", "m"]])
+check("página", gr["url"], "https://www.pokeinvest.io/card/a")
+check("PATCH con el documento entero y return=minimal",
+      (PATCHES[0][0], sorted(PATCHES[0][2]["data"]), PATCHES[0][3], "coll=eq.prices" in PATCHES[0][1]),
+      ("PATCH", ["gr", "ok", "sig", "tp", "trend"], {"Prefer": "return=minimal"}, True))
+
+check("números", [G.norm_num(x) for x in ("058", "SWSH145", "TG05", "tg5", "007/102")],
+      ["58", "SWSH145", "TG5", "TG5", "7"])
+run({"u": user(one("58", 1), one("59", 2), one("60", 3), one("61", 4))},
+    {"1": answer(1, "59"), "2": answer(99, "59"), "3": {"name": "Sin número", "tcgplayer_id": "3"}})
+check("otro número, otro producto, sin # y 404: vacíos", [g["q"] for g in saved().values()], [[], [], [], []])
+
+rev = {"u": user(one("5", 7, reverse=True))}
+others = [{"name": "Umbreon Reverse Holo #5", "pokeinvest_id": "pi_9"}, {"name": "Stamp", "pokeinvest_id": "pi_8"}]
+second = {**answer(7, "5", name="Umbreon Reverse Holo"), "tcgplayer_id": None, "page_url": "https://evil.example/x"}
+run(rev, {"7": answer(7, "5", other_printings=others), "pi_9": second})
+check("reverse: segunda llamada por su id", ASKED, ["7", "pi_9"])
+check("reverse: sus ventas, sin una dirección ajena", (len(saved()[("u", "c0")]["q"]), "url" in saved()[("u", "c0")]),
+      (1, False))
+run(rev, {"7": answer(7, "5", other_printings=others + [{"name": "reverse 2", "pokeinvest_id": "pi_7"}])})
+check("dos versiones reverse: vacío", (saved()[("u", "c0")]["q"], ASKED), ([], ["7"]))
+run(rev, {"7": answer(7, "5", other_printings=None)})
+check("sin versión reverse: vacío", saved()[("u", "c0")]["q"], [])
+run({"u": user(one("5", 7))}, {"7": answer(7, "5", name="Umbreon Reverse Holo")})
+check("carta normal y respuesta reverse: vacío", saved()[("u", "c0")]["q"], [])
+
+
+def g(grader, grade, usd, **x):
+    return {"grader": grader, "grade": grade, "median_usd": usd, **x}
+
+
+check("solo PSA y TAG, notas >= 7, precios válidos y en orden",
+      [r[:3] for r in G.rows([g("TAG", "Pristine 10", 8), g("BGS", "10", 8), g("PSA", "6", 8), g("PSA", 8.5, 8),
+                              g("PSA", "10", 8), g("PSA", "9", None), g("PSA", "9", float("inf")), g("PSA", "9", -1),
+                              g("PSA", "9", "8"), g("PSA", "Authentic", 8), g("TAG", None, 8), None, "x"])],
+      [["PSA", "10", 4.0], ["PSA", "8.5", 4.0], ["TAG", "Pristine 10", 4.0]])
+check("campos null", G.rows([g("PSA", "9", 2, basis="last", sales=None, window_days=None, newest_sale=None)]),
+      [["PSA", "9", 1.0, None, None, None, "l"]])
+check("graded null", G.rows(None), [])
+run({"u": user(one("5", 7))}, {"7": {"name": None, "tcgplayer_id": None, "graded": None}})
+check("respuesta con nulos: vacío", saved()[("u", "c0")]["q"], [])
+
+three = {"u": user(one("1", 1, 30), one("2", 2, 20), one("3", 3, 10))}
+code = run(three, {"1": answer(1, "1"), "2": 429, "3": answer(3, "3")})
+check("429 a media ejecución: sin error, para y guarda lo anterior", (code, ASKED, list(saved())),
+      (0, ["1", "2"], [("u", "c0")]))
+run(three, {"1": (answer(1, "1"), {"X-Calls-Used": "980", "X-Calls-Limit": "1000"})})
+check("cupo casi gastado: se deja la reserva", (ASKED, len(PATCHES)), (["1"], 1))
+code = run(three, {"1": 401})
+check("401: error con aviso y sin más llamadas", (str(code).startswith("::warning::"), ASKED, PATCHES), (True, ["1"], []))
+run(three, {"1": 500, "2": answer(2, "2"), "3": urllib.error.URLError("x")})
+check("error: un reintento y se salta la carta", (ASKED, list(saved())), (["1", "1", "2", "3", "3"], [("u", "c1")]))
+many = {"u": user(*[one(str(i), i, 100 - i) for i in range(1, 9)])}
+code = run(many, {str(i): 503 for i in range(1, 9)})
+check("5 fallos seguidos: para y sale con error", (str(code).startswith("::warning::"), len(ASKED)), (True, 10))
+
+now = datetime.now(timezone.utc).isoformat()
+old = lambda pid, d: {"at": f"2026-01-{d:02d}T00:00:00+00:00", "pid": pid, "q": []}
+keep = G.NEW_MAX, G.OLD_MAX
+G.NEW_MAX, G.OLD_MAX = 2, 1
+run({"u": user(one("1", 1, 1), one("2", 2, 3), one("3", 3, 2), one("4", 4, dx={"gr": old(4, 9)}),
+               one("5", 5, dx={"gr": old(5, 2)}), one("6", 6, dx={"gr": {"at": now, "pid": 6, "q": []}}))}, {})
+check("tope de nuevas y antiguas (la más vieja primero); las recientes no se piden", ASKED, ["2", "3", "5"])
+G.NEW_MAX, G.OLD_MAX = keep
+fresh = {"at": now, "pid": 1, "q": [["PSA", "10", 1.0, 1, 14, None, "m"]]}
+run({"u1": user(one("1", 1, dx={"gr": fresh})), "u2": user(one("1", 1))}, {})
+check("copia lo ya consultado sin gastar llamada", (ASKED, saved()), ([], {("u2", "c0"): fresh}))
+S.rp.to_eur = lambda v, cur: None
+code = run(three, {})
+check("sin cambio de moneda: error y nada", (str(code).startswith("::warning::"), ASKED, PATCHES), (True, [], []))
+
+# sync.price keeps gr while the card is the same
+NEW = {}
+
+
+def fake_main(src, dst, existing=None, imgdir=None):
+    json.dump({"prices": {"c": dict(NEW)}, "imgs": {}}, open(dst, "w", encoding="utf8"))
+
+
+S.rp.main = fake_main
+
+
+def kept(new, before, c, pid=1):
+    NEW.clear(), NEW.update(new)
+    o = {"sig": S.sig(before), "gr": {"pid": pid, "q": []}}
+    return "gr" in S.price("", {"c": c}, {"c": o}, pics=False)["prices"]["c"]
+
+
+a = card("1")
+check("sync: se conserva", kept({"tp": {"pid": 1}}, a, a), True)
+check("sync: se conserva si falta el producto", kept({}, a, a), True)
+check("sync: se quita si cambia la carta", kept({"tp": {"pid": 1}}, a, card("2")), False)
+check("sync: se quita si cambia el producto", kept({"tp": {"pid": 2}}, a, a), False)
