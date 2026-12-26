@@ -1,6 +1,6 @@
 # Progreso de Cartuka
 
-Qué está hecho, qué falta y qué se ha dejado para más adelante. **Actualizado: 25 de diciembre de 2026.**
+Qué está hecho, qué falta y qué se ha dejado para más adelante. **Actualizado: 26 de diciembre de 2026.**
 
 Entre paréntesis va el número de la propuesta de cambio en GitHub (por ejemplo, #37 es https://github.com/Cartuka/tcg/pull/37).
 
@@ -50,6 +50,9 @@ Empieza cuando la persona dueña diga que la va a lanzar, no antes.
 - **App en App Store y Google Play.** Sin decidir. De momento la web se puede instalar en el móvil.
 
 ## Hecho
+
+### 26 de diciembre de 2026
+- «Variaciones de precio» enseña entre paréntesis la fecha del precio actual (#94).
 
 ### 25 de diciembre de 2026
 - Precios de cartas gradeadas (PSA y TAG) en la ficha de las cartas Pokémon, con ventas reales de PokeInvest (#88, #90). Se completan y se renuevan solos cada noche. Con copias en PSA 10, gráfico de evolución y cartas japonesas.
