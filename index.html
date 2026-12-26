@@ -69,6 +69,7 @@ h1{font-size:clamp(32px,5vw,48px);margin:0 0 6px}h2{font-size:28px;margin:0 0 14
 .vari>summary::-webkit-details-marker{display:none}
 .vari>summary:hover{background:color-mix(in srgb,var(--card),var(--ink) 4%)}
 .vt{font:600 22px "Space Grotesk",sans-serif}
+.vday{color:var(--mute);font-weight:400;white-space:nowrap}
 .vd{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;color:var(--mute);font-size:15px}.vd b{font:600 20px "Space Grotesk",sans-serif;white-space:nowrap}.vd .pc{font:600 16px "Space Grotesk",sans-serif;white-space:nowrap}
 .vchev{margin-left:auto;width:11px;height:11px;border-right:2.5px solid var(--mute);border-bottom:2.5px solid var(--mute);transform:translateY(-3px) rotate(45deg);transition:transform .2s}
 .vari[open] .vchev{transform:translateY(2px) rotate(-135deg)}
@@ -606,7 +607,7 @@ header.hero{padding-top:max(clamp(24px,4vw,56px),64px)}
   </div>
 </div></header>
 
-<section class="band pulse" data-screen="coleccion"><div class="in"><details class="vari" id="vari"><summary><span class="vt">Variaciones de precio</span><span class="vd" id="vDelta">—</span><span class="vchev" aria-hidden="true"></span></summary><div class="pgrid">
+<section class="band pulse" data-screen="coleccion"><div class="in"><details class="vari" id="vari"><summary><span class="vt">Variaciones de precio <span class="vday" id="vDay"></span></span><span class="vd" id="vDelta">—</span><span class="vchev" aria-hidden="true"></span></summary><div class="pgrid">
   <div class="panel"><h3>Valor a lo largo del tiempo</h3><div class="fig" id="fig"><svg id="chart" aria-label="Histórico del valor de la colección"></svg><div class="empty-chart" id="chartEmpty">El histórico aparecerá tras dos actualizaciones de precios.</div></div></div>
   <div class="panel"><h3>Las que más suben</h3><ul class="movers" id="ups"></ul></div>
   <div class="panel"><h3>Las que más bajan</h3><ul class="movers" id="downs"></ul></div>
@@ -1371,7 +1372,7 @@ function shopRows(c,p){const L=[],no=[];const lang=LNAME[c.lang]||'en '+String(c
 const MK={trend:'t',avg30:'a30',avg7:'a7',low:'lo'};
 function change(c){const H=viewSeries(c);if(H.length<2)return null;
   const a=H[H.length-1],b=H[H.length-2],q=+c.qty||1;
-  return{u:a.v-b.v,d:(a.v-b.v)*q,base:b.v*q,pct:(a.v-b.v)/b.v*100,from:b.d}}
+  return{u:a.v-b.v,d:(a.v-b.v)*q,base:b.v*q,pct:(a.v-b.v)/b.v*100,from:b.d,to:a.d}}
 const isRbSet=s=>!!s&&s[3]==='Riftbound';
 const isDbSet=s=>!!s&&String(s[3]).startsWith('Dragon Ball');
 const setGameOf=s=>isRbSet(s)?'rb':isDbSet(s)?'db':'pk';
@@ -1459,6 +1460,8 @@ function renderList(){
   patch($('fan'),F.length?F.map(([r,k])=>{const im=imgOf(priceOf(r.c));return '<div class="fc '+k+'" data-k="'+esc(r.c.id)+'">'+(im?'<img src="'+esc(im)+'" alt="'+esc(r.c.name)+'">'+foilHtml(r.c):'<span class="ph">'+esc(cut(r.c.name,40))+'</span>')+'<span class="badge">'+esc(fmt(r.val))+'</span></div>'}).join(''):'<div class="empty">'+(loaded?'Aquí verás tus cartas más valiosas en cuanto tengan precio.':'')+'</div>');
   const CH=R.map(r=>({r,ch:change(r.c)})).filter(x=>x.ch);
   const dl=$('delta');
+  // date of the newest price being compared, not today's date
+  $('vDay').textContent=CH.length?'('+dayLbl(CH.map(x=>x.ch.to).sort().pop())+')':'';
   if(CH.length){const d=CH.reduce((a,x)=>a+x.ch.d,0),base=CH.reduce((a,x)=>a+x.ch.base,0),from=CH.map(x=>x.ch.from).sort().pop();
     const pct=base>0?d/base*100:0,fd=new Date(from+'T12:00:00').toLocaleDateString('es-ES',{day:'numeric',month:'short'});
     dl.className='chip'+(d>0.004?' up':d<-0.004?' down':'');
